@@ -60,6 +60,33 @@ function listMaterials(query: Query = {}) {
   return springPage(result, page, size)
 }
 
+function suggest(q: string, lang: string) {
+  const needle = q.trim().toLocaleLowerCase()
+  if (needle.length < 2) return { materials: [], categories: [], authors: [] }
+  const materials = publishedMaterials().filter((m) => matchesSearch(m, needle))
+  const text = (m: PublicMaterial) =>
+    m.translations.find((t) => t.languageCode === lang) ?? m.translations[0]
+  const authors = new Set(
+    materials
+      .map((m) => text(m)?.authorName)
+      .filter((name): name is string => !!name && name.toLocaleLowerCase().includes(needle)),
+  )
+  return {
+    materials: materials.slice(0, 6).map((m) => ({
+      slug: m.slug,
+      title: text(m)?.title ?? '',
+      materialTypeCode: m.materialTypeCode,
+      authorName: text(m)?.authorName ?? null,
+      yearOrPeriod: m.yearOrPeriod,
+    })),
+    categories: publicCategories()
+      .map((c) => ({ id: c.id, slug: c.slug, name: c.names[lang] ?? c.names.ru ?? '' }))
+      .filter((c) => c.name.toLocaleLowerCase().includes(needle))
+      .slice(0, 3),
+    authors: [...authors].slice(0, 3),
+  }
+}
+
 export async function handleMockRequest<T>(
   method: string,
   path: string,
@@ -76,6 +103,10 @@ export async function handleMockRequest<T>(
 
   if (method === 'GET' && path === '/api/v1/public/materials') {
     return listMaterials(query) as T
+  }
+
+  if (method === 'GET' && path === '/api/v1/public/search/suggestions') {
+    return suggest(String(query?.q ?? ''), String(query?.lang ?? 'ru')) as T
   }
 
   const slugMatch = path.match(/^\/api\/v1\/public\/materials\/(.+)$/)

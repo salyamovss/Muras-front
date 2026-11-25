@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink, useLocation } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import { routes } from '@/shared/config/routes'
 import { cx } from '@/shared/lib/cx'
 import { Container, Icon } from '@/shared/ui'
+import { HeaderSearch } from './HeaderSearch'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { Logo } from './Logo'
 import styles from './Header.module.css'
@@ -56,9 +57,7 @@ export function Header() {
         </nav>
 
         <div className={styles.tools}>
-          <Link to={routes.catalog} className={styles.iconButton} aria-label={t('nav.search')}>
-            <Icon name="search" />
-          </Link>
+          <HeaderSearch />
           <div className={styles.desktopOnly}>
             <LanguageSwitcher />
           </div>
