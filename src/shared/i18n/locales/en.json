@@ -44,6 +44,14 @@
     "submit": "Search",
     "label": "Search the archive"
   },
+  "headerSearch": {
+    "materials": "Materials",
+    "categories": "Categories",
+    "authors": "Authors",
+    "showAll": "All results for “{{query}}”",
+    "empty": "No suggestions. Press Enter to search the whole catalog.",
+    "hint": "Search by title, author, place, category or year in Kyrgyz, Russian or English."
+  },
   "home": {
     "title": "Books, songs, crafts and memory of five Central Asian countries",
     "lead": "Muras brings together the cultural, historical and scientific heritage of Kyrgyzstan, Kazakhstan, Uzbekistan, Tajikistan and Turkmenistan. Every item is described in Kyrgyz, Russian and English.",
@@ -94,6 +102,7 @@
   },
   "sort": {
     "label": "Sort by",
+    "relevance": "Most relevant",
     "newest": "Newest first",
     "oldest": "Oldest first",
     "title": "Title"

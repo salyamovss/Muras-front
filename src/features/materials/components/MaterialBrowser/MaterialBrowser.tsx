@@ -134,7 +134,7 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
                 value={params.sort}
                 onChange={(event) => update({ sort: event.target.value as MaterialSort })}
               >
-                {SORTS.map((sort) => (
+                {(params.q ? ['relevance' as const, ...SORTS] : SORTS).map((sort) => (
                   <option key={sort} value={sort}>
                     {t(`sort.${sort}`)}
                   </option>

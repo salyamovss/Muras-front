@@ -42,7 +42,7 @@ export interface PublicMaterial {
   files?: MaterialFile[]
 }
 
-export type MaterialSort = 'newest' | 'oldest' | 'title'
+export type MaterialSort = 'relevance' | 'newest' | 'oldest' | 'title'
 
 export interface MaterialFilters {
   search?: string
@@ -50,4 +50,16 @@ export interface MaterialFilters {
   countryId?: string
   categoryId?: string
   sort?: MaterialSort
+}
+
+export interface SearchSuggestions {
+  materials: {
+    slug: string
+    title: string
+    materialTypeCode: MaterialTypeCode | null
+    authorName: string | null
+    yearOrPeriod: string | null
+  }[]
+  categories: { id: string; slug: string; name: string }[]
+  authors: string[]
 }
