@@ -1,6 +1,6 @@
 import type { MaterialFilters, PublicMaterial } from '@/features/materials/types'
 import { ApiError, type Query } from '../http'
-import { categories, countries, materials } from './fixtures'
+import { categories, countries, materials, originalLanguages } from './fixtures'
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -73,6 +73,10 @@ export async function handleMockRequest<T>(
 
   if (method === 'GET' && path === '/api/v1/public/categories') {
     return categories as T
+  }
+
+  if (method === 'GET' && path === '/api/v1/public/original-languages') {
+    return originalLanguages as T
   }
 
   if (method === 'GET' && path === '/api/v1/public/countries') {

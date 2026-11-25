@@ -1,0 +1,201 @@
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useCategories, useCategoryName } from '@/features/categories/queries'
+import { countrySlug, useCountries, useCountryName } from '@/features/countries/queries'
+import { Button, ErrorState, Icon, Pagination } from '@/shared/ui'
+import { useCatalogFilters } from '../../catalog/useCatalogFilters'
+import { useCatalogParams, type CatalogParams } from '../../catalog/useCatalogParams'
+import { MATERIAL_TYPES, materialTypeIcon } from '../../lib/materialTypeIcon'
+import { usePublicMaterials } from '../../queries'
+import type { MaterialFilters, MaterialSort } from '../../types'
+import { MaterialCard } from '../MaterialCard/MaterialCard'
+import { MaterialGrid } from '../MaterialGrid/MaterialGrid'
+import { FilterGroup } from './FilterGroup'
+import styles from './MaterialBrowser.module.css'
+
+const PAGE_SIZE = 12
+const SORTS: MaterialSort[] = ['newest', 'oldest', 'title']
+
+interface MaterialBrowserProps {
+  fixed?: MaterialFilters
+  hideCountryFilter?: boolean
+}
+
+export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserProps) {
+  const { t } = useTranslation()
+  const { params, update, reset } = useCatalogParams()
+  const { filters, ready, country, category } = useCatalogFilters(params, fixed)
+  const { data, isPending, isError, isPlaceholderData, refetch } = usePublicMaterials(
+    filters,
+    params.page - 1,
+    PAGE_SIZE,
+    { enabled: ready },
+  )
+
+  const countries = useCountries()
+  const categories = useCategories()
+  const countryName = useCountryName()
+  const categoryName = useCategoryName()
+
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const resultsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!filtersOpen) return
+    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && setFiltersOpen(false)
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [filtersOpen])
+
+  const goToPage = (page: number) => {
+    update({ page })
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const chips: { key: keyof CatalogParams; label: string }[] = []
+  if (params.type) chips.push({ key: 'type', label: t(`materialTypesPlural.${params.type}`) })
+  if (country && !hideCountryFilter) chips.push({ key: 'country', label: countryName(country) })
+  if (category) chips.push({ key: 'category', label: categoryName(category) })
+
+  return (
+    <div className={styles.browser}>
+      <div
+        className={styles.backdrop}
+        data-open={filtersOpen}
+        onClick={() => setFiltersOpen(false)}
+        aria-hidden="true"
+      />
+      <aside className={styles.sidebar} data-open={filtersOpen} aria-label={t('filters.title')}>
+        <div className={styles.sidebarHeader}>
+          <h2>{t('filters.title')}</h2>
+          <button
+            type="button"
+            className={styles.close}
+            onClick={() => setFiltersOpen(false)}
+            aria-label={t('nav.close')}
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+
+        <FilterGroup
+          legend={t('filters.type')}
+          value={params.type}
+          onChange={(value) => update({ type: value as CatalogParams['type'] })}
+          options={MATERIAL_TYPES.map((type) => ({
+            value: type,
+            label: t(`materialTypesPlural.${type}`),
+            icon: <Icon name={materialTypeIcon[type]} size={18} />,
+          }))}
+        />
+
+        {!hideCountryFilter && countries.data && (
+          <FilterGroup
+            legend={t('filters.country')}
+            value={params.country}
+            onChange={(value) => update({ country: value })}
+            options={countries.data.map((c) => ({ value: countrySlug(c), label: countryName(c) }))}
+          />
+        )}
+
+        {categories.data && categories.data.length > 0 && (
+          <FilterGroup
+            legend={t('filters.category')}
+            value={params.category}
+            onChange={(value) => update({ category: value })}
+            options={categories.data.map((c) => ({ value: c.slug, label: categoryName(c) }))}
+          />
+        )}
+
+        <Button className={styles.apply} onClick={() => setFiltersOpen(false)}>
+          {t('filters.apply')}
+        </Button>
+      </aside>
+
+      <div className={styles.results} ref={resultsRef}>
+        <div className={styles.toolbar}>
+          <p className={styles.count} aria-live="polite">
+            {data && t('catalog.found', { count: data.totalItems })}
+          </p>
+          <div className={styles.controls}>
+            <Button
+              variant="secondary"
+              size="sm"
+              className={styles.filtersButton}
+              icon={<Icon name="filter" size={18} />}
+              onClick={() => setFiltersOpen(true)}
+            >
+              {t('filters.show')}
+              {chips.length > 0 && <span className={styles.badge}>{chips.length}</span>}
+            </Button>
+            <label className={styles.sort}>
+              <span className="visually-hidden">{t('sort.label')}</span>
+              <select
+                value={params.sort}
+                onChange={(event) => update({ sort: event.target.value as MaterialSort })}
+              >
+                {SORTS.map((sort) => (
+                  <option key={sort} value={sort}>
+                    {t(`sort.${sort}`)}
+                  </option>
+                ))}
+              </select>
+              <Icon name="chevronDown" size={16} className={styles.sortIcon} />
+            </label>
+          </div>
+        </div>
+
+        {(chips.length > 0 || params.q) && (
+          <ul className={styles.chips}>
+            {params.q && (
+              <li className={styles.query}>{t('catalog.searchFor', { query: params.q })}</li>
+            )}
+            {chips.map((chip) => (
+              <li key={chip.key}>
+                <button
+                  type="button"
+                  className={styles.chip}
+                  onClick={() => update({ [chip.key]: undefined })}
+                  aria-label={t('filters.remove', { label: chip.label })}
+                >
+                  {chip.label}
+                  <Icon name="close" size={14} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {isError ? (
+          <ErrorState onRetry={() => void refetch()} />
+        ) : isPending ? (
+          <MaterialGrid.Skeleton count={6} />
+        ) : data.items.length === 0 ? (
+          <div className={styles.empty}>
+            <h2>{t('catalog.emptyTitle')}</h2>
+            <p>{t('catalog.emptyText')}</p>
+            {(chips.length > 0 || params.q) && (
+              <Button variant="secondary" onClick={reset}>
+                {t('catalog.resetAll')}
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className={styles.grid} data-stale={isPlaceholderData}>
+            <MaterialGrid>
+              {data.items.map((material) => (
+                <MaterialCard key={material.id} material={material} />
+              ))}
+            </MaterialGrid>
+          </div>
+        )}
+
+        {data && (
+          <div className={styles.pagination}>
+            <Pagination page={params.page} totalPages={data.totalPages} onChange={goToPage} />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
