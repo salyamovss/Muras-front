@@ -21,8 +21,11 @@ async function loadPdf(src: string) {
   const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default
   const sameOrigin = isSameOrigin(src)
-  return pdfjs.getDocument({ url: src, disableRange: !sameOrigin, disableStream: !sameOrigin })
-    .promise
+  return pdfjs.getDocument({
+    url: src,
+    disableRange: !sameOrigin,
+    disableStream: !sameOrigin,
+  }).promise
 }
 
 export function PdfViewer({ src, title }: PdfViewerProps) {
@@ -37,13 +40,13 @@ export function PdfViewer({ src, title }: PdfViewerProps) {
     loadPdf(src)
       .then((doc) => {
         loaded = doc
-        if (cancelled) void doc.destroy()
+        if (cancelled) void doc.loadingTask.destroy()
         else setPdf(doc)
       })
       .catch(() => !cancelled && setFailed(true))
     return () => {
       cancelled = true
-      void loaded?.destroy()
+      void loaded?.loadingTask.destroy()
     }
   }, [src])
 
