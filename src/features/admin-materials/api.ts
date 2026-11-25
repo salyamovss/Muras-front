@@ -1,5 +1,5 @@
 import type { FileRole, MaterialFile } from '@/features/materials/types'
-import { request, requestBlob } from '@/shared/api/http'
+import { request, requestBlob, upload } from '@/shared/api/http'
 import { toPage, type SpringPage } from '@/shared/api/types'
 import type {
   AdminMaterial,
@@ -61,10 +61,15 @@ export const rejectDeletion = (id: string, reason: string) =>
 export const fetchLastReview = (id: string, signal?: AbortSignal) =>
   request<ReviewRequest>(`${BASE}/${id}/review`, { signal })
 
-export function uploadMaterialFile(id: string, file: File, role: FileRole) {
+export function uploadMaterialFile(
+  id: string,
+  file: File,
+  role: FileRole,
+  onProgress?: (share: number) => void,
+) {
   const body = new FormData()
   body.append('file', file)
-  return request<MaterialFile>(`${BASE}/${id}/files`, { method: 'POST', body, query: { role } })
+  return upload<MaterialFile>(`${BASE}/${id}/files`, body, { role }, onProgress)
 }
 
 export const deleteMaterialFile = (id: string, fileId: string) =>

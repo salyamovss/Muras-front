@@ -98,29 +98,25 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
           <div className={styles.main}>
             <MaterialViewer material={material} title={title} />
 
-            {(canDownload || primaryFile) && (
+            {canDownload && (
               <div className={styles.actions}>
-                {canDownload && (
-                  <ButtonAnchor
-                    href={publicFileUrl(material.slug, primaryFile.id, true)}
-                    icon={<Icon name="download" size={18} />}
-                  >
-                    {t('material.download')}
-                    {primaryFile.sizeBytes ? (
-                      <span className={styles.size}>{formatFileSize(primaryFile.sizeBytes)}</span>
-                    ) : null}
-                  </ButtonAnchor>
-                )}
-                {primaryFile && (
-                  <a
-                    href={publicFileUrl(material.slug, primaryFile.id)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.openLink}
-                  >
-                    {t('material.openFile')}
-                  </a>
-                )}
+                <ButtonAnchor
+                  href={publicFileUrl(material.slug, primaryFile.id, true)}
+                  icon={<Icon name="download" size={18} />}
+                >
+                  {t('material.download')}
+                  {primaryFile.sizeBytes ? (
+                    <span className={styles.size}>{formatFileSize(primaryFile.sizeBytes)}</span>
+                  ) : null}
+                </ButtonAnchor>
+                <a
+                  href={publicFileUrl(material.slug, primaryFile.id)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.openLink}
+                >
+                  {t('material.openFile')}
+                </a>
               </div>
             )}
 

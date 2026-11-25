@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/shared/api/http'
 import * as api from './api'
@@ -106,17 +107,20 @@ export function useMaterialAction() {
 
 export function useMaterialFiles(materialId: string) {
   const queryClient = useQueryClient()
+  const [progress, setProgress] = useState(0)
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: adminMaterialKeys.detail(materialId) })
 
   const upload = useMutation({
-    mutationFn: ({ file, role }: { file: File; role: 'PRIMARY' | 'COVER' | 'SUPPLEMENTARY' }) =>
-      api.uploadMaterialFile(materialId, file, role),
+    mutationFn: ({ file, role }: { file: File; role: 'PRIMARY' | 'COVER' | 'SUPPLEMENTARY' }) => {
+      setProgress(0)
+      return api.uploadMaterialFile(materialId, file, role, setProgress)
+    },
     onSuccess: refresh,
   })
   const remove = useMutation({
     mutationFn: (fileId: string) => api.deleteMaterialFile(materialId, fileId),
     onSuccess: refresh,
   })
-  return { upload, remove }
+  return { upload, remove, progress }
 }
