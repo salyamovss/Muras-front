@@ -232,7 +232,6 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
               <Field
                 label={t('admin.form.originalLanguage')}
                 hint={t('admin.form.originalLanguageHint')}
-                required
               >
                 {(fieldId) => (
                   <Select
@@ -258,10 +257,10 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
               </p>
             ) : (
               <div className={styles.stack}>
-                <Field label={t('admin.form.title')} required>
+                <Field label={t('admin.form.title')}>
                   {(fieldId) => <TextInput id={fieldId} {...bind('originalTitle')} />}
                 </Field>
-                <Field label={t('admin.form.description')} required>
+                <Field label={t('admin.form.description')}>
                   {(fieldId) => <TextArea id={fieldId} rows={6} {...bind('originalDescription')} />}
                 </Field>
               </div>
@@ -283,7 +282,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
           description={t('admin.form.generalHint')}
         >
           <div className={styles.grid}>
-            <Field label={t('admin.form.country')} required>
+            <Field label={t('admin.form.country')}>
               {(fieldId) => (
                 <Select
                   id={fieldId}
@@ -300,15 +299,12 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
                 </Select>
               )}
             </Field>
-            <Field label={t('admin.form.period')} hint={t('admin.form.periodHint')} required>
+            <Field label={t('admin.form.period')} hint={t('admin.form.periodHint')}>
               {(fieldId) => <TextInput id={fieldId} {...bind('yearOrPeriod')} />}
             </Field>
           </div>
           <fieldset className={styles.categories} disabled={!editable}>
-            <legend>
-              {t('admin.form.categories')}
-              <span className={styles.required}> *</span>
-            </legend>
+            <legend>{t('admin.form.categories')}</legend>
             <div className={styles.chips}>
               {categories?.map((category) => (
                 <label key={category.id} className={styles.chip}>
@@ -336,10 +332,10 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
             <p className={styles.muted}>{t('admin.form.filesSaveFirst')}</p>
           )}
           <div className={cx(styles.grid, styles.spaced)}>
-            <Field label={t('admin.form.source')} required>
+            <Field label={t('admin.form.source')}>
               {(fieldId) => <TextInput id={fieldId} {...bind('source')} />}
             </Field>
-            <Field label={t('admin.form.rightsHolder')} required>
+            <Field label={t('admin.form.rightsHolder')}>
               {(fieldId) => <TextInput id={fieldId} {...bind('rightsHolder')} />}
             </Field>
           </div>
@@ -412,7 +408,7 @@ function TranslationPanel({ code, values, disabled, onChange }: TranslationPanel
   return (
     <Panel tone="warm" title={t('admin.form.version', { language: t(`languages.${code}`) })}>
       <div className={styles.stack} lang={code}>
-        <Field label={t('admin.form.title')} required>
+        <Field label={t('admin.form.title')}>
           {(id) => (
             <TextInput
               id={id}
@@ -422,7 +418,7 @@ function TranslationPanel({ code, values, disabled, onChange }: TranslationPanel
             />
           )}
         </Field>
-        <Field label={t('admin.form.description')} required>
+        <Field label={t('admin.form.description')}>
           {(id) => (
             <TextArea
               id={id}
@@ -433,7 +429,7 @@ function TranslationPanel({ code, values, disabled, onChange }: TranslationPanel
             />
           )}
         </Field>
-        <Field label={t('admin.form.keywords')} hint={t('admin.form.keywordsHint')} required>
+        <Field label={t('admin.form.keywords')} hint={t('admin.form.keywordsHint')}>
           {(id) => (
             <TextInput
               id={id}
@@ -444,7 +440,7 @@ function TranslationPanel({ code, values, disabled, onChange }: TranslationPanel
           )}
         </Field>
         <div className={styles.grid}>
-          <Field label={t('admin.form.author')} required>
+          <Field label={t('admin.form.author')}>
             {(id) => (
               <TextInput
                 id={id}
@@ -454,7 +450,7 @@ function TranslationPanel({ code, values, disabled, onChange }: TranslationPanel
               />
             )}
           </Field>
-          <Field label={t('admin.form.place')} required>
+          <Field label={t('admin.form.place')}>
             {(id) => (
               <TextInput
                 id={id}

@@ -126,7 +126,7 @@ export default function MessagesPage() {
 
         <Panel title={t('admin.messages.compose')}>
           <div className={styles.compose}>
-            <Field label={t('admin.messages.subject')} required error={show(errors.subject)}>
+            <Field label={t('admin.messages.subject')} error={show(errors.subject)}>
               {(id) => (
                 <TextInput
                   id={id}
@@ -138,7 +138,6 @@ export default function MessagesPage() {
             </Field>
             <Field
               label={t('admin.messages.text')}
-              required
               error={show(errors.text)}
               hint={t('admin.messages.replyHint')}
             >

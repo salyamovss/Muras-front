@@ -49,7 +49,7 @@ export function ReasonModal({
         </>
       }
     >
-      <Field label={label} hint={hint} error={error ?? undefined} required={!optional}>
+      <Field label={label} hint={hint} error={error ?? undefined}>
         {(id) => (
           <TextArea
             id={id}

@@ -90,7 +90,7 @@ export function UserModal({ user, isSelf, onClose, onDone }: UserModalProps) {
       }
     >
       <form id="user-form" className={styles.form} onSubmit={submit} noValidate>
-        <Field label={t('admin.users.fullName')} error={show(errors.fullName)} required>
+        <Field label={t('admin.users.fullName')} error={show(errors.fullName)}>
           {(id) => (
             <TextInput
               id={id}
@@ -102,7 +102,7 @@ export function UserModal({ user, isSelf, onClose, onDone }: UserModalProps) {
             />
           )}
         </Field>
-        <Field label={t('admin.users.email')} error={show(errors.email)} required>
+        <Field label={t('admin.users.email')} error={show(errors.email)}>
           {(id) => (
             <TextInput
               id={id}
@@ -122,7 +122,6 @@ export function UserModal({ user, isSelf, onClose, onDone }: UserModalProps) {
               label={t('admin.users.username')}
               hint={t('admin.users.usernameHint')}
               error={show(errors.username)}
-              required
             >
               {(id) => (
                 <TextInput
@@ -140,7 +139,6 @@ export function UserModal({ user, isSelf, onClose, onDone }: UserModalProps) {
               label={t('admin.users.initialPassword')}
               hint={t('admin.users.passwordHint')}
               error={show(errors.password)}
-              required
             >
               {(id) => (
                 <div className={styles.passwordRow}>
@@ -162,7 +160,7 @@ export function UserModal({ user, isSelf, onClose, onDone }: UserModalProps) {
           </div>
         )}
 
-        <Field label={t('admin.users.role')} required>
+        <Field label={t('admin.users.role')}>
           {(id) => (
             <Select
               id={id}

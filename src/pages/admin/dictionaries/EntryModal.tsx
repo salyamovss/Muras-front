@@ -80,7 +80,6 @@ export function EntryModal({ kind, entry, busy, error, onClose, onSubmit }: Entr
             key={lang}
             label={t('admin.dictionaries.nameIn', { language: t(`languages.${lang}`) })}
             error={touched ? nameError(lang) : undefined}
-            required
           >
             {(id) => (
               <TextInput
@@ -97,7 +96,6 @@ export function EntryModal({ kind, entry, busy, error, onClose, onSubmit }: Entr
           label={t(`admin.dictionaries.code.${kind}`)}
           hint={t(`admin.dictionaries.codeHint.${kind}`)}
           error={touched ? codeError : undefined}
-          required
         >
           {(id) => (
             <TextInput
