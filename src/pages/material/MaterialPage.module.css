@@ -36,6 +36,16 @@
   color: var(--color-muted);
 }
 
+.author a {
+  color: inherit;
+  text-decoration-color: var(--color-line-dark);
+  text-underline-offset: 0.2em;
+}
+
+.author a:hover {
+  color: var(--color-accent-strong);
+}
+
 .skeletonGap {
   margin-top: var(--space-4);
 }

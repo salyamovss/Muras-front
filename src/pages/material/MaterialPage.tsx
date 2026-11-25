@@ -91,7 +91,11 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
           >
             {title}
           </h1>
-          {authorName && <p className={styles.author}>{authorName}</p>}
+          {authorName && (
+            <p className={styles.author}>
+              <Link to={routes.author(authorName)}>{authorName}</Link>
+            </p>
+          )}
         </header>
 
         <div className={styles.layout}>

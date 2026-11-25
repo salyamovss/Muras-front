@@ -143,5 +143,9 @@
     "lead": "Every published item connected to this country: books and documents, photographs, audio and video.",
     "switch": "Other countries",
     "notFoundTitle": "This country isn’t in the archive"
+  },
+  "author": {
+    "label": "Author",
+    "lead": "Items in the archive by this author or mentioning them."
   }
 }

@@ -2,8 +2,10 @@ import type { ComponentType } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { PublicLayout } from '@/layouts/PublicLayout/PublicLayout'
 import CatalogPage from '@/pages/catalog/CatalogPage'
+import AuthorPage from '@/pages/author/AuthorPage'
 import CountryPage from '@/pages/country/CountryPage'
 import HomePage from '@/pages/home/HomePage'
+import { AboutPage, ContactsPage, SupportPage, TermsPage } from '@/pages/info/InfoPage'
 import MaterialPage from '@/pages/material/MaterialPage'
 import NotFoundPage from '@/pages/not-found/NotFoundPage'
 
@@ -23,6 +25,11 @@ export const router = createBrowserRouter([
       { path: 'materials/:slug', element: <MaterialPage /> },
       { path: 'countries', element: <CountryPage /> },
       { path: 'countries/:slug', element: <CountryPage /> },
+      { path: 'authors/:name', element: <AuthorPage /> },
+      { path: 'about', element: <AboutPage /> },
+      { path: 'contacts', element: <ContactsPage /> },
+      { path: 'support', element: <SupportPage /> },
+      { path: 'terms', element: <TermsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

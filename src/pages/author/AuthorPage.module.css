@@ -1,0 +1,37 @@
+.header {
+  padding-block: var(--space-7);
+  background: var(--color-sand);
+}
+
+.breadcrumbs {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.breadcrumbs a {
+  color: inherit;
+}
+
+.title {
+  margin-top: var(--space-4);
+  font-size: var(--text-4xl);
+  font-weight: 500;
+}
+
+.lead {
+  max-width: 60ch;
+  margin-top: var(--space-3);
+  color: var(--color-muted);
+}
+
+.body {
+  padding-top: var(--space-7);
+}
+
+@media (max-width: 640px) {
+  .title {
+    font-size: var(--text-3xl);
+  }
+}
