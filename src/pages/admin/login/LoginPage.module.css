@@ -1,0 +1,63 @@
+.page {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space-5);
+  overflow: hidden;
+  background: var(--color-ink);
+}
+
+.tunduk {
+  position: absolute;
+  left: -260px;
+  bottom: -300px;
+  width: 760px;
+  height: 760px;
+  color: var(--color-accent);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(420px, 100%);
+  padding: var(--space-7) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+}
+
+.logo {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.lead {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: #fbe4e1;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+.forgot {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}

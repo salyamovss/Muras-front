@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { routes } from '@/shared/config/routes'
-import { Container, Ornament, SearchForm } from '@/shared/ui'
-import { Tunduk } from './Tunduk'
+import { Container, Ornament, SearchForm, Tunduk } from '@/shared/ui'
 import styles from './Hero.module.css'
 
 export function Hero() {

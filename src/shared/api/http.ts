@@ -25,10 +25,19 @@ export class ApiError extends Error {
   }
 }
 
-let getAccessToken: () => string | null = () => null
+interface AuthHandlers {
+  getAccessToken: () => string | null
+  // Returns true when a fresh access token is available
+  refresh: () => Promise<boolean>
+}
 
-export function setAccessTokenGetter(getter: () => string | null) {
-  getAccessToken = getter
+let auth: AuthHandlers = {
+  getAccessToken: () => null,
+  refresh: async () => false,
+}
+
+export function setAuthHandlers(handlers: AuthHandlers) {
+  auth = handlers
 }
 
 function buildUrl(path: string, query?: Query) {
@@ -43,26 +52,35 @@ function buildUrl(path: string, query?: Query) {
   return url.toString()
 }
 
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function send(path: string, options: RequestOptions) {
   const { method = 'GET', query, body, signal } = options
-
-  if (env.useMocks) {
-    const { handleMockRequest } = await import('./mock')
-    return handleMockRequest<T>(method, path, query, body)
-  }
-
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const isForm = body instanceof FormData
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
-  const token = getAccessToken()
+  const token = auth.getAccessToken()
   if (token) headers.Authorization = `Bearer ${token}`
 
   const response = await fetch(buildUrl(path, query), {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     signal,
   })
+  return { response, sentToken: Boolean(token) }
+}
+
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (env.useMocks) {
+    const { handleMockRequest } = await import('./mock')
+    return handleMockRequest<T>(options.method ?? 'GET', path, options.query, options.body)
+  }
+
+  let { response, sentToken } = await send(path, options)
+
+  if (response.status === 401 && sentToken && (await auth.refresh())) {
+    ;({ response } = await send(path, options))
+  }
 
   if (response.status === 204) return undefined as T
 
@@ -80,4 +98,13 @@ async function readBody(response: Response): Promise<unknown> {
   } catch {
     return text
   }
+}
+
+export async function requestBlob(path: string): Promise<Blob> {
+  let { response, sentToken } = await send(path, {})
+  if (response.status === 401 && sentToken && (await auth.refresh())) {
+    ;({ response } = await send(path, {}))
+  }
+  if (!response.ok) throw new ApiError(response.status, await readBody(response))
+  return response.blob()
 }

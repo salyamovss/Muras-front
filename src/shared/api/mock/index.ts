@@ -1,6 +1,7 @@
 import type { MaterialFilters, PublicMaterial } from '@/features/materials/types'
 import { ApiError, type Query } from '../http'
-import { categories, countries, materials, originalLanguages } from './fixtures'
+import { handleAdminRequest, publishedMaterials } from './admin'
+import { categories, countries, originalLanguages } from './fixtures'
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -31,7 +32,7 @@ function listMaterials(query: Query = {}) {
   const page = Number(query.page ?? 0)
   const size = Number(query.size ?? 12)
 
-  let result = materials.filter(
+  let result = publishedMaterials().filter(
     (m) =>
       (!filters.search || matchesSearch(m, filters.search)) &&
       (!filters.materialTypeCode || m.materialTypeCode === filters.materialTypeCode) &&
@@ -56,9 +57,12 @@ export async function handleMockRequest<T>(
   method: string,
   path: string,
   query?: Query,
-  _body?: unknown,
+  body?: unknown,
 ): Promise<T> {
   await delay(250)
+
+  const admin = handleAdminRequest(method, path, query, body)
+  if (admin.handled) return admin.data as T
 
   if (method === 'GET' && path === '/api/v1/public/materials') {
     return listMaterials(query) as T
@@ -66,7 +70,7 @@ export async function handleMockRequest<T>(
 
   const slugMatch = path.match(/^\/api\/v1\/public\/materials\/(.+)$/)
   if (method === 'GET' && slugMatch) {
-    const found = materials.find((m) => m.slug === decodeURIComponent(slugMatch[1]))
+    const found = publishedMaterials().find((m) => m.slug === decodeURIComponent(slugMatch[1]))
     if (!found) throw new ApiError(404, { message: 'Material not found' })
     return found as T
   }

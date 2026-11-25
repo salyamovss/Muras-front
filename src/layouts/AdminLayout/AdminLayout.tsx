@@ -1,0 +1,90 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { RequireAuth } from '@/features/auth/components/RequireAuth'
+import { hasPermission } from '@/features/auth/permissions'
+import { useLogout } from '@/features/auth/queries'
+import type { User } from '@/features/auth/types'
+import { routes } from '@/shared/config/routes'
+import { cx } from '@/shared/lib/cx'
+import { Icon } from '@/shared/ui'
+import { adminNav, adminPaths } from './adminNav'
+import styles from './AdminLayout.module.css'
+
+export function AdminLayout() {
+  return <RequireAuth>{(user) => <AdminShell user={user} />}</RequireAuth>
+}
+
+function AdminShell({ user }: { user: User }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const logout = useLogout()
+  const [menuOpenedAt, setMenuOpenedAt] = useState<string | null>(null)
+  const menuOpen = menuOpenedAt === location.pathname
+
+  const items = adminNav[user.role].filter(
+    (item) => !item.permission || hasPermission(user, item.permission),
+  )
+  const name = user.fullName || user.username
+
+  const handleLogout = async () => {
+    await logout()
+    navigate(adminPaths.login, { replace: true })
+  }
+
+  return (
+    <div className={styles.shell}>
+      <aside className={cx(styles.sidebar, menuOpen && styles.sidebarOpen)}>
+        <Link to={adminPaths.dashboard} className={styles.logo}>
+          Мурас
+        </Link>
+        <nav className={styles.nav} aria-label={t('admin.nav.menu')}>
+          {items.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => cx(styles.navLink, isActive && styles.navActive)}
+            >
+              <span className={styles.navDot} aria-hidden="true" />
+              {t(item.label)}
+            </NavLink>
+          ))}
+        </nav>
+        <div className={styles.sidebarFooter}>
+          <p className={styles.userName}>{name}</p>
+          <p className={styles.userRole}>{t(`admin.roles.${user.role}`)}</p>
+          <a href={routes.home} target="_blank" rel="noreferrer" className={styles.footerLink}>
+            {t('admin.nav.toSite')}
+          </a>
+          <button type="button" className={styles.footerLink} onClick={() => void handleLogout()}>
+            {t('admin.nav.logout')}
+          </button>
+        </div>
+      </aside>
+
+      <div className={styles.body}>
+        <header className={styles.topbar}>
+          <button
+            type="button"
+            className={styles.menuButton}
+            aria-label={t('admin.nav.menu')}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpenedAt(menuOpen ? null : location.pathname)}
+          >
+            <Icon name={menuOpen ? 'close' : 'menu'} />
+          </button>
+          <p className={styles.panelName}>Мурас · {t('admin.panel')}</p>
+          <p className={styles.topUser}>
+            <Icon name="user" size={18} />
+            {name}
+          </p>
+        </header>
+        <main className={styles.main}>
+          <Outlet context={user} />
+        </main>
+      </div>
+    </div>
+  )
+}
