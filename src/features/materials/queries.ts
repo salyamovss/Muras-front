@@ -10,11 +10,17 @@ export const materialKeys = {
   detail: (slug: string) => [...materialKeys.all, 'detail', slug] as const,
 }
 
-export function usePublicMaterials(filters: MaterialFilters, page = 0, size = 12) {
+export function usePublicMaterials(
+  filters: MaterialFilters,
+  page = 0,
+  size = 12,
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: materialKeys.list(filters, page, size),
     queryFn: ({ signal }) => fetchPublicMaterials(filters, page, size, signal),
     placeholderData: keepPreviousData,
+    enabled: options.enabled,
   })
 }
 
