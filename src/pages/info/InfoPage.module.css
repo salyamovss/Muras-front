@@ -1,0 +1,81 @@
+.header {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--space-8) var(--space-7);
+  background: var(--color-sand);
+}
+
+.ornament {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  opacity: 0.35;
+}
+
+.title {
+  position: relative;
+  font-size: var(--text-4xl);
+  font-weight: 500;
+}
+
+.lead {
+  position: relative;
+  max-width: 60ch;
+  margin-top: var(--space-3);
+  font-size: var(--text-lg);
+  color: var(--color-muted);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding-block: var(--space-7) var(--space-9);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 68ch;
+  line-height: 1.7;
+}
+
+.sectionTitle {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+}
+
+.contacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.contact {
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+}
+
+.contact dt {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.contact dd {
+  margin: 0;
+  margin-top: var(--space-1);
+  font-size: var(--text-lg);
+}
+
+@media (max-width: 640px) {
+  .header {
+    padding-block: var(--space-6);
+  }
+
+  .title {
+    font-size: var(--text-3xl);
+  }
+}

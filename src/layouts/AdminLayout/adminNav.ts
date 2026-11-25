@@ -20,6 +20,7 @@ export const adminPaths = {
   published: '/admin/published',
   users: '/admin/users',
   dictionaries: '/admin/dictionaries',
+  messages: '/admin/messages',
 }
 
 export const adminNav: Record<Role, AdminNavItem[]> = {
@@ -33,6 +34,7 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
       permission: 'REQUEST_HISTORY_VIEW',
     },
     { to: adminPaths.users, label: 'admin.nav.users', permission: 'USER_MANAGE' },
+    { to: adminPaths.messages, label: 'admin.nav.messages' },
   ],
   SUPERADMIN: [
     { to: adminPaths.dashboard, label: 'admin.nav.dashboard', end: true },
@@ -41,5 +43,6 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
     { to: adminPaths.published, label: 'admin.nav.published' },
     { to: adminPaths.users, label: 'admin.nav.users', permission: 'USER_MANAGE' },
     { to: adminPaths.dictionaries, label: 'admin.nav.dictionaries' },
+    { to: adminPaths.messages, label: 'admin.nav.messages' },
   ],
 }

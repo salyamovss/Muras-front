@@ -8,8 +8,10 @@ import {
   useAdminMaterial,
   useLastReview,
   useMaterialAction,
+  useRemarks,
 } from '@/features/admin-materials/queries'
 import type { AdminMaterial } from '@/features/admin-materials/types'
+import { hasPermission } from '@/features/auth/permissions'
 import type { User } from '@/features/auth/types'
 import { useCategories, useCategoryName } from '@/features/categories/queries'
 import { useCountryById, useCountryName } from '@/features/countries/queries'
@@ -22,6 +24,8 @@ import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Button, ButtonLink, ErrorState, Modal, Panel } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
 import { ReasonModal } from './ReasonModal'
+import { RemarksPanel } from './RemarksPanel'
+import { ReviewHistory } from './ReviewHistory'
 import styles from './MaterialDetailPage.module.css'
 
 type Dialog =
@@ -55,6 +59,8 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
   const isOwner = user.id === material.createdById
   const isSuperadmin = user.role === 'SUPERADMIN'
   const review = useLastReview(material.id, status !== 'DRAFT')
+  const remarks = useRemarks(material.id, status === 'PENDING_REVIEW' || status === 'REJECTED')
+  const hasRemarks = Boolean(remarks.data?.length)
 
   const close = () => {
     setDialog(null)
@@ -107,11 +113,15 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
           )}
           <p className={styles.muted}>
             {review.data.requestedByUsername &&
-              `${t('admin.detail.requestedBy')}: ${review.data.requestedByUsername}, ${formatDate(review.data.requestedAt, language)}`}
+              `${t('admin.detail.requestedBy')}: ${review.data.requestedByName ?? review.data.requestedByUsername}, ${formatDate(review.data.requestedAt, language)}`}
             {review.data.decidedByUsername &&
-              ` · ${t('admin.detail.decidedBy')}: ${review.data.decidedByUsername}`}
+              ` · ${t('admin.detail.decidedBy')}: ${review.data.decidedByName ?? review.data.decidedByUsername}`}
           </p>
         </Panel>
+      )}
+
+      {(status === 'PENDING_REVIEW' || status === 'REJECTED') && (
+        <RemarksPanel material={material} editable={isSuperadmin && status === 'PENDING_REVIEW'} />
       )}
 
       <div className={styles.layout}>
@@ -122,6 +132,8 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
           <Details material={material} />
         </aside>
       </div>
+
+      {hasPermission(user, 'REQUEST_HISTORY_VIEW') && <ReviewHistory material={material} />}
 
       <div className={styles.actions}>
         {status === 'PUBLISHED' && material.slug && (
@@ -235,7 +247,14 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
                 ? t('admin.detail.deletionReason')
                 : t('admin.reviewPage.rejectDeletionReason')
           }
-          hint={type === 'requestDeletion' ? undefined : t('admin.reviewPage.rejectHint')}
+          hint={
+            type === 'requestDeletion'
+              ? undefined
+              : type === 'reject' && hasRemarks
+                ? t('admin.remarks.rejectHint')
+                : t('admin.reviewPage.rejectHint')
+          }
+          optional={type === 'reject' && hasRemarks}
           submitLabel={
             type === 'requestDeletion' ? t('admin.detail.sendRequest') : t('admin.common.confirm')
           }

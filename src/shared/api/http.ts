@@ -108,3 +108,49 @@ export async function requestBlob(path: string): Promise<Blob> {
   if (!response.ok) throw new ApiError(response.status, await readBody(response))
   return response.blob()
 }
+
+function xhrUpload(
+  path: string,
+  body: FormData,
+  query: Query,
+  onProgress?: (share: number) => void,
+) {
+  return new Promise<{ status: number; data: unknown }>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', buildUrl(path, query))
+    xhr.setRequestHeader('Accept', 'application/json')
+    const token = auth.getAccessToken()
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(event.loaded / event.total)
+    }
+    xhr.onload = () => {
+      let data: unknown = xhr.responseText || null
+      try {
+        data = xhr.responseText ? JSON.parse(xhr.responseText) : null
+      } catch {
+        // error bodies are sometimes plain text
+      }
+      resolve({ status: xhr.status, data })
+    }
+    xhr.onerror = () => reject(new ApiError(0, { message: 'Network error' }))
+    xhr.send(body)
+  })
+}
+
+// fetch cannot report upload progress, and videos can be up to 2 GB
+export async function upload<T>(
+  path: string,
+  body: FormData,
+  query: Query = {},
+  onProgress?: (share: number) => void,
+): Promise<T> {
+  if (env.useMocks) return request<T>(path, { method: 'POST', body, query })
+
+  let result = await xhrUpload(path, body, query, onProgress)
+  if (result.status === 401 && (await auth.refresh())) {
+    result = await xhrUpload(path, body, query, onProgress)
+  }
+  if (result.status < 200 || result.status >= 300) throw new ApiError(result.status, result.data)
+  return result.data as T
+}

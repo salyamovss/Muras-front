@@ -1,21 +1,40 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useOutletContext } from 'react-router'
 import type { MaterialScope } from '@/features/admin-materials/api'
 import { MaterialsTable } from '@/features/admin-materials/components/MaterialsTable'
 import { MATERIAL_STATUSES } from '@/features/admin-materials/lib'
-import { useAdminMaterials } from '@/features/admin-materials/queries'
-import type { MaterialStatus } from '@/features/admin-materials/types'
+import { canOwnerEdit } from '@/features/admin-materials/lib'
+import { useAdminMaterials, useBulkSubmit } from '@/features/admin-materials/queries'
+import type {
+  AdminMaterialSort,
+  BulkSubmitResult,
+  MaterialStatus,
+} from '@/features/admin-materials/types'
+import { hasPermission } from '@/features/auth/permissions'
+import type { User } from '@/features/auth/types'
 import { MATERIAL_TYPES } from '@/features/materials/lib/materialTypeIcon'
 import type { MaterialTypeCode } from '@/features/materials/types'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
+import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { cx } from '@/shared/lib/cx'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
-import { ButtonLink, ErrorState, Icon, Pagination, Panel, Select, TextInput } from '@/shared/ui'
+import {
+  Button,
+  ButtonLink,
+  ErrorState,
+  Icon,
+  Pagination,
+  Panel,
+  Select,
+  TextInput,
+} from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
 import styles from './AdminMaterialsPage.module.css'
 
 const PAGE_SIZE = 20
+const SORTS: AdminMaterialSort[] = ['UPDATED', 'NEWEST', 'OLDEST', 'TITLE']
 
 interface AdminMaterialsPageProps {
   scope: MaterialScope
@@ -34,13 +53,20 @@ export default function AdminMaterialsPage({
   showCreate,
 }: AdminMaterialsPageProps) {
   const { t } = useTranslation()
+  const user = useOutletContext<User>()
+  const language = useUiLanguage()
   useDocumentTitle(title)
 
   const [search, setSearch] = useState('')
   const [type, setType] = useState<MaterialTypeCode | ''>('')
   const [status, setStatus] = useState<MaterialStatus | ''>(statusTabs?.[0] ?? '')
+  const [sort, setSort] = useState<AdminMaterialSort>('UPDATED')
   const [page, setPage] = useState(1)
+  const [selected, setSelected] = useState<string[]>([])
+  const [bulkResult, setBulkResult] = useState<BulkSubmitResult | null>(null)
   const debouncedSearch = useDebouncedValue(search.trim())
+  const bulkSubmit = useBulkSubmit()
+  const canBulkSubmit = scope === 'my' && hasPermission(user, 'MATERIAL_SUBMIT')
 
   const { data, isPending, isError, refetch, isPlaceholderData } = useAdminMaterials(
     scope,
@@ -48,6 +74,8 @@ export default function AdminMaterialsPage({
       search: debouncedSearch || undefined,
       materialTypeCode: type || undefined,
       status: fixedStatus ?? (status || undefined),
+      sort,
+      lang: sort === 'TITLE' ? language : undefined,
     },
     page - 1,
     PAGE_SIZE,
@@ -58,7 +86,22 @@ export default function AdminMaterialsPage({
     (value: T) => {
       setter(value)
       setPage(1)
+      setSelected([])
     }
+
+  const submitSelected = () =>
+    bulkSubmit.mutate(selected, {
+      onSuccess: (result) => {
+        setBulkResult(result)
+        setSelected([])
+      },
+    })
+
+  const titleById = (id: string) => {
+    const material = data?.items.find((m) => m.id === id)
+    const text = material?.translations.find((tr) => tr.languageCode === language)?.title
+    return text || material?.translations[0]?.title || t('admin.materials.untitled')
+  }
 
   return (
     <>
@@ -125,7 +168,57 @@ export default function AdminMaterialsPage({
             ))}
           </Select>
         )}
+        <Select
+          aria-label={t('admin.materials.sortLabel')}
+          value={sort}
+          onChange={(event) => resetPage(setSort)(event.target.value as AdminMaterialSort)}
+        >
+          {SORTS.map((code) => (
+            <option key={code} value={code}>
+              {t(`admin.materials.sort.${code}`)}
+            </option>
+          ))}
+        </Select>
       </div>
+
+      {bulkResult && (
+        <div className={styles.bulkResult} role="status">
+          {bulkResult.submitted.length > 0 && (
+            <p>{t('admin.materials.bulkSubmitted', { count: bulkResult.submitted.length })}</p>
+          )}
+          {bulkResult.failed.length > 0 && (
+            <>
+              <p className={styles.bulkFailed}>
+                {t('admin.materials.bulkFailed', { count: bulkResult.failed.length })}
+              </p>
+              <ul>
+                {bulkResult.failed.map((item) => (
+                  <li key={item.materialId}>
+                    <strong>{titleById(item.materialId)}</strong>: {item.message}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+
+      {canBulkSubmit && selected.length > 0 && (
+        <div className={styles.bulkBar}>
+          <span>{t('admin.materials.selected', { count: selected.length })}</span>
+          <Button variant="secondary" size="sm" onClick={() => setSelected([])}>
+            {t('admin.common.cancel')}
+          </Button>
+          <Button size="sm" disabled={bulkSubmit.isPending} onClick={submitSelected}>
+            {t('admin.materials.bulkSubmit')}
+          </Button>
+        </div>
+      )}
+      {bulkSubmit.isError && (
+        <p className={styles.bulkFailed} role="alert">
+          {bulkSubmit.error.message}
+        </p>
+      )}
 
       <Panel
         title={data ? t('admin.materials.count', { count: data.totalItems }) : undefined}
@@ -146,13 +239,25 @@ export default function AdminMaterialsPage({
             materials={data.items}
             linkTo={(material) => adminPaths.material(material.id)}
             showAuthor={scope === 'all'}
+            selection={
+              canBulkSubmit
+                ? { selected, canSelect: canOwnerEdit, onChange: setSelected }
+                : undefined
+            }
           />
         )}
       </Panel>
 
       {data && (
         <div className={styles.pagination}>
-          <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={data.totalPages}
+            onChange={(next) => {
+              setPage(next)
+              setSelected([])
+            }}
+          />
         </div>
       )}
     </>

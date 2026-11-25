@@ -13,17 +13,47 @@ interface MaterialsTableProps {
   linkTo: (material: AdminMaterial) => string
   showAuthor?: boolean
   actions?: (material: AdminMaterial) => ReactNode
+  selection?: {
+    selected: string[]
+    canSelect: (material: AdminMaterial) => boolean
+    onChange: (selected: string[]) => void
+  }
 }
 
-export function MaterialsTable({ materials, linkTo, showAuthor, actions }: MaterialsTableProps) {
+export function MaterialsTable({
+  materials,
+  linkTo,
+  showAuthor,
+  actions,
+  selection,
+}: MaterialsTableProps) {
   const { t } = useTranslation()
   const language = useUiLanguage()
+  const selectable = selection ? materials.filter(selection.canSelect).map((m) => m.id) : []
+  const allSelected =
+    selectable.length > 0 && selectable.every((id) => selection?.selected.includes(id))
+
+  const toggle = (id: string, checked: boolean) =>
+    selection?.onChange(
+      checked ? [...selection.selected, id] : selection.selected.filter((item) => item !== id),
+    )
 
   return (
     <div className={styles.wrapper}>
       <table className={styles.table}>
         <thead>
           <tr>
+            {selection && (
+              <th className={styles.check}>
+                <input
+                  type="checkbox"
+                  aria-label={t('admin.materials.selectAll')}
+                  checked={allSelected}
+                  disabled={selectable.length === 0}
+                  onChange={(event) => selection.onChange(event.target.checked ? selectable : [])}
+                />
+              </th>
+            )}
             <th>{t('admin.materials.columns.title')}</th>
             <th>{t('admin.materials.columns.type')}</th>
             <th>{t('admin.materials.columns.status')}</th>
@@ -37,6 +67,18 @@ export function MaterialsTable({ materials, linkTo, showAuthor, actions }: Mater
         <tbody>
           {materials.map((material) => (
             <tr key={material.id}>
+              {selection && (
+                <td className={styles.check}>
+                  {selection.canSelect(material) && (
+                    <input
+                      type="checkbox"
+                      aria-label={t('admin.materials.select')}
+                      checked={selection.selected.includes(material.id)}
+                      onChange={(event) => toggle(material.id, event.target.checked)}
+                    />
+                  )}
+                </td>
+              )}
               <td className={styles.titleCell}>
                 <Link to={linkTo(material)} className={styles.title}>
                   {adminMaterialTitle(material, language) || t('admin.materials.untitled')}

@@ -24,14 +24,6 @@
   background: var(--color-sand);
 }
 
-.pdf {
-  width: 100%;
-  height: min(80vh, 900px);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  background: var(--color-card);
-}
-
 .audio {
   display: flex;
   flex-direction: column;
@@ -44,10 +36,4 @@
 
 .audioPlayer {
   width: 100%;
-}
-
-@media (max-width: 640px) {
-  .pdf {
-    height: 70vh;
-  }
 }

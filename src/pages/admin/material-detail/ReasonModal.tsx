@@ -8,6 +8,7 @@ interface ReasonModalProps {
   label: string
   hint?: string
   submitLabel: string
+  optional?: boolean
   busy?: boolean
   error?: string | null
   onSubmit: (reason: string) => void
@@ -20,6 +21,7 @@ export function ReasonModal({
   label,
   hint,
   submitLabel,
+  optional,
   busy,
   error,
   onSubmit,
@@ -38,13 +40,16 @@ export function ReasonModal({
           <Button variant="secondary" onClick={onClose}>
             {t('admin.common.cancel')}
           </Button>
-          <Button disabled={!reason.trim() || busy} onClick={() => onSubmit(reason.trim())}>
+          <Button
+            disabled={(!optional && !reason.trim()) || busy}
+            onClick={() => onSubmit(reason.trim())}
+          >
             {submitLabel}
           </Button>
         </>
       }
     >
-      <Field label={label} hint={hint} error={error ?? undefined} required>
+      <Field label={label} hint={hint} error={error ?? undefined} required={!optional}>
         {(id) => (
           <TextArea
             id={id}

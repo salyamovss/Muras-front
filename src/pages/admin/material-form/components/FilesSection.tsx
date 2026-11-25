@@ -15,7 +15,7 @@ interface FilesSectionProps {
 
 export function FilesSection({ materialId, files, typeCode, disabled }: FilesSectionProps) {
   const { t } = useTranslation()
-  const { upload, remove } = useMaterialFiles(materialId)
+  const { upload, remove, progress } = useMaterialFiles(materialId)
 
   return (
     <div className={styles.files}>
@@ -31,6 +31,7 @@ export function FilesSection({ materialId, files, typeCode, disabled }: FilesSec
         role="PRIMARY"
         disabled={disabled}
         busy={upload.isPending && upload.variables?.role === 'PRIMARY'}
+        progress={progress}
         onUpload={(file) => upload.mutate({ file, role: 'PRIMARY' })}
         onRemove={(id) => remove.mutate(id)}
       />
@@ -42,6 +43,7 @@ export function FilesSection({ materialId, files, typeCode, disabled }: FilesSec
         role="COVER"
         disabled={disabled}
         busy={upload.isPending && upload.variables?.role === 'COVER'}
+        progress={progress}
         onUpload={(file) => upload.mutate({ file, role: 'COVER' })}
         onRemove={(id) => remove.mutate(id)}
       />
@@ -62,6 +64,7 @@ interface FileSlotProps {
   file: MaterialFile | undefined
   disabled?: boolean
   busy: boolean
+  progress: number
   onUpload: (file: File) => void
   onRemove: (id: string) => void
 }
@@ -73,6 +76,7 @@ function FileSlot({
   file,
   disabled,
   busy,
+  progress,
   onUpload,
   onRemove,
 }: FileSlotProps) {
@@ -113,7 +117,7 @@ function FileSlot({
             onClick={() => input.current?.click()}
           >
             {busy
-              ? t('admin.form.uploading')
+              ? `${t('admin.form.uploading')} ${Math.round(progress * 100)}%`
               : file
                 ? t('admin.form.replace')
                 : t('admin.form.upload')}

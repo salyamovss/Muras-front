@@ -1,7 +1,14 @@
 import { request } from '@/shared/api/http'
 import { env } from '@/shared/config/env'
 import { toPage, type SpringPage } from '@/shared/api/types'
-import type { MaterialFilters, PublicMaterial } from './types'
+import i18n from '@/shared/i18n'
+import type { MaterialFilters, MaterialSort, PublicMaterial } from './types'
+
+const SORT_PARAM: Record<MaterialSort, string> = {
+  newest: 'NEWEST',
+  oldest: 'OLDEST',
+  title: 'TITLE',
+}
 
 export async function fetchPublicMaterials(
   filters: MaterialFilters,
@@ -10,7 +17,13 @@ export async function fetchPublicMaterials(
   signal?: AbortSignal,
 ) {
   const raw = await request<SpringPage<PublicMaterial>>('/api/v1/public/materials', {
-    query: { ...filters, page, size },
+    query: {
+      ...filters,
+      sort: filters.sort && SORT_PARAM[filters.sort],
+      lang: filters.sort === 'title' ? i18n.resolvedLanguage : undefined,
+      page,
+      size,
+    },
     signal,
   })
   return toPage(raw)

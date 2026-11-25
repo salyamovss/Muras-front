@@ -129,11 +129,23 @@
     "related": "Related items",
     "keywords": "Keywords",
     "fileUnavailable": "The file for this item hasn’t been uploaded yet.",
-    "fallbackNote": "There is no version in this language, showing the {{language}} version."
+    "fallbackNote": "There is no version in this language, showing the {{language}} version.",
+    "pdf": {
+      "loading": "Loading document…",
+      "failed": "Could not open the document.",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "pages_one": "{{count}} page",
+      "pages_other": "{{count}} pages"
+    }
   },
   "countryPage": {
     "lead": "Every published item connected to this country: books and documents, photographs, audio and video.",
     "switch": "Other countries",
     "notFoundTitle": "This country isn’t in the archive"
+  },
+  "author": {
+    "label": "Author",
+    "lead": "Items in the archive by this author or mentioning them."
   }
 }

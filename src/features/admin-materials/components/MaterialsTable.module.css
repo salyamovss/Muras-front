@@ -110,3 +110,13 @@
     margin-top: var(--space-2);
   }
 }
+
+.check {
+  width: 2.5rem;
+}
+
+.check input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--color-accent);
+}

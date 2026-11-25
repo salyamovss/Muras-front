@@ -2,7 +2,9 @@ import type {
   AdminMaterial,
   MaterialSaveRequest,
   MaterialStatus,
+  ReviewRemark,
   ReviewRequest,
+  ReviewRequestListItem,
 } from '@/features/admin-materials/types'
 import { tokenStorage } from '@/features/auth/tokenStorage'
 import { defaultPermissions } from '@/features/auth/permissions'
@@ -112,10 +114,12 @@ const reviews: ReviewRequest[] = [
     requestType: 'PUBLISH',
     requestedById: admin.id,
     requestedByUsername: admin.username,
+    requestedByName: admin.fullName,
     requestReason: null,
     decision: 'REJECTED',
-    decidedById: users[1].id,
-    decidedByUsername: users[1].username,
+    decidedById: users[3].id,
+    decidedByUsername: users[3].username,
+    decidedByName: users[3].fullName,
     decisionComment: 'Добавьте источник записи и уточните год съёмки.',
     requestedAt: '2026-11-23T09:00:00Z',
     decidedAt: '2026-11-24T15:10:00Z',
@@ -126,15 +130,112 @@ const reviews: ReviewRequest[] = [
     requestType: 'DELETE',
     requestedById: admin.id,
     requestedByUsername: admin.username,
+    requestedByName: admin.fullName,
     requestReason: 'Правообладатель попросил убрать запись до конца года.',
     decision: 'PENDING',
     decidedById: null,
     decidedByUsername: null,
+    decidedByName: null,
     decisionComment: null,
     requestedAt: '2026-11-25T08:30:00Z',
     decidedAt: null,
   },
+  {
+    id: '80000000-0000-4000-8000-000000000003',
+    materialId: '70000000-0000-4000-8000-000000000001',
+    requestType: 'PUBLISH',
+    requestedById: admin.id,
+    requestedByUsername: admin.username,
+    requestedByName: admin.fullName,
+    requestReason: null,
+    decision: 'PENDING',
+    decidedById: null,
+    decidedByUsername: null,
+    decidedByName: null,
+    decisionComment: null,
+    requestedAt: '2026-11-25T10:24:00Z',
+    decidedAt: null,
+  },
 ]
+
+const remarks: ReviewRemark[] = [
+  {
+    id: '90000000-0000-4000-8000-000000000001',
+    reviewRequestId: '80000000-0000-4000-8000-000000000001',
+    versionCode: 'en',
+    text: 'Название переведено дословно, лучше оставить «Shyrdak».',
+    createdById: users[3].id,
+    createdByName: users[3].fullName,
+    createdAt: '2026-11-24T15:05:00Z',
+  },
+  {
+    id: '90000000-0000-4000-8000-000000000002',
+    reviewRequestId: '80000000-0000-4000-8000-000000000001',
+    versionCode: null,
+    text: 'Не указан источник записи.',
+    createdById: users[3].id,
+    createdByName: users[3].fullName,
+    createdAt: '2026-11-24T15:06:00Z',
+  },
+]
+
+const withRemarks = (review: ReviewRequest): ReviewRequest => ({
+  ...review,
+  remarks: remarks.filter((r) => r.reviewRequestId === review.id),
+})
+
+function listItem(review: ReviewRequest): ReviewRequestListItem | null {
+  const material = store.find((m) => m.id === review.materialId)
+  if (!material) return null
+  return {
+    id: review.id,
+    materialId: material.id,
+    materialTitles: Object.fromEntries(material.translations.map((t) => [t.languageCode, t.title])),
+    materialTypeCode: material.materialTypeCode,
+    materialStatus: material.materialStatus,
+    requestType: review.requestType,
+    decision: review.decision,
+    requestedById: review.requestedById,
+    requestedByName: review.requestedByName,
+    requestReason: review.requestReason,
+    decidedByName: review.decidedByName,
+    decisionComment: review.decisionComment,
+    remarksCount: remarks.filter((r) => r.reviewRequestId === review.id).length,
+    requestedAt: review.requestedAt,
+    decidedAt: review.decidedAt,
+  }
+}
+
+function page<T>(items: T[], query: Query, defaultSize = 20) {
+  const number = Number(query.page ?? 0)
+  const size = Number(query.size ?? defaultSize)
+  return {
+    content: items.slice(number * size, number * size + size),
+    page: {
+      number,
+      size,
+      totalElements: items.length,
+      totalPages: Math.ceil(items.length / size),
+    },
+  }
+}
+
+function sortMaterials(items: AdminMaterial[], sort: unknown, lang: unknown) {
+  const title = (m: AdminMaterial) =>
+    m.translations.find((t) => t.languageCode === (lang ?? 'ru'))?.title ?? ''
+  return [...items].sort((a, b) => {
+    switch (sort) {
+      case 'TITLE':
+        return title(a).localeCompare(title(b))
+      case 'NEWEST':
+        return b.createdAt.localeCompare(a.createdAt)
+      case 'OLDEST':
+        return a.createdAt.localeCompare(b.createdAt)
+      default:
+        return b.updatedAt.localeCompare(a.updatedAt)
+    }
+  })
+}
 
 export function currentUser() {
   const token = tokenStorage.get()?.accessToken
@@ -181,10 +282,12 @@ function pushReview(
     requestType: type,
     requestedById: user.id,
     requestedByUsername: user.username,
+    requestedByName: user.fullName,
     requestReason: reason,
     decision: 'PENDING',
     decidedById: null,
     decidedByUsername: null,
+    decidedByName: null,
     decisionComment: null,
     requestedAt: new Date().toISOString(),
     decidedAt: null,
@@ -204,6 +307,7 @@ function decide(
     decisionComment: comment,
     decidedById: user.id,
     decidedByUsername: user.username,
+    decidedByName: user.fullName,
     decidedAt: new Date().toISOString(),
   })
 }
@@ -270,29 +374,96 @@ export function handleAdminRequest(
     return ok(target)
   }
 
+  if (path.startsWith('/api/v1/messages')) {
+    const sender = requireUser()
+    const recipients = users.filter((u) =>
+      sender.role === 'SUPERADMIN' ? u.id !== sender.id && u.enabled : u.role === 'SUPERADMIN',
+    )
+    if (method === 'GET') {
+      return ok(
+        recipients.map(({ id, username, fullName, role, email }) => ({
+          id,
+          username,
+          fullName,
+          role,
+          hasEmail: Boolean(email),
+        })),
+      )
+    }
+    const { recipientIds } = body as { recipientIds: string[] }
+    const chosen = recipientIds.length
+      ? recipients.filter((u) => recipientIds.includes(u.id))
+      : recipients
+    return ok({
+      sentTo: chosen.filter((u) => u.email).map((u) => u.id),
+      withoutEmail: chosen.filter((u) => !u.email).map((u) => u.id),
+    })
+  }
+
+  if (method === 'GET' && path.startsWith('/api/v1/catalog/review-requests')) {
+    const me = requireUser()
+    const mine = path.endsWith('/my')
+    const search = String(query.search ?? '').toLowerCase()
+    const items = reviews
+      .filter((r) => (mine ? r.requestedById === me.id : true))
+      .filter((r) => !query.requestedById || r.requestedById === query.requestedById)
+      .filter((r) => !query.type || r.requestType === query.type)
+      .filter((r) => !query.decision || r.decision === query.decision)
+      .map(listItem)
+      .filter((item): item is ReviewRequestListItem => item !== null)
+      .filter((item) => !query.materialTypeCode || item.materialTypeCode === query.materialTypeCode)
+      .filter(
+        (item) =>
+          !search ||
+          Object.values(item.materialTitles).some((title) => title?.toLowerCase().includes(search)),
+      )
+      .sort((a, b) =>
+        query.oldestFirst
+          ? a.requestedAt.localeCompare(b.requestedAt)
+          : b.requestedAt.localeCompare(a.requestedAt),
+      )
+    return ok(page(items, query))
+  }
+
   const base = '/api/v1/catalog/materials'
   if (!path.startsWith(base)) return { handled: false }
   const user = requireUser()
 
   if (method === 'GET' && (path === base || path === `${base}/my`)) {
-    const page = Number(query.page ?? 0)
-    const size = Number(query.size ?? 20)
     const search = String(query.search ?? '').toLowerCase()
     const items = store
       .filter((m) => path === base || m.createdById === user.id)
+      .filter((m) => !query.createdById || m.createdById === query.createdById)
       .filter((m) => !query.status || m.materialStatus === query.status)
       .filter((m) => !query.materialTypeCode || m.materialTypeCode === query.materialTypeCode)
       .filter((m) => !search || m.translations.some((t) => t.title.toLowerCase().includes(search)))
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-    return ok({
-      content: items.slice(page * size, page * size + size),
-      page: {
-        number: page,
-        size,
-        totalElements: items.length,
-        totalPages: Math.ceil(items.length / size),
-      },
-    })
+    return ok(page(sortMaterials(items, query.sort, query.lang), query))
+  }
+
+  if (method === 'GET' && path === `${base}/stats`) {
+    const own = store.filter((m) => user.role === 'SUPERADMIN' || m.createdById === user.id)
+    const byStatus: Partial<Record<MaterialStatus, number>> = {}
+    for (const m of own) byStatus[m.materialStatus] = (byStatus[m.materialStatus] ?? 0) + 1
+    return ok({ byStatus, total: own.length })
+  }
+
+  if (method === 'POST' && path === `${base}/bulk-submit`) {
+    const { materialIds } = body as { materialIds: string[] }
+    const result = {
+      submitted: [] as string[],
+      failed: [] as { materialId: string; message: string }[],
+    }
+    for (const id of materialIds) {
+      const material = store.find((m) => m.id === id)
+      if (!material || !material.files?.some((f) => f.fileRole === 'PRIMARY')) {
+        result.failed.push({ materialId: id, message: 'Загрузите основной файл' })
+        continue
+      }
+      pushReview(material, 'PUBLISH', null)
+      setStatus(material, 'PENDING_REVIEW')
+      result.submitted.push(id)
+    }
+    return ok(result)
   }
 
   if (method === 'POST' && path === base) {
@@ -356,7 +527,33 @@ export function handleAdminRequest(
     case 'GET /review': {
       const review = reviews.find((r) => r.materialId === material.id)
       if (!review) throw new ApiError(404, { message: 'No review requests' })
-      return ok(review)
+      return ok(withRemarks(review))
+    }
+    case 'GET /reviews':
+      return ok(reviews.filter((r) => r.materialId === material.id).map(withRemarks))
+    case 'GET /remarks': {
+      const review = reviews.find(
+        (r) => r.materialId === material.id && r.requestType === 'PUBLISH',
+      )
+      return ok(
+        review && material.materialStatus !== 'PUBLISHED'
+          ? remarks.filter((r) => r.reviewRequestId === review.id)
+          : [],
+      )
+    }
+    case 'POST /remarks': {
+      const review = reviews.find((r) => r.materialId === material.id && r.decision === 'PENDING')
+      if (!review) throw new ApiError(409, { message: 'Material is not under review' })
+      const remark: ReviewRemark = {
+        id: crypto.randomUUID(),
+        reviewRequestId: review.id,
+        ...(body as Pick<ReviewRemark, 'versionCode' | 'text'>),
+        createdById: user.id,
+        createdByName: user.fullName,
+        createdAt: new Date().toISOString(),
+      }
+      remarks.push(remark)
+      return ok(remark)
     }
     case 'POST /files': {
       const file = (body as FormData).get('file') as File
@@ -378,6 +575,15 @@ export function handleAdminRequest(
       }
       return ok(saved)
     }
+  }
+
+  const remarkMatch = rest.match(/^\/remarks\/([^/]+)$/)
+  if (method === 'DELETE' && remarkMatch) {
+    remarks.splice(
+      remarks.findIndex((r) => r.id === remarkMatch[1]),
+      1,
+    )
+    return ok()
   }
 
   const fileMatch = rest.match(/^\/files\/([^/]+)$/)

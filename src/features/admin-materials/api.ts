@@ -1,11 +1,17 @@
 import type { FileRole, MaterialFile } from '@/features/materials/types'
-import { request, requestBlob } from '@/shared/api/http'
+import { request, requestBlob, upload } from '@/shared/api/http'
 import { toPage, type SpringPage } from '@/shared/api/types'
 import type {
   AdminMaterial,
   AdminMaterialFilters,
+  BulkSubmitResult,
   MaterialSaveRequest,
+  MaterialStats,
+  RemarkVersion,
+  ReviewRemark,
   ReviewRequest,
+  ReviewRequestFilters,
+  ReviewRequestListItem,
 } from './types'
 
 const BASE = '/api/v1/catalog/materials'
@@ -43,8 +49,12 @@ export const submitMaterial = (id: string) =>
 export const approveMaterial = (id: string) =>
   request<AdminMaterial>(`${BASE}/${id}/approve`, { method: 'POST' })
 
+// The reason can be empty when the superadmin already left remarks
 export const rejectMaterial = (id: string, reason: string) =>
-  request<AdminMaterial>(`${BASE}/${id}/reject`, { method: 'POST', body: { reason } })
+  request<AdminMaterial>(`${BASE}/${id}/reject`, {
+    method: 'POST',
+    body: { reason: reason || null },
+  })
 
 export const requestDeletion = (id: string, reason: string) =>
   request<AdminMaterial>(`${BASE}/${id}/deletion-request`, { method: 'POST', body: { reason } })
@@ -61,10 +71,53 @@ export const rejectDeletion = (id: string, reason: string) =>
 export const fetchLastReview = (id: string, signal?: AbortSignal) =>
   request<ReviewRequest>(`${BASE}/${id}/review`, { signal })
 
-export function uploadMaterialFile(id: string, file: File, role: FileRole) {
+export const fetchMaterialStats = (signal?: AbortSignal) =>
+  request<MaterialStats>(`${BASE}/stats`, { signal })
+
+export const bulkSubmit = (materialIds: string[]) =>
+  request<BulkSubmitResult>(`${BASE}/bulk-submit`, { method: 'POST', body: { materialIds } })
+
+export const fetchRemarks = (id: string, signal?: AbortSignal) =>
+  request<ReviewRemark[]>(`${BASE}/${id}/remarks`, { signal })
+
+export const addRemark = (id: string, versionCode: RemarkVersion, text: string) =>
+  request<ReviewRemark>(`${BASE}/${id}/remarks`, {
+    method: 'POST',
+    body: { versionCode, text },
+  })
+
+export const deleteRemark = (id: string, remarkId: string) =>
+  request<void>(`${BASE}/${id}/remarks/${remarkId}`, { method: 'DELETE' })
+
+export const fetchReviewHistory = (id: string, signal?: AbortSignal) =>
+  request<ReviewRequest[]>(`${BASE}/${id}/reviews`, { signal })
+
+export type RequestScope = 'my' | 'all'
+
+export async function fetchReviewRequests(
+  scope: RequestScope,
+  filters: ReviewRequestFilters,
+  page: number,
+  size: number,
+  signal?: AbortSignal,
+) {
+  const path = '/api/v1/catalog/review-requests' + (scope === 'my' ? '/my' : '')
+  const raw = await request<SpringPage<ReviewRequestListItem>>(path, {
+    query: { ...filters, page, size },
+    signal,
+  })
+  return toPage(raw)
+}
+
+export function uploadMaterialFile(
+  id: string,
+  file: File,
+  role: FileRole,
+  onProgress?: (share: number) => void,
+) {
   const body = new FormData()
   body.append('file', file)
-  return request<MaterialFile>(`${BASE}/${id}/files`, { method: 'POST', body, query: { role } })
+  return upload<MaterialFile>(`${BASE}/${id}/files`, body, { role }, onProgress)
 }
 
 export const deleteMaterialFile = (id: string, fileId: string) =>
