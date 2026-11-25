@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router'
 import { cx } from '@/shared/lib/cx'
 import styles from './Button.module.css'
@@ -48,5 +48,21 @@ export function ButtonLink({
       {icon}
       {children}
     </Link>
+  )
+}
+
+export function ButtonAnchor({
+  variant,
+  size,
+  icon,
+  className,
+  children,
+  ...rest
+}: CommonProps & AnchorHTMLAttributes<HTMLAnchorElement>) {
+  return (
+    <a className={classes({ variant, size, className })} {...rest}>
+      {icon}
+      {children}
+    </a>
   )
 }

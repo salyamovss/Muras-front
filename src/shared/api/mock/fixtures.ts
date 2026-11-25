@@ -33,6 +33,16 @@ export const countries: Country[] = [
   country(TKM, 'TKM', 'Түркмөнстан', 'Туркменистан', 'Turkmenistan'),
 ]
 
+export const originalLanguages = [
+  { code: 'ky', names: { ky: 'Кыргызча', ru: 'Кыргызский', en: 'Kyrgyz' } },
+  { code: 'ru', names: { ky: 'Орусча', ru: 'Русский', en: 'Russian' } },
+  { code: 'en', names: { ky: 'Англисче', ru: 'Английский', en: 'English' } },
+  { code: 'kk', names: { ky: 'Казакча', ru: 'Казахский', en: 'Kazakh' } },
+  { code: 'uz', names: { ky: 'Өзбекче', ru: 'Узбекский', en: 'Uzbek' } },
+  { code: 'tg', names: { ky: 'Тажикче', ru: 'Таджикский', en: 'Tajik' } },
+  { code: 'tk', names: { ky: 'Түркмөнчө', ru: 'Туркменский', en: 'Turkmen' } },
+]
+
 export const categories: Category[] = [
   category(
     1,
@@ -263,6 +273,12 @@ export const materials: PublicMaterial[] = [
       ],
     },
     '2026-11-10T11:30:00Z',
+    {
+      originalLanguageCode: 'kk',
+      originalTitle: 'Домбыра күйлері',
+      originalDescription: 'Құрманғазы мен Дәулеткерей күйлерінің мұрағаттық жазбалары.',
+      source: 'Фонд Казахского радио',
+    },
   ),
   material(
     'namangan-zardozligi',
