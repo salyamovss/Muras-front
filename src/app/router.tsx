@@ -72,6 +72,7 @@ export const router = createBrowserRouter([
         path: 'dictionaries',
         lazy: page(() => import('@/pages/admin/dictionaries/DictionariesPage')),
       },
+      { path: 'messages', lazy: page(() => import('@/pages/admin/messages/MessagesPage')) },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

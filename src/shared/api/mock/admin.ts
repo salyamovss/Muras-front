@@ -270,6 +270,32 @@ export function handleAdminRequest(
     return ok(target)
   }
 
+  if (path.startsWith('/api/v1/messages')) {
+    const sender = requireUser()
+    const recipients = users.filter((u) =>
+      sender.role === 'SUPERADMIN' ? u.id !== sender.id && u.enabled : u.role === 'SUPERADMIN',
+    )
+    if (method === 'GET') {
+      return ok(
+        recipients.map(({ id, username, fullName, role, email }) => ({
+          id,
+          username,
+          fullName,
+          role,
+          hasEmail: Boolean(email),
+        })),
+      )
+    }
+    const { recipientIds } = body as { recipientIds: string[] }
+    const chosen = recipientIds.length
+      ? recipients.filter((u) => recipientIds.includes(u.id))
+      : recipients
+    return ok({
+      sentTo: chosen.filter((u) => u.email).map((u) => u.id),
+      withoutEmail: chosen.filter((u) => !u.email).map((u) => u.id),
+    })
+  }
+
   const base = '/api/v1/catalog/materials'
   if (!path.startsWith(base)) return { handled: false }
   const user = requireUser()
