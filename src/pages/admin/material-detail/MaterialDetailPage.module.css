@@ -1,0 +1,134 @@
+.breadcrumbs {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.breadcrumbs a {
+  color: var(--color-muted);
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.done {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: #e1f0e5;
+  color: var(--color-moss);
+  font-size: var(--text-sm);
+}
+
+.review {
+  margin-bottom: var(--space-5);
+  border-color: #f0c9a8;
+  background: #fdf3ea;
+}
+
+.review p + p {
+  margin-top: var(--space-2);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.aside {
+  position: sticky;
+  top: calc(60px + var(--space-5));
+}
+
+.fields {
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-line);
+}
+
+.row dt {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.row dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.long {
+  white-space: pre-line;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.fileLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm);
+  text-align: left;
+  text-decoration: underline;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+
+.actions:not(:has(button, a)) {
+  display: none;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.error {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-error);
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .aside {
+    position: static;
+  }
+}

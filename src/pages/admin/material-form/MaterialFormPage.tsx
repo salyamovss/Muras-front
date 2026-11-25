@@ -1,0 +1,466 @@
+import { useState, type ChangeEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate, useParams } from 'react-router'
+import { canOwnerEdit } from '@/features/admin-materials/lib'
+import {
+  useAdminMaterial,
+  useMaterialAction,
+  useSaveMaterial,
+} from '@/features/admin-materials/queries'
+import type { AdminMaterial } from '@/features/admin-materials/types'
+import { RequireAuth } from '@/features/auth/components/RequireAuth'
+import { useCategories, useCategoryName } from '@/features/categories/queries'
+import { useCountries, useCountryName } from '@/features/countries/queries'
+import { useOriginalLanguages } from '@/features/languages/queries'
+import type { AccessType } from '@/features/materials/types'
+import { adminPaths } from '@/layouts/AdminLayout/adminNav'
+import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
+import { cx } from '@/shared/lib/cx'
+import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
+import { pickName } from '@/shared/lib/translations'
+import { Button, ErrorState, Field, Panel, Select, TextArea, TextInput } from '@/shared/ui'
+import { AdminPageHeader } from '../AdminPageHeader'
+import { FilesSection } from './components/FilesSection'
+import { VersionCards } from './components/VersionCards'
+import {
+  CONTENT_LANGUAGES,
+  emptyForm,
+  formFromMaterial,
+  isMainLanguage,
+  isOriginalComplete,
+  isTranslationComplete,
+  missingForSubmit,
+  toSaveRequest,
+  type MaterialFormValues,
+  type TranslationValues,
+} from './materialForm'
+import styles from './MaterialFormPage.module.css'
+
+export default function MaterialFormPage() {
+  return (
+    <RequireAuth roles={['ADMIN']} permission="MATERIAL_EDIT">
+      {() => <MaterialFormLoader />}
+    </RequireAuth>
+  )
+}
+
+function MaterialFormLoader() {
+  const { id } = useParams()
+  const { t } = useTranslation()
+  const material = useAdminMaterial(id)
+  const countries = useCountries()
+
+  if (id && material.isError) return <ErrorState onRetry={() => void material.refetch()} />
+  if ((id && material.isPending) || countries.isPending) {
+    return <p className={styles.muted}>{t('admin.common.loading')}</p>
+  }
+
+  const defaultCountry = countries.data?.find((c) => c.defaultCountry)?.id ?? ''
+  return (
+    <MaterialForm
+      key={material.data?.id ?? 'new'}
+      material={material.data}
+      initial={material.data ? formFromMaterial(material.data) : emptyForm(defaultCountry)}
+    />
+  )
+}
+
+interface MaterialFormProps {
+  material?: AdminMaterial
+  initial: MaterialFormValues
+}
+
+function MaterialForm({ material, initial }: MaterialFormProps) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const language = useUiLanguage()
+  const [values, setValues] = useState(initial)
+  const [tab, setTab] = useState<string>(CONTENT_LANGUAGES.includes(language) ? language : 'ru')
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+
+  const save = useSaveMaterial()
+  const action = useMaterialAction()
+  const { data: countries } = useCountries()
+  const countryName = useCountryName()
+  const { data: categories } = useCategories()
+  const categoryName = useCategoryName()
+  const { data: originalLanguages } = useOriginalLanguages()
+
+  const title = material ? t('admin.form.editTitle') : t('admin.form.createTitle')
+  useDocumentTitle(title)
+
+  const editable = !material || canOwnerEdit(material)
+  const files = material?.files ?? []
+  const busy = save.isPending || action.isPending
+
+  const set = <K extends keyof MaterialFormValues>(key: K, value: MaterialFormValues[K]) =>
+    setValues((current) => ({ ...current, [key]: value }))
+
+  const setTranslation =
+    (code: (typeof CONTENT_LANGUAGES)[number], field: keyof TranslationValues) =>
+    (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setValues((current) => ({
+        ...current,
+        translations: {
+          ...current.translations,
+          [code]: { ...current.translations[code], [field]: event.target.value },
+        },
+      }))
+
+  const bind = (
+    key: 'originalTitle' | 'originalDescription' | 'yearOrPeriod' | 'source' | 'rightsHolder',
+  ) => ({
+    value: values[key],
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      set(key, event.target.value),
+    disabled: !editable,
+  })
+
+  const toggleCategory = (categoryId: string) =>
+    set(
+      'categoryIds',
+      values.categoryIds.includes(categoryId)
+        ? values.categoryIds.filter((c) => c !== categoryId)
+        : [...values.categoryIds, categoryId],
+    )
+
+  const persist = async () => {
+    const request = toSaveRequest(values)
+    if (request.translations.length === 0) {
+      setNotice({ kind: 'error', text: t('admin.form.needTitle') })
+      return null
+    }
+    try {
+      return await save.mutateAsync({ id: material?.id, body: request })
+    } catch (error) {
+      setNotice({ kind: 'error', text: (error as Error).message || t('admin.common.error') })
+      return null
+    }
+  }
+
+  const handleSave = async () => {
+    setNotice(null)
+    const saved = await persist()
+    if (!saved) return
+    setNotice({ kind: 'ok', text: t('admin.form.saved') })
+    if (!material) navigate(adminPaths.editMaterial(saved.id), { replace: true })
+  }
+
+  const missingLabels = (keys: string[]) =>
+    keys
+      .map((key) => {
+        if (key.startsWith('version.')) {
+          return t('admin.form.version', { language: t(`languages.${key.slice(8)}`) })
+        }
+        return t(`admin.form.${key === 'original' ? 'original' : key}`)
+      })
+      .join(', ')
+
+  const handleSubmit = async () => {
+    setNotice(null)
+    const hasPrimary = files.some((file) => file.fileRole === 'PRIMARY')
+    const missing = missingForSubmit(values, hasPrimary)
+    if (missing.length > 0) {
+      setNotice({
+        kind: 'error',
+        text: t('admin.form.missing', { fields: missingLabels(missing) }),
+      })
+      return
+    }
+    const saved = await persist()
+    if (!saved) return
+    try {
+      await action.mutateAsync({ type: 'submit', id: saved.id })
+      navigate(adminPaths.material(saved.id))
+    } catch (error) {
+      setNotice({ kind: 'error', text: (error as Error).message || t('admin.common.error') })
+    }
+  }
+
+  const originalLanguageOptions = (originalLanguages ?? []).map((item) => ({
+    code: item.code,
+    name: pickName(item.names, language, item.code),
+  }))
+
+  const cards = [
+    ...CONTENT_LANGUAGES.map((code) => ({
+      key: code,
+      label: t(`languages.${code}`),
+      complete: isTranslationComplete(values.translations[code]),
+    })),
+    {
+      key: 'original',
+      label: t('admin.form.original'),
+      complete: isOriginalComplete(values),
+      note: isMainLanguage(values.originalLanguageCode)
+        ? t('admin.form.originalNotNeeded')
+        : undefined,
+    },
+  ]
+
+  return (
+    <>
+      <AdminPageHeader title={title} lead={t('admin.form.lead')}>
+        <nav className={styles.breadcrumbs}>
+          <Link to={adminPaths.myMaterials}>{t('admin.nav.myMaterials')}</Link>
+          {material && (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link to={adminPaths.material(material.id)}>{t('admin.materials.view')}</Link>
+            </>
+          )}
+        </nav>
+      </AdminPageHeader>
+
+      {!editable && material && (
+        <p className={styles.alert}>
+          {t('admin.form.readOnlyStatus', { status: t(`admin.status.${material.materialStatus}`) })}
+        </p>
+      )}
+
+      <VersionCards cards={cards} current={tab} onSelect={setTab} />
+
+      <div className={styles.sections}>
+        {tab === 'original' ? (
+          <Panel tone="warm" title={t('admin.form.original')}>
+            <div className={styles.grid}>
+              <Field
+                label={t('admin.form.originalLanguage')}
+                hint={t('admin.form.originalLanguageHint')}
+                required
+              >
+                {(fieldId) => (
+                  <Select
+                    id={fieldId}
+                    value={values.originalLanguageCode}
+                    onChange={(event) => set('originalLanguageCode', event.target.value)}
+                    disabled={!editable}
+                  >
+                    {originalLanguageOptions.map((item) => (
+                      <option key={item.code} value={item.code}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            </div>
+            {isMainLanguage(values.originalLanguageCode) ? (
+              <p className={styles.muted}>
+                {t('admin.form.originalMain', {
+                  language: t(`languages.${values.originalLanguageCode}`),
+                })}
+              </p>
+            ) : (
+              <div className={styles.stack}>
+                <Field label={t('admin.form.title')} required>
+                  {(fieldId) => <TextInput id={fieldId} {...bind('originalTitle')} />}
+                </Field>
+                <Field label={t('admin.form.description')} required>
+                  {(fieldId) => <TextArea id={fieldId} rows={6} {...bind('originalDescription')} />}
+                </Field>
+              </div>
+            )}
+            <p className={styles.footnote}>{t('admin.form.requestLanguage')}</p>
+          </Panel>
+        ) : (
+          <TranslationPanel
+            code={tab as (typeof CONTENT_LANGUAGES)[number]}
+            values={values.translations[tab as (typeof CONTENT_LANGUAGES)[number]]}
+            onChange={setTranslation}
+            disabled={!editable}
+          />
+        )}
+
+        <Panel
+          tone="warm"
+          title={t('admin.form.general')}
+          description={t('admin.form.generalHint')}
+        >
+          <div className={styles.grid}>
+            <Field label={t('admin.form.country')} required>
+              {(fieldId) => (
+                <Select
+                  id={fieldId}
+                  value={values.countryId}
+                  onChange={(event) => set('countryId', event.target.value)}
+                  disabled={!editable}
+                >
+                  <option value="">{t('admin.form.choose')}</option>
+                  {countries?.map((country) => (
+                    <option key={country.id} value={country.id}>
+                      {countryName(country)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Field label={t('admin.form.period')} hint={t('admin.form.periodHint')} required>
+              {(fieldId) => <TextInput id={fieldId} {...bind('yearOrPeriod')} />}
+            </Field>
+          </div>
+          <fieldset className={styles.categories} disabled={!editable}>
+            <legend>
+              {t('admin.form.categories')}
+              <span className={styles.required}> *</span>
+            </legend>
+            <div className={styles.chips}>
+              {categories?.map((category) => (
+                <label key={category.id} className={styles.chip}>
+                  <input
+                    type="checkbox"
+                    checked={values.categoryIds.includes(category.id)}
+                    onChange={() => toggleCategory(category.id)}
+                  />
+                  {categoryName(category)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </Panel>
+
+        <Panel tone="warm" title={t('admin.form.files')}>
+          {material ? (
+            <FilesSection
+              materialId={material.id}
+              files={files}
+              typeCode={material.materialTypeCode}
+              disabled={!editable}
+            />
+          ) : (
+            <p className={styles.muted}>{t('admin.form.filesSaveFirst')}</p>
+          )}
+          <div className={cx(styles.grid, styles.spaced)}>
+            <Field label={t('admin.form.source')} required>
+              {(fieldId) => <TextInput id={fieldId} {...bind('source')} />}
+            </Field>
+            <Field label={t('admin.form.rightsHolder')} required>
+              {(fieldId) => <TextInput id={fieldId} {...bind('rightsHolder')} />}
+            </Field>
+          </div>
+          <fieldset className={styles.access} disabled={!editable}>
+            <legend>{t('admin.form.access')}</legend>
+            {(['OPEN_ACCESS', 'READ_ONLY'] as AccessType[]).map((access) => (
+              <label key={access} className={styles.radio}>
+                <input
+                  type="radio"
+                  name="access"
+                  checked={values.accessType === access}
+                  onChange={() => set('accessType', access)}
+                />
+                <span>
+                  <strong>
+                    {access === 'OPEN_ACCESS'
+                      ? t('admin.form.openAccess')
+                      : t('admin.form.readOnly')}
+                  </strong>
+                  <small>
+                    {access === 'OPEN_ACCESS'
+                      ? t('admin.form.openAccessHint')
+                      : t('admin.form.readOnlyHint')}
+                  </small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        </Panel>
+      </div>
+
+      {editable && (
+        <div className={styles.footer}>
+          {notice ? (
+            <p
+              className={cx(styles.notice, notice.kind === 'error' && styles.noticeError)}
+              role={notice.kind === 'error' ? 'alert' : 'status'}
+            >
+              {notice.text}
+            </p>
+          ) : (
+            <span />
+          )}
+          <div className={styles.footerButtons}>
+            <Button variant="secondary" disabled={busy} onClick={() => void handleSave()}>
+              {t('admin.form.saveDraft')}
+            </Button>
+            <Button disabled={busy || !material} onClick={() => void handleSubmit()}>
+              {t('admin.form.submit')}
+            </Button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+interface TranslationPanelProps {
+  code: (typeof CONTENT_LANGUAGES)[number]
+  values: TranslationValues
+  disabled: boolean
+  onChange: (
+    code: (typeof CONTENT_LANGUAGES)[number],
+    field: keyof TranslationValues,
+  ) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
+}
+
+function TranslationPanel({ code, values, disabled, onChange }: TranslationPanelProps) {
+  const { t } = useTranslation()
+  return (
+    <Panel tone="warm" title={t('admin.form.version', { language: t(`languages.${code}`) })}>
+      <div className={styles.stack} lang={code}>
+        <Field label={t('admin.form.title')} required>
+          {(id) => (
+            <TextInput
+              id={id}
+              value={values.title}
+              onChange={onChange(code, 'title')}
+              disabled={disabled}
+            />
+          )}
+        </Field>
+        <Field label={t('admin.form.description')} required>
+          {(id) => (
+            <TextArea
+              id={id}
+              rows={6}
+              value={values.description}
+              onChange={onChange(code, 'description')}
+              disabled={disabled}
+            />
+          )}
+        </Field>
+        <Field label={t('admin.form.keywords')} hint={t('admin.form.keywordsHint')} required>
+          {(id) => (
+            <TextInput
+              id={id}
+              value={values.keywords}
+              onChange={onChange(code, 'keywords')}
+              disabled={disabled}
+            />
+          )}
+        </Field>
+        <div className={styles.grid}>
+          <Field label={t('admin.form.author')} required>
+            {(id) => (
+              <TextInput
+                id={id}
+                value={values.authorName}
+                onChange={onChange(code, 'authorName')}
+                disabled={disabled}
+              />
+            )}
+          </Field>
+          <Field label={t('admin.form.place')} required>
+            {(id) => (
+              <TextInput
+                id={id}
+                value={values.placeOfOrigin}
+                onChange={onChange(code, 'placeOfOrigin')}
+                disabled={disabled}
+              />
+            )}
+          </Field>
+        </div>
+      </div>
+    </Panel>
+  )
+}
