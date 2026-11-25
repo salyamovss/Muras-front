@@ -1,10 +1,35 @@
-import { useQueries } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { fetchPublicMaterials } from '@/features/materials/api'
-import { COUNTRIES } from './countries'
+import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
+import { pickName } from '@/shared/lib/translations'
+import { fetchCountries } from './api'
+import type { Country } from './types'
 
-export function useCountryMaterialCounts() {
+export function useCountries() {
+  return useQuery({
+    queryKey: ['countries'],
+    queryFn: ({ signal }) => fetchCountries(signal),
+    staleTime: 10 * 60 * 1000,
+  })
+}
+
+export function useCountryName() {
+  const language = useUiLanguage()
+  return (country: Country) => pickName(country.names, language, country.code)
+}
+
+export function useCountryById(id: string | null | undefined) {
+  const { data } = useCountries()
+  return data?.find((country) => country.id === id)
+}
+
+export function countrySlug(country: Pick<Country, 'code'>) {
+  return country.code.toLowerCase()
+}
+
+export function useCountryMaterialCounts(countries: Country[] | undefined) {
   return useQueries({
-    queries: COUNTRIES.map((country) => ({
+    queries: (countries ?? []).map((country) => ({
       queryKey: ['materials', 'count', 'country', country.id],
       queryFn: ({ signal }: { signal: AbortSignal }) =>
         fetchPublicMaterials({ countryId: country.id }, 0, 1, signal),
@@ -12,6 +37,8 @@ export function useCountryMaterialCounts() {
       staleTime: 5 * 60 * 1000,
     })),
     combine: (results) =>
-      Object.fromEntries(COUNTRIES.map((country, index) => [country.code, results[index]?.data])),
+      Object.fromEntries(
+        (countries ?? []).map((country, index) => [country.id, results[index]?.data]),
+      ) as Partial<Record<string, number>>,
   })
 }

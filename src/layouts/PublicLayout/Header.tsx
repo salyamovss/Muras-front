@@ -31,7 +31,7 @@ export function Header() {
 
   const links = [
     { to: routes.catalog, label: t('nav.catalog') },
-    { to: routes.country(), label: t('nav.countries'), match: '/countries' },
+    { to: routes.countries, label: t('nav.countries') },
     { to: routes.about, label: t('nav.about') },
   ]
 
@@ -48,13 +48,7 @@ export function Header() {
             <NavLink
               key={link.to}
               to={link.to}
-              className={({ isActive }) =>
-                cx(
-                  styles.link,
-                  (isActive || (link.match && location.pathname.startsWith(link.match))) &&
-                    styles.active,
-                )
-              }
+              className={({ isActive }) => cx(styles.link, isActive && styles.active)}
             >
               {link.label}
             </NavLink>

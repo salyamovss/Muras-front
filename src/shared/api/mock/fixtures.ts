@@ -1,4 +1,5 @@
 import type { Category } from '@/features/categories/types'
+import type { Country } from '@/features/countries/types'
 import type {
   MaterialTranslation,
   MaterialTypeCode,
@@ -14,12 +15,23 @@ const TKM = '30000000-0000-4000-8000-000000000005'
 const category = (id: number, slug: string, ky: string, ru: string, en: string): Category => ({
   id: `40000000-0000-4000-8000-00000000000${id}`,
   slug,
-  categoryTranslations: [
-    { languageCode: 'ky', name: ky },
-    { languageCode: 'ru', name: ru },
-    { languageCode: 'en', name: en },
-  ],
+  names: { ky, ru, en },
 })
+
+const country = (id: string, code: string, ky: string, ru: string, en: string): Country => ({
+  id,
+  code,
+  names: { ky, ru, en },
+  defaultCountry: code === 'KGZ',
+})
+
+export const countries: Country[] = [
+  country(KGZ, 'KGZ', 'Кыргызстан', 'Кыргызстан', 'Kyrgyzstan'),
+  country(KAZ, 'KAZ', 'Казакстан', 'Казахстан', 'Kazakhstan'),
+  country(UZB, 'UZB', 'Өзбекстан', 'Узбекистан', 'Uzbekistan'),
+  country(TJK, 'TJK', 'Тажикстан', 'Таджикистан', 'Tajikistan'),
+  country(TKM, 'TKM', 'Түркмөнстан', 'Туркменистан', 'Turkmenistan'),
+]
 
 export const categories: Category[] = [
   category(

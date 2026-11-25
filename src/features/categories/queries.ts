@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
-import { pickByLanguage } from '@/shared/lib/translations'
+import { pickName } from '@/shared/lib/translations'
 import { fetchCategories } from './api'
 import type { Category } from './types'
 
@@ -14,6 +14,5 @@ export function useCategories() {
 
 export function useCategoryName() {
   const language = useUiLanguage()
-  return (category: Category) =>
-    pickByLanguage(category.categoryTranslations, language)?.name ?? category.slug
+  return (category: Category) => pickName(category.names, language, category.slug)
 }

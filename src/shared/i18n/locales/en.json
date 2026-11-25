@@ -21,13 +21,6 @@
     "ru": "Русский",
     "en": "English"
   },
-  "countries": {
-    "KGZ": "Kyrgyzstan",
-    "KAZ": "Kazakhstan",
-    "UZB": "Uzbekistan",
-    "TJK": "Tajikistan",
-    "TKM": "Turkmenistan"
-  },
   "materialTypes": {
     "PDF": "Document",
     "IMAGE": "Photograph",

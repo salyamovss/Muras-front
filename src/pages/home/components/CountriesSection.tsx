@@ -1,14 +1,22 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { COUNTRIES } from '@/features/countries/countries'
-import { useCountryMaterialCounts } from '@/features/countries/queries'
+import {
+  countrySlug,
+  useCountries,
+  useCountryMaterialCounts,
+  useCountryName,
+} from '@/features/countries/queries'
 import { routes } from '@/shared/config/routes'
 import { Container, SectionHeader, Skeleton } from '@/shared/ui'
 import styles from './CountriesSection.module.css'
 
 export function CountriesSection() {
   const { t } = useTranslation()
-  const counts = useCountryMaterialCounts()
+  const { data: countries } = useCountries()
+  const counts = useCountryMaterialCounts(countries)
+  const countryName = useCountryName()
+
+  if (countries?.length === 0) return null
 
   return (
     <section className={styles.section} aria-labelledby="countries-title">
@@ -19,23 +27,30 @@ export function CountriesSection() {
           lead={t('home.countriesLead')}
         />
         <ul className={styles.list}>
-          {COUNTRIES.map((country) => {
-            const count = counts[country.code]
-            return (
-              <li key={country.code}>
-                <Link to={routes.country(country.slug)} className={styles.item}>
-                  <span className={styles.name}>{t(`countries.${country.code}`)}</span>
-                  <span className={styles.count}>
-                    {count === undefined ? (
-                      <Skeleton width="6em" />
-                    ) : (
-                      t('materials.count', { count })
-                    )}
-                  </span>
-                </Link>
-              </li>
-            )
-          })}
+          {countries
+            ? countries.map((country) => {
+                const count = counts[country.id]
+                return (
+                  <li key={country.id}>
+                    <Link to={routes.country(countrySlug(country))} className={styles.item}>
+                      <span className={styles.name}>{countryName(country)}</span>
+                      <span className={styles.count}>
+                        {count === undefined ? (
+                          <Skeleton width="6em" />
+                        ) : (
+                          t('materials.count', { count })
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })
+            : Array.from({ length: 5 }, (_, index) => (
+                <li key={index} className={styles.item}>
+                  <Skeleton width="70%" height="1.4em" />
+                  <Skeleton width="6em" />
+                </li>
+              ))}
         </ul>
       </Container>
     </section>

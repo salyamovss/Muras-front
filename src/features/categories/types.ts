@@ -1,5 +1,7 @@
+import type { LocalizedNames } from '@/shared/lib/translations'
+
 export interface Category {
   id: string
   slug: string
-  categoryTranslations: { languageCode: string; name: string }[]
+  names: LocalizedNames
 }

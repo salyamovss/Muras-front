@@ -23,7 +23,7 @@ export function Footer() {
           <nav className={styles.column} aria-label={t('footer.archive')}>
             <h2>{t('footer.archive')}</h2>
             <Link to={routes.catalog}>{t('nav.catalog')}</Link>
-            <Link to={routes.country()}>{t('nav.countries')}</Link>
+            <Link to={routes.countries}>{t('nav.countries')}</Link>
           </nav>
 
           <nav className={styles.column} aria-label={t('footer.help')}>

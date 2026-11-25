@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { findCountryById } from '@/features/countries/countries'
+import { useCountryById, useCountryName } from '@/features/countries/queries'
 import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { getMaterialText } from '../../lib/getMaterialText'
@@ -16,13 +16,14 @@ export function MaterialCard({ material }: MaterialCardProps) {
   const { t } = useTranslation()
   const language = useUiLanguage()
   const text = getMaterialText(material, language)
-  const country = findCountryById(material.countryId)
+  const country = useCountryById(material.countryId)
+  const countryName = useCountryName()
 
   return (
     <article className={styles.card}>
       <MaterialCover material={material} />
       <div className={styles.body}>
-        {country && <p className={styles.country}>{t(`countries.${country.code}`)}</p>}
+        {country && <p className={styles.country}>{countryName(country)}</p>}
         <h3 className={styles.title}>
           <Link to={routes.material(material.slug)} className={styles.link}>
             {text.title}

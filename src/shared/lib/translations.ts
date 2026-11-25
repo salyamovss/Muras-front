@@ -10,3 +10,14 @@ export function pickByLanguage<T extends { languageCode: string }>(
     items[0]
   )
 }
+
+export type LocalizedNames = Partial<Record<string, string>>
+
+export function pickName(names: LocalizedNames, language: string, fallback = ''): string {
+  return (
+    names[language] ??
+    FALLBACK_ORDER.map((code) => names[code]).find(Boolean) ??
+    Object.values(names).find(Boolean) ??
+    fallback
+  )
+}
