@@ -42,6 +42,9 @@ on another domain; then add the site's address to the backend's allowed CORS ori
 
 ## Production build and deploy
 
+The simplest way is the Docker setup in the backend repository (`Muras/deploy`), it builds this
+repository with the `Dockerfile` here and serves it with nginx. The manual way is below.
+
 ```bash
 npm ci
 npm run build      # result in dist/
