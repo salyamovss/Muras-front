@@ -1,0 +1,17 @@
+.loading {
+  padding: var(--space-8);
+  color: var(--color-muted);
+}
+
+.forbidden {
+  padding: var(--space-8) 0;
+}
+
+.forbidden h1 {
+  font-size: var(--text-2xl);
+}
+
+.forbidden p {
+  margin-top: var(--space-3);
+  color: var(--color-muted);
+}

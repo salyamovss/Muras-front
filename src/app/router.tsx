@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { PublicLayout } from '@/layouts/PublicLayout/PublicLayout'
 import CatalogPage from '@/pages/catalog/CatalogPage'
@@ -5,6 +6,13 @@ import CountryPage from '@/pages/country/CountryPage'
 import HomePage from '@/pages/home/HomePage'
 import MaterialPage from '@/pages/material/MaterialPage'
 import NotFoundPage from '@/pages/not-found/NotFoundPage'
+
+// The admin panel is split into its own chunks, site visitors never download it
+const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
+  Component: (await load()).default,
+})
+
+const lists = () => import('@/pages/admin/materials/lists')
 
 export const router = createBrowserRouter([
   {
@@ -15,6 +23,43 @@ export const router = createBrowserRouter([
       { path: 'materials/:slug', element: <MaterialPage /> },
       { path: 'countries', element: <CountryPage /> },
       { path: 'countries/:slug', element: <CountryPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  {
+    path: 'admin/login',
+    lazy: page(() => import('@/pages/admin/login/LoginPage')),
+  },
+  {
+    path: 'admin',
+    lazy: async () => ({
+      Component: (await import('@/layouts/AdminLayout/AdminLayout')).AdminLayout,
+    }),
+    children: [
+      { index: true, lazy: page(() => import('@/pages/admin/dashboard/DashboardPage')) },
+      {
+        path: 'materials',
+        lazy: async () => ({ Component: (await lists()).MyMaterialsPage }),
+      },
+      {
+        path: 'materials/new',
+        lazy: page(() => import('@/pages/admin/material-form/MaterialFormPage')),
+      },
+      {
+        path: 'materials/:id',
+        lazy: page(() => import('@/pages/admin/material-detail/MaterialDetailPage')),
+      },
+      {
+        path: 'materials/:id/edit',
+        lazy: page(() => import('@/pages/admin/material-form/MaterialFormPage')),
+      },
+      { path: 'requests', lazy: async () => ({ Component: (await lists()).MyRequestsPage }) },
+      { path: 'review', lazy: async () => ({ Component: (await lists()).ReviewQueuePage }) },
+      { path: 'all', lazy: async () => ({ Component: (await lists()).AllMaterialsPage }) },
+      {
+        path: 'published',
+        lazy: async () => ({ Component: (await lists()).PublishedMaterialsPage }),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
