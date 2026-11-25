@@ -1,0 +1,8 @@
+.section {
+  padding-top: var(--space-9);
+}
+
+.empty {
+  padding: var(--space-6) 0;
+  color: var(--color-muted);
+}
