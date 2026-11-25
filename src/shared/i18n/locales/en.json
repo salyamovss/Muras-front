@@ -71,5 +71,69 @@
     "toHome": "Go to the home page",
     "loadFailed": "Couldn’t load the data. Check your connection and refresh the page.",
     "retry": "Try again"
+  },
+  "catalog": {
+    "title": "Catalogue",
+    "lead": "Every published item in the archive. Search by title, author or place and narrow the results with filters.",
+    "found_one": "{{count}} item found",
+    "found_other": "{{count}} items found",
+    "emptyTitle": "Nothing found",
+    "emptyText": "Try another word or remove some of the filters.",
+    "resetAll": "Clear filters",
+    "searchFor": "Results for “{{query}}”"
+  },
+  "filters": {
+    "title": "Filters",
+    "show": "Filters",
+    "apply": "Show results",
+    "type": "Format",
+    "country": "Country",
+    "category": "Topic",
+    "all": "All",
+    "remove": "Remove filter “{{label}}”"
+  },
+  "sort": {
+    "label": "Sort by",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "title": "Title"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}"
+  },
+  "material": {
+    "breadcrumbs": "Breadcrumbs",
+    "details": "Details",
+    "format": "Format",
+    "country": "Country",
+    "period": "Year or period",
+    "place": "Place of origin",
+    "topics": "Topics",
+    "originalLanguage": "Original language",
+    "source": "Source",
+    "rightsHolder": "Rights holder",
+    "access": "Access",
+    "openAccess": "Open access",
+    "readOnlyAccess": "View only, download not available",
+    "published": "Published",
+    "download": "Download file",
+    "openFile": "Open in a new tab",
+    "versions": "Language versions",
+    "original": "Original",
+    "noDescription": "No description yet.",
+    "notFoundTitle": "Item not found",
+    "notFoundText": "It may have been unpublished, or the link is out of date.",
+    "related": "Related items",
+    "keywords": "Keywords",
+    "fileUnavailable": "The file for this item hasn’t been uploaded yet.",
+    "fallbackNote": "There is no version in this language, showing the {{language}} version."
+  },
+  "countryPage": {
+    "lead": "Every published item connected to this country: books and documents, photographs, audio and video.",
+    "switch": "Other countries",
+    "notFoundTitle": "This country isn’t in the archive"
   }
 }
