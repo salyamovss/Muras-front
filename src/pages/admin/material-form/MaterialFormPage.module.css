@@ -63,10 +63,6 @@
   font-weight: 600;
 }
 
-.required {
-  color: var(--color-accent-strong);
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;

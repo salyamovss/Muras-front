@@ -5,7 +5,7 @@ import { isSignedIn, useLogin } from '@/features/auth/queries'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
 import { ApiError } from '@/shared/api/http'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
-import { Button, Field, TextInput, Tunduk } from '@/shared/ui'
+import { Button, Field, TextInput, Medallion } from '@/shared/ui'
 import styles from './LoginPage.module.css'
 
 function errorKey(error: unknown) {
@@ -40,7 +40,7 @@ export default function LoginPage() {
 
   return (
     <div className={styles.page}>
-      <Tunduk className={styles.tunduk} />
+      <Medallion className={styles.medallion} />
       <form className={styles.card} onSubmit={handleSubmit} noValidate>
         <p className={styles.logo}>Мурас</p>
         <h1 className={styles.title}>{t('admin.login.title')}</h1>

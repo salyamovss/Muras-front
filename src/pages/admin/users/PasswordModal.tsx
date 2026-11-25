@@ -48,7 +48,6 @@ export function PasswordModal({ user, name, onClose, onDone }: PasswordModalProp
         label={t('admin.users.initialPassword')}
         hint={t('admin.users.passwordHint')}
         error={setPassword.isError ? setPassword.error.message : undefined}
-        required
       >
         {(id) => (
           <div className={styles.passwordRow}>

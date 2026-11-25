@@ -12,18 +12,16 @@ interface FieldProps {
   label: string
   hint?: string
   error?: string
-  required?: boolean
   className?: string
   children: (id: string) => ReactNode
 }
 
-export function Field({ label, hint, error, required, className, children }: FieldProps) {
+export function Field({ label, hint, error, className, children }: FieldProps) {
   const id = useId()
   return (
     <div className={cx(styles.field, className)}>
       <label htmlFor={id} className={styles.label}>
         {label}
-        {required && <span className={styles.required}> *</span>}
       </label>
       {children(id)}
       {error ? (

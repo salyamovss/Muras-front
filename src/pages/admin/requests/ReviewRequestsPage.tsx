@@ -206,15 +206,17 @@ function RequestsTable({
                   {formatDate(item.requestedAt, language)}
                 </td>
                 <td data-label={t('admin.requests.columns.decision')}>
-                  <span className={cx(table.badge, DECISION_BADGE[item.decision])}>
-                    {t(`admin.requests.decision.${item.decision}`)}
-                  </span>
-                  {item.remarksCount > 0 && (
-                    <span className={styles.remarks}>
-                      {t('admin.requests.remarks', { count: item.remarksCount })}
+                  <span className={table.stack}>
+                    <span className={cx(table.badge, DECISION_BADGE[item.decision])}>
+                      {t(`admin.requests.decision.${item.decision}`)}
                     </span>
-                  )}
-                  {comment && <span className={styles.comment}>{comment}</span>}
+                    {item.remarksCount > 0 && (
+                      <span className={styles.remarks}>
+                        {t('admin.requests.remarks', { count: item.remarksCount })}
+                      </span>
+                    )}
+                    {comment && <span className={styles.comment}>{comment}</span>}
+                  </span>
                 </td>
               </tr>
             )

@@ -34,4 +34,9 @@
   .panel {
     padding: var(--space-4);
   }
+
+  .header {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
 }
