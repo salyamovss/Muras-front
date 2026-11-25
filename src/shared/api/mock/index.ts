@@ -46,13 +46,15 @@ function listMaterials(query: Query = {}) {
   )
 
   result = [...result].sort((a, b) => {
-    if (filters.sort === 'title') {
+    const sort = String(query.sort ?? 'NEWEST')
+    if (sort === 'TITLE') {
+      const lang = String(query.lang ?? 'ru')
       const title = (m: PublicMaterial) =>
-        m.translations.find((t) => t.languageCode === 'ru')?.title ?? ''
-      return title(a).localeCompare(title(b), 'ru')
+        m.translations.find((t) => t.languageCode === lang)?.title ?? ''
+      return title(a).localeCompare(title(b), lang)
     }
     const diff = (a.publishedAt ?? '').localeCompare(b.publishedAt ?? '')
-    return filters.sort === 'oldest' ? diff : -diff
+    return sort === 'OLDEST' ? diff : -diff
   })
 
   return springPage(result, page, size)

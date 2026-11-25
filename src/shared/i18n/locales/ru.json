@@ -234,7 +234,29 @@
       "untitled": "Без названия",
       "empty": "Материалов с такими условиями нет.",
       "emptyMine": "Вы ещё не создали ни одного материала.",
-      "waiting": "Ожидает решения"
+      "waiting": "Ожидает решения",
+      "sortLabel": "Сортировка",
+      "sort": {
+        "UPDATED": "Недавно изменённые",
+        "NEWEST": "Сначала новые",
+        "OLDEST": "Сначала старые",
+        "TITLE": "По названию"
+      },
+      "select": "Выбрать материал",
+      "selectAll": "Выбрать все на странице",
+      "selected_one": "Выбран {{count}} материал",
+      "selected_few": "Выбрано {{count}} материала",
+      "selected_many": "Выбрано {{count}} материалов",
+      "selected_other": "Выбрано {{count}} материала",
+      "bulkSubmit": "Отправить на проверку",
+      "bulkSubmitted_one": "Отправлен на проверку {{count}} материал.",
+      "bulkSubmitted_few": "Отправлено на проверку {{count}} материала.",
+      "bulkSubmitted_many": "Отправлено на проверку {{count}} материалов.",
+      "bulkSubmitted_other": "Отправлено на проверку {{count}} материала.",
+      "bulkFailed_one": "Не отправлен {{count}} материал:",
+      "bulkFailed_few": "Не отправлено {{count}} материала:",
+      "bulkFailed_many": "Не отправлено {{count}} материалов:",
+      "bulkFailed_other": "Не отправлено {{count}} материала:"
     },
     "form": {
       "createTitle": "Новый материал",
@@ -465,6 +487,52 @@
       "sending": "Отправляем…",
       "sent": "Письмо отправлено: {{names}}.",
       "withoutEmail": "Не получили, потому что у них нет почты: {{names}}."
+    },
+    "requests": {
+      "all": "Все",
+      "allTypes": "Все запросы",
+      "order": "Порядок",
+      "newestFirst": "Сначала новые",
+      "oldestFirst": "Сначала старые",
+      "empty": "Запросов нет.",
+      "count_one": "{{count}} запрос",
+      "count_few": "{{count}} запроса",
+      "count_many": "{{count}} запросов",
+      "count_other": "{{count}} запроса",
+      "remarks_one": "{{count}} замечание",
+      "remarks_few": "{{count}} замечания",
+      "remarks_many": "{{count}} замечаний",
+      "remarks_other": "{{count}} замечания",
+      "type": {
+        "PUBLISH": "Публикация",
+        "DELETE": "Снятие с публикации"
+      },
+      "decision": {
+        "PENDING": "На согласовании",
+        "REJECTED": "Возвращено",
+        "APPROVED": "Одобрено"
+      },
+      "columns": {
+        "request": "Запрос",
+        "requestedBy": "Отправил",
+        "date": "Дата",
+        "decision": "Решение"
+      }
+    },
+    "remarks": {
+      "title": "Замечания",
+      "empty": "Замечаний пока нет. Отметьте, что нужно исправить в каждой версии, и верните материал на доработку.",
+      "general": "Весь материал",
+      "version": "К чему",
+      "text": "Замечание",
+      "add": "Добавить замечание",
+      "delete": "Удалить",
+      "rejectHint": "Замечания уже оставлены и придут администратору в письме. Общий комментарий можно не писать."
+    },
+    "history": {
+      "title": "История запросов",
+      "requested": "Отправил {{name}}, {{date}}",
+      "decided": "решение: {{name}}, {{date}}"
     }
   },
   "author": {

@@ -2,7 +2,12 @@ import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/shared/api/http'
 import * as api from './api'
-import type { AdminMaterialFilters, MaterialSaveRequest, MaterialStatus } from './types'
+import type {
+  AdminMaterialFilters,
+  MaterialSaveRequest,
+  RemarkVersion,
+  ReviewRequestFilters,
+} from './types'
 
 export const adminMaterialKeys = {
   all: ['admin-materials'] as const,
@@ -10,6 +15,11 @@ export const adminMaterialKeys = {
     [...adminMaterialKeys.all, 'list', scope, filters, page, size] as const,
   detail: (id: string) => [...adminMaterialKeys.all, 'detail', id] as const,
   review: (id: string) => [...adminMaterialKeys.all, 'review', id] as const,
+  remarks: (id: string) => [...adminMaterialKeys.all, 'remarks', id] as const,
+  history: (id: string) => [...adminMaterialKeys.all, 'history', id] as const,
+  stats: () => [...adminMaterialKeys.all, 'stats'] as const,
+  requests: (scope: api.RequestScope, filters: ReviewRequestFilters, page: number, size: number) =>
+    [...adminMaterialKeys.all, 'requests', scope, filters, page, size] as const,
 }
 
 export function useAdminMaterials(
@@ -27,12 +37,62 @@ export function useAdminMaterials(
   })
 }
 
-export function useStatusCount(scope: api.MaterialScope, status: MaterialStatus) {
+export function useMaterialStats() {
   return useQuery({
-    queryKey: adminMaterialKeys.list(scope, { status }, 0, 1),
-    queryFn: ({ signal }) => api.fetchAdminMaterials(scope, { status }, 0, 1, signal),
-    select: (page) => page.totalItems,
+    queryKey: adminMaterialKeys.stats(),
+    queryFn: ({ signal }) => api.fetchMaterialStats(signal),
   })
+}
+
+export function useReviewRequests(
+  scope: api.RequestScope,
+  filters: ReviewRequestFilters,
+  page = 0,
+  size = 20,
+) {
+  return useQuery({
+    queryKey: adminMaterialKeys.requests(scope, filters, page, size),
+    queryFn: ({ signal }) => api.fetchReviewRequests(scope, filters, page, size, signal),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useReviewHistory(id: string, enabled = true) {
+  return useQuery({
+    queryKey: adminMaterialKeys.history(id),
+    queryFn: ({ signal }) => api.fetchReviewHistory(id, signal),
+    enabled,
+  })
+}
+
+export function useRemarks(id: string, enabled = true) {
+  return useQuery({
+    queryKey: adminMaterialKeys.remarks(id),
+    queryFn: ({ signal }) => api.fetchRemarks(id, signal),
+    enabled,
+  })
+}
+
+export function useRemarkActions(materialId: string) {
+  const queryClient = useQueryClient()
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: adminMaterialKeys.remarks(materialId) })
+
+  const add = useMutation({
+    mutationFn: ({ versionCode, text }: { versionCode: RemarkVersion; text: string }) =>
+      api.addRemark(materialId, versionCode, text),
+    onSuccess: refresh,
+  })
+  const remove = useMutation({
+    mutationFn: (remarkId: string) => api.deleteRemark(materialId, remarkId),
+    onSuccess: refresh,
+  })
+  return { add, remove }
+}
+
+export function useBulkSubmit() {
+  const invalidate = useInvalidateMaterials()
+  return useMutation({ mutationFn: api.bulkSubmit, onSuccess: invalidate })
 }
 
 export function useAdminMaterial(id: string | undefined) {

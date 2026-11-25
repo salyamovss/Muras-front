@@ -54,23 +54,84 @@ export interface MaterialSaveRequest {
   translations: Omit<AdminTranslation, 'id'>[]
 }
 
+export type RequestType = 'PUBLISH' | 'DELETE'
+export type ReviewDecision = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+// null means the remark is about the whole material: details, files
+export type RemarkVersion = ContentLanguage | 'original' | null
+
+export interface ReviewRemark {
+  id: string
+  reviewRequestId: string
+  versionCode: RemarkVersion
+  text: string
+  createdById: string | null
+  createdByName: string | null
+  createdAt: string
+}
+
 export interface ReviewRequest {
   id: string
   materialId: string
-  requestType: 'PUBLISH' | 'DELETE'
+  requestType: RequestType
   requestedById: string | null
   requestedByUsername: string | null
+  requestedByName: string | null
   requestReason: string | null
-  decision: 'PENDING' | 'APPROVED' | 'REJECTED'
+  decision: ReviewDecision
   decidedById: string | null
   decidedByUsername: string | null
+  decidedByName: string | null
   decisionComment: string | null
   requestedAt: string
   decidedAt: string | null
+  remarks?: ReviewRemark[]
 }
+
+export interface ReviewRequestListItem {
+  id: string
+  materialId: string
+  materialTitles: Partial<Record<string, string>>
+  materialTypeCode: MaterialTypeCode | null
+  materialStatus: MaterialStatus
+  requestType: RequestType
+  decision: ReviewDecision
+  requestedById: string | null
+  requestedByName: string | null
+  requestReason: string | null
+  decidedByName: string | null
+  decisionComment: string | null
+  remarksCount: number
+  requestedAt: string
+  decidedAt: string | null
+}
+
+export interface ReviewRequestFilters {
+  type?: RequestType
+  decision?: ReviewDecision
+  materialTypeCode?: MaterialTypeCode
+  search?: string
+  requestedById?: string
+  oldestFirst?: boolean
+}
+
+export type AdminMaterialSort = 'UPDATED' | 'NEWEST' | 'OLDEST' | 'TITLE'
 
 export interface AdminMaterialFilters {
   search?: string
   materialTypeCode?: MaterialTypeCode
   status?: MaterialStatus
+  createdById?: string
+  sort?: AdminMaterialSort
+  lang?: ContentLanguage
+}
+
+export interface MaterialStats {
+  byStatus: Partial<Record<MaterialStatus, number>>
+  total: number
+}
+
+export interface BulkSubmitResult {
+  submitted: string[]
+  failed: { materialId: string; message: string }[]
 }

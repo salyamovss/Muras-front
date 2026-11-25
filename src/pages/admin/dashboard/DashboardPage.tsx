@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useOutletContext } from 'react-router'
 import type { MaterialScope } from '@/features/admin-materials/api'
 import { MaterialsTable } from '@/features/admin-materials/components/MaterialsTable'
-import { useAdminMaterials, useStatusCount } from '@/features/admin-materials/queries'
+import { useAdminMaterials, useMaterialStats } from '@/features/admin-materials/queries'
 import type { MaterialStatus } from '@/features/admin-materials/types'
 import type { User } from '@/features/auth/types'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
@@ -25,6 +25,7 @@ export default function DashboardPage() {
   useDocumentTitle(t('admin.nav.dashboard'))
 
   const isSuperadmin = user.role === 'SUPERADMIN'
+  const stats = useMaterialStats()
   const recent = useAdminMaterials(scope, {}, 0, 6)
   const pending = useAdminMaterials('all', { status: 'PENDING_REVIEW' }, 0, 5, isSuperadmin)
   const listPath = isSuperadmin ? adminPaths.allMaterials : adminPaths.myMaterials
@@ -35,7 +36,11 @@ export default function DashboardPage() {
 
       <div className={styles.stats}>
         {STATS[user.role].map((status) => (
-          <StatCard key={status} scope={scope} status={status} />
+          <StatCard
+            key={status}
+            status={status}
+            value={stats.data && (stats.data.byStatus[status] ?? 0)}
+          />
         ))}
       </div>
 
@@ -78,13 +83,12 @@ export default function DashboardPage() {
   )
 }
 
-function StatCard({ scope, status }: { scope: MaterialScope; status: MaterialStatus }) {
+function StatCard({ status, value }: { status: MaterialStatus; value: number | undefined }) {
   const { t } = useTranslation()
-  const { data } = useStatusCount(scope, status)
   return (
     <div className={cx(styles.stat, styles[status])}>
       <p className={styles.statLabel}>{t(`admin.status.${status}`)}</p>
-      <p className={styles.statValue}>{data ?? '–'}</p>
+      <p className={styles.statValue}>{value ?? '–'}</p>
       <p className={styles.statHint}>{t(`admin.statusHint.${status}`)}</p>
     </div>
   )

@@ -20,6 +20,7 @@ import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { pickName } from '@/shared/lib/translations'
 import { Button, ErrorState, Field, Panel, Select, TextArea, TextInput } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
+import { RemarksPanel } from '../material-detail/RemarksPanel'
 import { FilesSection } from './components/FilesSection'
 import { VersionCards } from './components/VersionCards'
 import {
@@ -216,6 +217,10 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
         <p className={styles.alert}>
           {t('admin.form.readOnlyStatus', { status: t(`admin.status.${material.materialStatus}`) })}
         </p>
+      )}
+
+      {material?.materialStatus === 'REJECTED' && (
+        <RemarksPanel material={material} editable={false} />
       )}
 
       <VersionCards cards={cards} current={tab} onSelect={setTab} />
