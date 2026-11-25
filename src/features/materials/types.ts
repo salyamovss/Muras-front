@@ -1,0 +1,53 @@
+export type MaterialTypeCode = 'PDF' | 'IMAGE' | 'AUDIO' | 'VIDEO'
+
+export type AccessType = 'OPEN_ACCESS' | 'READ_ONLY'
+
+export type ContentLanguage = 'ky' | 'ru' | 'en'
+
+export interface MaterialTranslation {
+  languageCode: ContentLanguage
+  title: string
+  description: string | null
+  keywords: string | null
+  authorName: string | null
+  placeOfOrigin: string | null
+}
+
+export type FileRole = 'PRIMARY' | 'COVER' | 'SUPPLEMENTARY'
+
+export interface MaterialFile {
+  id: string
+  fileRole: FileRole
+  originalFileName: string
+  contentType: string
+  sizeBytes: number | null
+  createdAt: string
+}
+
+export interface PublicMaterial {
+  id: string
+  slug: string
+  materialTypeCode: MaterialTypeCode
+  accessType: AccessType
+  countryId: string | null
+  source: string | null
+  rightsHolder: string | null
+  yearOrPeriod: string | null
+  categoryIds: string[]
+  originalLanguageCode: string | null
+  originalTitle: string | null
+  originalDescription: string | null
+  publishedAt: string | null
+  translations: MaterialTranslation[]
+  files?: MaterialFile[]
+}
+
+export type MaterialSort = 'newest' | 'oldest' | 'title'
+
+export interface MaterialFilters {
+  search?: string
+  materialTypeCode?: MaterialTypeCode
+  countryId?: string
+  categoryId?: string
+  sort?: MaterialSort
+}

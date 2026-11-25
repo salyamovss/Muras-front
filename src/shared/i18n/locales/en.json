@@ -1,0 +1,82 @@
+{
+  "brand": "Muras",
+  "meta": {
+    "description": "An open archive of the cultural, historical and scientific heritage of Central Asia"
+  },
+  "nav": {
+    "catalog": "Catalogue",
+    "countries": "Countries",
+    "about": "About",
+    "contacts": "Contacts",
+    "support": "Support the project",
+    "terms": "Terms of use",
+    "search": "Search",
+    "menu": "Menu",
+    "close": "Close",
+    "skipToContent": "Skip to content",
+    "language": "Interface language"
+  },
+  "languages": {
+    "ky": "Кыргызча",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "countries": {
+    "KGZ": "Kyrgyzstan",
+    "KAZ": "Kazakhstan",
+    "UZB": "Uzbekistan",
+    "TJK": "Tajikistan",
+    "TKM": "Turkmenistan"
+  },
+  "materialTypes": {
+    "PDF": "Document",
+    "IMAGE": "Photograph",
+    "AUDIO": "Audio recording",
+    "VIDEO": "Video"
+  },
+  "materialTypesPlural": {
+    "PDF": "Books and documents",
+    "IMAGE": "Photographs",
+    "AUDIO": "Audio recordings",
+    "VIDEO": "Video"
+  },
+  "materials": {
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "noAuthor": "Author unknown",
+    "readOnly": "View only"
+  },
+  "search": {
+    "placeholder": "Title, author, place or keyword",
+    "submit": "Search",
+    "label": "Search the archive"
+  },
+  "home": {
+    "title": "Books, songs, crafts and memory of five Central Asian countries",
+    "lead": "Muras brings together the cultural, historical and scientific heritage of Kyrgyzstan, Kazakhstan, Uzbekistan, Tajikistan and Turkmenistan. Every item is described in Kyrgyz, Russian and English.",
+    "searchHint": "For example: “Manas”, “felt”, “Namangan”",
+    "countriesTitle": "By country",
+    "countriesLead": "Each country’s heritage is collected on its own page, and the catalogue shows them all together.",
+    "latestTitle": "Recently added",
+    "latestEmpty": "Nothing here yet. New items appear once they are reviewed.",
+    "allMaterials": "Open the catalogue",
+    "formatsTitle": "What the archive holds",
+    "topicsTitle": "Topics",
+    "aboutTitle": "Why Muras",
+    "aboutText": "Much of what was passed from master to apprentice and from grandparents to grandchildren sits in private archives, museum storerooms and family albums. We digitise these materials, describe them in three languages and open them to researchers, teachers and anyone who cares.",
+    "aboutLink": "More about the project"
+  },
+  "footer": {
+    "about": "A digital archive of Central Asian heritage.",
+    "archive": "Archive",
+    "help": "Project",
+    "rights": "Materials belong to their rights holders. Terms of use are listed on each item’s page."
+  },
+  "errors": {
+    "notFoundTitle": "This page doesn’t exist",
+    "notFoundText": "The link may be out of date, or there is a typo in the address.",
+    "toHome": "Go to the home page",
+    "loadFailed": "Couldn’t load the data. Check your connection and refresh the page.",
+    "retry": "Try again"
+  }
+}

@@ -1,0 +1,79 @@
+import type { MaterialFilters, PublicMaterial } from '@/features/materials/types'
+import { ApiError, type Query } from '../http'
+import { categories, materials } from './fixtures'
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+function springPage<T>(items: T[], page: number, size: number) {
+  const start = page * size
+  return {
+    content: items.slice(start, start + size),
+    page: {
+      number: page,
+      size,
+      totalElements: items.length,
+      totalPages: Math.ceil(items.length / size),
+    },
+  }
+}
+
+function matchesSearch(material: PublicMaterial, search: string) {
+  const needle = search.toLocaleLowerCase()
+  return material.translations.some((t) =>
+    [t.title, t.description, t.authorName, t.placeOfOrigin, t.keywords]
+      .filter(Boolean)
+      .some((value) => value!.toLocaleLowerCase().includes(needle)),
+  )
+}
+
+function listMaterials(query: Query = {}) {
+  const filters = query as MaterialFilters
+  const page = Number(query.page ?? 0)
+  const size = Number(query.size ?? 12)
+
+  let result = materials.filter(
+    (m) =>
+      (!filters.search || matchesSearch(m, filters.search)) &&
+      (!filters.materialTypeCode || m.materialTypeCode === filters.materialTypeCode) &&
+      (!filters.countryId || m.countryId === filters.countryId) &&
+      (!filters.categoryId || m.categoryIds.includes(filters.categoryId)),
+  )
+
+  result = [...result].sort((a, b) => {
+    if (filters.sort === 'title') {
+      const title = (m: PublicMaterial) =>
+        m.translations.find((t) => t.languageCode === 'ru')?.title ?? ''
+      return title(a).localeCompare(title(b), 'ru')
+    }
+    const diff = (a.publishedAt ?? '').localeCompare(b.publishedAt ?? '')
+    return filters.sort === 'oldest' ? diff : -diff
+  })
+
+  return springPage(result, page, size)
+}
+
+export async function handleMockRequest<T>(
+  method: string,
+  path: string,
+  query?: Query,
+  _body?: unknown,
+): Promise<T> {
+  await delay(250)
+
+  if (method === 'GET' && path === '/api/v1/public/materials') {
+    return listMaterials(query) as T
+  }
+
+  const slugMatch = path.match(/^\/api\/v1\/public\/materials\/(.+)$/)
+  if (method === 'GET' && slugMatch) {
+    const found = materials.find((m) => m.slug === decodeURIComponent(slugMatch[1]))
+    if (!found) throw new ApiError(404, { message: 'Material not found' })
+    return found as T
+  }
+
+  if (method === 'GET' && path === '/api/v1/categories') {
+    return springPage(categories, 0, 100) as T
+  }
+
+  throw new ApiError(501, { message: `No mock for ${method} ${path}` })
+}

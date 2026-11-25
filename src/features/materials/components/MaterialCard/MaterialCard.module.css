@@ -1,0 +1,52 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.country {
+  font-size: var(--text-xs);
+  color: var(--color-accent-strong);
+  font-weight: 500;
+}
+
+.title {
+  font-size: var(--text-lg);
+  line-height: 1.25;
+}
+
+.link {
+  text-decoration: none;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.card:hover .link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+}
+
+.link:focus-visible {
+  box-shadow: none;
+}
+
+.link:focus-visible::after {
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.author {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
