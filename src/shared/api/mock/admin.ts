@@ -5,7 +5,9 @@ import type {
   ReviewRequest,
 } from '@/features/admin-materials/types'
 import { tokenStorage } from '@/features/auth/tokenStorage'
+import { defaultPermissions } from '@/features/auth/permissions'
 import type { User } from '@/features/auth/types'
+import type { CreateUserRequest } from '@/features/users/types'
 import type {
   FileRole,
   MaterialFile,
@@ -25,6 +27,26 @@ export const users: User[] = [
     permissions: ['MATERIAL_EDIT', 'MATERIAL_SUBMIT', 'REQUEST_HISTORY_VIEW'],
     enabled: true,
     createdAt: '2026-09-01T09:00:00Z',
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000003',
+    username: 'bekzat',
+    fullName: 'Бекзат Осмонов',
+    email: 'b.osmonov@example.org',
+    role: 'ADMIN',
+    permissions: ['MATERIAL_EDIT'],
+    enabled: true,
+    createdAt: '2026-10-14T09:00:00Z',
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000004',
+    username: 'gulnara',
+    fullName: 'Гульнара Токтосунова',
+    email: 'g.toktosunova@example.org',
+    role: 'ADMIN',
+    permissions: ['MATERIAL_EDIT', 'MATERIAL_SUBMIT', 'REQUEST_HISTORY_VIEW'],
+    enabled: false,
+    createdAt: '2026-09-20T09:00:00Z',
   },
   {
     id: '60000000-0000-4000-8000-000000000002',
@@ -213,6 +235,40 @@ export function handleAdminRequest(
   }
   if (path === '/auth/refresh' || path === '/auth/logout') return ok(tokenStorage.get())
   if (path === '/auth/me') return ok(requireUser())
+
+  if (path === '/auth/register' && method === 'POST') {
+    const request = body as CreateUserRequest
+    if (users.some((u) => u.username === request.username)) {
+      throw new ApiError(409, { message: 'Пользователь с таким логином уже есть' })
+    }
+    const created: User = {
+      id: crypto.randomUUID(),
+      username: request.username,
+      fullName: request.fullName,
+      email: request.email,
+      role: request.role,
+      permissions: request.permissions ?? defaultPermissions(request.role),
+      enabled: true,
+      createdAt: new Date().toISOString(),
+    }
+    users.push(created)
+    return ok(created)
+  }
+
+  if (path === '/users' && method === 'GET') return ok(users)
+  const userMatch = path.match(/^\/users\/([^/]+)(\/access|\/enabled|\/password)?$/)
+  if (userMatch) {
+    const current = requireUser()
+    const target = users.find((u) => u.id === userMatch[1])
+    if (!target) throw new ApiError(404, { message: 'User not found' })
+    const action = userMatch[2]
+    if (target.id === current.id && (action === '/access' || action === '/enabled')) {
+      throw new ApiError(400, { message: 'Нельзя менять собственную роль и доступ' })
+    }
+    if (action === '/password') return ok()
+    Object.assign(target, body)
+    return ok(target)
+  }
 
   const base = '/api/v1/catalog/materials'
   if (!path.startsWith(base)) return { handled: false }

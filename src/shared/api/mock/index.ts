@@ -1,7 +1,12 @@
 import type { MaterialFilters, PublicMaterial } from '@/features/materials/types'
 import { ApiError, type Query } from '../http'
 import { handleAdminRequest, publishedMaterials } from './admin'
-import { categories, countries, originalLanguages } from './fixtures'
+import {
+  handleDictionaryRequest,
+  publicCategories,
+  publicCountries,
+  publicLanguages,
+} from './dictionaries'
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -64,6 +69,9 @@ export async function handleMockRequest<T>(
   const admin = handleAdminRequest(method, path, query, body)
   if (admin.handled) return admin.data as T
 
+  const dictionary = handleDictionaryRequest(method, path, query, body)
+  if (dictionary.handled) return dictionary.data as T
+
   if (method === 'GET' && path === '/api/v1/public/materials') {
     return listMaterials(query) as T
   }
@@ -76,15 +84,15 @@ export async function handleMockRequest<T>(
   }
 
   if (method === 'GET' && path === '/api/v1/public/categories') {
-    return categories as T
+    return publicCategories() as T
   }
 
   if (method === 'GET' && path === '/api/v1/public/original-languages') {
-    return originalLanguages as T
+    return publicLanguages() as T
   }
 
   if (method === 'GET' && path === '/api/v1/public/countries') {
-    return countries as T
+    return publicCountries() as T
   }
 
   throw new ApiError(501, { message: `No mock for ${method} ${path}` })

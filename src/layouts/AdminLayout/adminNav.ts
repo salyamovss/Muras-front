@@ -32,6 +32,7 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
       label: 'admin.nav.myRequests',
       permission: 'REQUEST_HISTORY_VIEW',
     },
+    { to: adminPaths.users, label: 'admin.nav.users', permission: 'USER_MANAGE' },
   ],
   SUPERADMIN: [
     { to: adminPaths.dashboard, label: 'admin.nav.dashboard', end: true },
