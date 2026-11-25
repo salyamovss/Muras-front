@@ -1,0 +1,34 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.DRAFT {
+  background: #e7ecf6;
+  color: #34528f;
+}
+
+.PENDING_REVIEW {
+  background: #fdf0d3;
+  color: #8f5f10;
+}
+
+.REJECTED {
+  background: #fbe4e1;
+  color: #a63d2f;
+}
+
+.PUBLISHED {
+  background: #e1f0e5;
+  color: #2c6b43;
+}
+
+.DELETE_REQUESTED {
+  background: #efe3f3;
+  color: #6c3f80;
+}
