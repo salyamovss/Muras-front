@@ -20,6 +20,7 @@ export const adminPaths = {
   published: '/admin/published',
   users: '/admin/users',
   dictionaries: '/admin/dictionaries',
+  storage: '/admin/storage',
   messages: '/admin/messages',
 }
 
@@ -43,6 +44,7 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
     { to: adminPaths.published, label: 'admin.nav.published' },
     { to: adminPaths.users, label: 'admin.nav.users', permission: 'USER_MANAGE' },
     { to: adminPaths.dictionaries, label: 'admin.nav.dictionaries' },
+    { to: adminPaths.storage, label: 'admin.nav.storage' },
     { to: adminPaths.messages, label: 'admin.nav.messages' },
   ],
 }
