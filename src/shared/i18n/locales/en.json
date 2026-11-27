@@ -14,7 +14,8 @@
     "menu": "Menu",
     "close": "Close",
     "skipToContent": "Skip to content",
-    "language": "Interface language"
+    "language": "Interface language",
+    "tagline": "Digital library"
   },
   "languages": {
     "ky": "Кыргызча",
@@ -53,25 +54,49 @@
     "hint": "Search by title, author, place, category or year in Kyrgyz, Russian or English."
   },
   "home": {
-    "title": "Books, songs, crafts and memory of five Central Asian countries",
+    "title": "Culture and traditional knowledge of Central Asia",
     "lead": "Muras brings together the cultural, historical and scientific heritage of Kyrgyzstan, Kazakhstan, Uzbekistan, Tajikistan and Turkmenistan. Every item is described in Kyrgyz, Russian and English.",
     "searchHint": "For example: “Manas”, “felt”, “Namangan”",
-    "countriesTitle": "By country",
+    "countriesTitle": "Countries of the region",
     "countriesLead": "Each country’s heritage is collected on its own page, and the catalogue shows them all together.",
     "latestTitle": "Recently added",
     "latestEmpty": "Nothing here yet. New items appear once they are reviewed.",
     "allMaterials": "Open the catalogue",
     "formatsTitle": "What the archive holds",
     "topicsTitle": "Topics",
-    "aboutTitle": "Why Muras",
+    "aboutTitle": "Preserving and digitising heritage",
     "aboutText": "Much of what was passed from master to apprentice and from grandparents to grandchildren sits in private archives, museum storerooms and family albums. We digitise these materials, describe them in three languages and open them to researchers, teachers and anyone who cares.",
-    "aboutLink": "More about the project"
+    "aboutLink": "More about the project",
+    "searchButton": "Search the catalogue",
+    "popular": "Popular topics",
+    "stats": {
+      "materials": "items",
+      "countries": "countries",
+      "formats": "formats"
+    },
+    "formatsEyebrow": "Archive sections",
+    "formatsLead": "Every item is reviewed and described in Kyrgyz, Russian and English.",
+    "formatDescriptions": {
+      "PDF": "Books, manuscripts, articles and studies you can read right on the site.",
+      "IMAGE": "Digitised photographs, portraits, household objects and ornaments.",
+      "AUDIO": "Recordings of epics, songs, legends and folk music.",
+      "VIDEO": "Documentary footage of rituals, crafts and celebrations."
+    },
+    "countriesEyebrow": "Geography of heritage",
+    "latestLead": "The archive keeps growing: new books, photographs and recordings appear once reviewed.",
+    "aboutEyebrow": "About Muras",
+    "aboutCaption": "Keeping the past for future generations",
+    "contactUs": "Contact us"
   },
   "footer": {
     "about": "A digital archive of Central Asian heritage.",
     "archive": "Archive",
     "help": "Project",
-    "rights": "Materials belong to their rights holders. Terms of use are listed on each item’s page."
+    "rights": "Materials belong to their rights holders. Terms of use are listed on each item’s page.",
+    "resources": "Resources",
+    "information": "Information",
+    "contacts": "Contacts",
+    "copyright": "© {{year}} Muras. All rights reserved."
   },
   "errors": {
     "notFoundTitle": "This page doesn’t exist",
@@ -151,7 +176,12 @@
   "countryPage": {
     "lead": "Every published item connected to this country: books and documents, photographs, audio and video.",
     "switch": "Other countries",
-    "notFoundTitle": "This country isn’t in the archive"
+    "notFoundTitle": "This country isn’t in the archive",
+    "eyebrow": "Geography of heritage",
+    "title": "Countries of Central Asia",
+    "default": "Selected by default",
+    "topics": "Key topics",
+    "materials": "Items from this country"
   },
   "author": {
     "label": "Author",

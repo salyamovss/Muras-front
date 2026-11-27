@@ -170,7 +170,8 @@ export function HeaderSearch() {
         aria-expanded={open}
         onClick={() => (open ? close() : setOpenedAt(location.pathname + location.search))}
       >
-        <Icon name={open ? 'close' : 'search'} />
+        <Icon name={open ? 'close' : 'search'} size={18} />
+        <span className={styles.triggerLabel}>{t('nav.search')}</span>
       </button>
 
       {open && (

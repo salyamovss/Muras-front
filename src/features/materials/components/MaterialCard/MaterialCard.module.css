@@ -2,24 +2,69 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: box-shadow 0.15s;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-card);
+}
+
+.cover {
+  border-radius: 0;
 }
 
 .body {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-1);
+  padding: var(--space-4);
 }
 
-.country {
-  font-size: var(--text-xs);
+.type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--space-2);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.type::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.type[data-type='PDF'] {
+  color: #2f55c4;
+}
+
+.type[data-type='IMAGE'] {
   color: var(--color-accent-strong);
-  font-weight: 500;
+}
+
+.type[data-type='AUDIO'] {
+  color: var(--color-moss);
+}
+
+.type[data-type='VIDEO'] {
+  color: var(--color-error);
 }
 
 .title {
-  font-size: var(--text-lg);
-  line-height: 1.25;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  color: var(--color-ink);
 }
 
 .link {
@@ -33,8 +78,7 @@
 }
 
 .card:hover .link {
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
+  color: var(--color-accent-strong);
 }
 
 .link:focus-visible {
@@ -43,10 +87,29 @@
 
 .link:focus-visible::after {
   box-shadow: var(--focus-ring);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
 }
 
 .author {
-  font-size: var(--text-sm);
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-xs);
   color: var(--color-muted);
+}
+
+.meta {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+@media (max-width: 520px) {
+  .body {
+    padding: var(--space-3);
+  }
+
+  .title {
+    font-size: var(--text-sm);
+  }
 }

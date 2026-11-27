@@ -8,6 +8,7 @@ interface SearchFormProps {
   defaultValue?: string
   onSearch: (value: string) => void
   tone?: 'dark' | 'light'
+  submitLabel?: string
   className?: string
 }
 
@@ -15,6 +16,7 @@ export function SearchForm({
   defaultValue = '',
   onSearch,
   tone = 'light',
+  submitLabel,
   className,
 }: SearchFormProps) {
   const { t } = useTranslation()
@@ -45,7 +47,7 @@ export function SearchForm({
         />
       </label>
       <button type="submit" className={styles.submit}>
-        {t('search.submit')}
+        {submitLabel ?? t('search.submit')}
       </button>
     </form>
   )

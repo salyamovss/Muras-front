@@ -10,10 +10,16 @@ import styles from './MaterialCover.module.css'
 interface MaterialCoverProps {
   material: Pick<PublicMaterial, 'slug' | 'materialTypeCode' | 'yearOrPeriod' | 'files'>
   size?: 'md' | 'lg'
+  showType?: boolean
   className?: string
 }
 
-export function MaterialCover({ material, size = 'md', className }: MaterialCoverProps) {
+export function MaterialCover({
+  material,
+  size = 'md',
+  showType = true,
+  className,
+}: MaterialCoverProps) {
   const { t } = useTranslation()
   const type = material.materialTypeCode
   const cover =
@@ -36,10 +42,14 @@ export function MaterialCover({ material, size = 'md', className }: MaterialCove
   return (
     <div className={cx(styles.cover, styles[size], styles[type], className)}>
       <Ornament className={styles.pattern} />
-      <span className={styles.type}>
-        <Icon name={materialTypeIcon[type]} size={18} />
-        {t(`materialTypes.${type}`)}
-      </span>
+      {showType ? (
+        <span className={styles.type}>
+          <Icon name={materialTypeIcon[type]} size={18} />
+          {t(`materialTypes.${type}`)}
+        </span>
+      ) : (
+        <Icon name={materialTypeIcon[type]} size={22} className={styles.typeIcon} />
+      )}
       {material.yearOrPeriod && <span className={styles.year}>{material.yearOrPeriod}</span>}
     </div>
   )

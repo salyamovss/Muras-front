@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { publicFileUrl } from '@/features/materials/api'
-import { MaterialCover } from '@/features/materials/components/MaterialCover/MaterialCover'
 import type { PublicMaterial } from '@/features/materials/types'
 import { env } from '@/shared/config/env'
 import { PdfViewer } from './PdfViewer'
@@ -15,14 +14,7 @@ export function MaterialViewer({ material, title }: MaterialViewerProps) {
   const { t } = useTranslation()
   const file = env.useMocks ? undefined : material.files?.find((f) => f.fileRole === 'PRIMARY')
 
-  if (!file) {
-    return (
-      <div className={styles.placeholder}>
-        <MaterialCover material={material} size="lg" className={styles.cover} />
-        <p className={styles.note}>{t('material.fileUnavailable')}</p>
-      </div>
-    )
-  }
+  if (!file) return null
 
   const src = publicFileUrl(material.slug, file.id)
 
@@ -41,7 +33,6 @@ export function MaterialViewer({ material, title }: MaterialViewerProps) {
     case 'AUDIO':
       return (
         <div className={styles.audio}>
-          <MaterialCover material={material} className={styles.audioCover} />
           <audio
             controls
             preload="metadata"

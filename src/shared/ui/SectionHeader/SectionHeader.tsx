@@ -1,20 +1,33 @@
 import type { ReactNode } from 'react'
+import { cx } from '@/shared/lib/cx'
 import styles from './SectionHeader.module.css'
 
 interface SectionHeaderProps {
   title: string
   id?: string
+  eyebrow?: string
   lead?: string
   action?: ReactNode
+  as?: 'h1' | 'h2'
+  tone?: 'light' | 'dark'
 }
 
-export function SectionHeader({ title, id, lead, action }: SectionHeaderProps) {
+export function SectionHeader({
+  title,
+  id,
+  eyebrow,
+  lead,
+  action,
+  as: Heading = 'h2',
+  tone = 'light',
+}: SectionHeaderProps) {
   return (
-    <div className={styles.header}>
+    <div className={cx(styles.header, tone === 'dark' && styles.dark)}>
       <div>
-        <h2 id={id} className={styles.title}>
+        {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
+        <Heading id={id} className={cx(styles.title, Heading === 'h1' && styles.pageTitle)}>
           {title}
-        </h2>
+        </Heading>
         {lead && <p className={styles.lead}>{lead}</p>}
       </div>
       {action && <div className={styles.action}>{action}</div>}
