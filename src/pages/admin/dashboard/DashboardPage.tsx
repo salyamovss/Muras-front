@@ -5,8 +5,10 @@ import { MaterialsTable } from '@/features/admin-materials/components/MaterialsT
 import { useAdminMaterials, useMaterialStats } from '@/features/admin-materials/queries'
 import type { MaterialStatus } from '@/features/admin-materials/types'
 import type { User } from '@/features/auth/types'
+import { useStorageUsage } from '@/features/storage/queries'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
 import { cx } from '@/shared/lib/cx'
+import { formatFileSize } from '@/shared/lib/format'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Panel } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
@@ -28,11 +30,20 @@ export default function DashboardPage() {
   const stats = useMaterialStats()
   const recent = useAdminMaterials(scope, {}, 0, 6)
   const pending = useAdminMaterials('all', { status: 'PENDING_REVIEW' }, 0, 5, isSuperadmin)
+  const storage = useStorageUsage(isSuperadmin)
+  const disk = storage.data?.disk
   const listPath = isSuperadmin ? adminPaths.allMaterials : adminPaths.myMaterials
 
   return (
     <>
       <AdminPageHeader title={t('admin.dashboard.greeting', { name: firstName })} />
+
+      {disk?.lowSpace && (
+        <p className={styles.warning} role="alert">
+          {t('admin.storage.dashboardWarning', { free: formatFileSize(disk.freeBytes) ?? '0 B' })}{' '}
+          <Link to={adminPaths.storage}>{t('admin.storage.dashboardLink')}</Link>
+        </p>
+      )}
 
       <div className={styles.stats}>
         {STATS[user.role].map((status) => (

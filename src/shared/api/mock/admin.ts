@@ -425,6 +425,11 @@ export function handleAdminRequest(
     return ok(page(items, query))
   }
 
+  if (method === 'GET' && path === '/api/v1/storage') {
+    if (requireUser().role !== 'SUPERADMIN') throw new ApiError(403, { message: 'Access denied' })
+    return ok(storageUsage())
+  }
+
   const base = '/api/v1/catalog/materials'
   if (!path.startsWith(base)) return { handled: false }
   const user = requireUser()
@@ -604,4 +609,50 @@ export function publishedMaterials(): PublicMaterial[] {
       materialTypeCode: m.materialTypeCode ?? 'PDF',
       translations: m.translations.map((t) => ({ ...t, languageCode: t.languageCode })),
     }))
+}
+
+const GB = 1024 ** 3
+
+function storageUsage() {
+  const titles = (m: AdminMaterial) =>
+    Object.fromEntries(m.translations.map((t) => [t.languageCode, t.title]))
+  const sample = [
+    { name: 'manas-epos-zapis-1995.mp4', type: 'video/mp4', size: 1.8 * GB },
+    { name: 'komuz-koncert.mov', type: 'video/quicktime', size: 0.9 * GB },
+    { name: 'akyn-aitysh.mp3', type: 'audio/mpeg', size: 0.21 * GB },
+    { name: 'letopis-skan.pdf', type: 'application/pdf', size: 0.12 * GB },
+    { name: 'oblozhka.jpg', type: 'image/jpeg', size: 0.004 * GB },
+  ]
+  const largestFiles = sample.map((file, index) => {
+    const material = store[index % store.length]
+    return {
+      fileId: `storage-file-${index}`,
+      materialId: material.id,
+      materialTitles: titles(material),
+      materialStatus: material.materialStatus,
+      materialDeleted: index === 1,
+      fileName: file.name,
+      contentType: file.type,
+      fileRole: file.type.startsWith('image/') ? 'COVER' : 'PRIMARY',
+      sizeBytes: Math.round(file.size),
+      createdAt: material.createdAt,
+    }
+  })
+  const byType = [
+    { type: 'VIDEO', bytes: Math.round(2.7 * GB), count: 2 },
+    { type: 'AUDIO', bytes: Math.round(0.21 * GB), count: 1 },
+    { type: 'PDF', bytes: Math.round(0.12 * GB), count: 1 },
+    { type: 'IMAGE', bytes: Math.round(0.004 * GB), count: 1 },
+    { type: 'OTHER', bytes: 0, count: 0 },
+  ]
+  const filesBytes = byType.reduce((sum, t) => sum + t.bytes, 0)
+  return {
+    disk: { totalBytes: 40 * GB, usedBytes: 12.5 * GB, freeBytes: 27.5 * GB, lowSpace: false },
+    filesBytes,
+    filesCount: byType.reduce((sum, t) => sum + t.count, 0),
+    deletedMaterialsBytes: Math.round(0.9 * GB),
+    databaseBytes: 48 * 1024 ** 2,
+    byType,
+    largestFiles,
+  }
 }
