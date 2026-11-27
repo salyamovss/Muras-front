@@ -27,8 +27,16 @@
   transition: background-color 0.15s;
 }
 
+.list li:first-child .item {
+  padding-left: 0;
+}
+
 .item:hover {
   background: var(--color-sand);
+}
+
+.list li:first-child .item:hover {
+  background: none;
 }
 
 .name {
@@ -60,7 +68,7 @@
     flex-direction: row;
     align-items: baseline;
     min-height: 0;
-    padding: var(--space-4) var(--space-2);
+    padding: var(--space-4) 0;
   }
 
   .count {

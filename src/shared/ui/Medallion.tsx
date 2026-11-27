@@ -5,7 +5,7 @@ const HORNS =
 
 export function Medallion({ className }: { className?: string }) {
   return (
-    <svg viewBox="-220 -220 440 440" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox="-234 -234 468 468" className={className} aria-hidden="true" focusable="false">
       <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
         <path d="M0 -210L210 0L0 210L-210 0Z" strokeWidth="2.5" />
         <path d="M0 -186L186 0L0 186L-186 0Z" strokeWidth="1.2" opacity="0.6" />
