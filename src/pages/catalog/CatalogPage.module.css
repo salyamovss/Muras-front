@@ -1,11 +1,11 @@
 .header {
-  padding-block: var(--space-8) var(--space-7);
-  background: var(--color-sand);
+  padding-block: var(--space-8) 0;
+  background: var(--color-paper);
 }
 
 .title {
-  font-size: var(--text-4xl);
-  font-weight: 500;
+  font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+  color: var(--color-ink);
 }
 
 .lead {
@@ -14,17 +14,19 @@
   color: var(--color-muted);
 }
 
-.search {
-  max-width: 720px;
+.searchBox {
   margin-top: var(--space-6);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-ink);
 }
 
 .body {
-  padding-top: var(--space-7);
+  padding-block: var(--space-7) var(--space-9);
 }
 
 @media (max-width: 640px) {
   .header {
-    padding-block: var(--space-6);
+    padding-top: var(--space-6);
   }
 }

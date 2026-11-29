@@ -18,18 +18,24 @@ export function MaterialCard({ material }: MaterialCardProps) {
   const text = getMaterialText(material, language)
   const country = useCountryById(material.countryId)
   const countryName = useCountryName()
+  const type = material.materialTypeCode
+
+  const meta = [country && countryName(country), material.yearOrPeriod].filter(Boolean)
 
   return (
     <article className={styles.card}>
-      <MaterialCover material={material} />
+      <MaterialCover material={material} showType={false} className={styles.cover} />
       <div className={styles.body}>
-        {country && <p className={styles.country}>{countryName(country)}</p>}
+        <p className={styles.type} data-type={type}>
+          {t(`materialTypes.${type}`)}
+        </p>
         <h3 className={styles.title}>
           <Link to={routes.material(material.slug)} className={styles.link}>
             {text.title}
           </Link>
         </h3>
         <p className={styles.author}>{text.authorName ?? t('materials.noAuthor')}</p>
+        {meta.length > 0 && <p className={styles.meta}>{meta.join(' · ')}</p>}
       </div>
     </article>
   )

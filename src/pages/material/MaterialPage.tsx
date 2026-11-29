@@ -13,6 +13,7 @@ import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { formatFileSize } from '@/shared/lib/format'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { ButtonAnchor, ButtonLink, Container, ErrorState, Icon, Skeleton } from '@/shared/ui'
+import { MaterialCover } from '@/features/materials/components/MaterialCover/MaterialCover'
 import { MaterialDetails } from './components/MaterialDetails'
 import { MaterialViewer } from './components/MaterialViewer'
 import { RelatedMaterials } from './components/RelatedMaterials'
@@ -73,6 +74,9 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
     : material.files?.find((file) => file.fileRole === 'PRIMARY')
   const canDownload = material.accessType === 'OPEN_ACCESS' && primaryFile
 
+  const showViewer = primaryFile && material.materialTypeCode !== 'IMAGE'
+  const textLang = isOriginal ? (material.originalLanguageCode ?? undefined) : current
+
   return (
     <article className={styles.page}>
       <Container>
@@ -84,35 +88,31 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
           </Link>
         </nav>
 
-        <header className={styles.header}>
-          <h1
-            className={styles.title}
-            lang={isOriginal ? (material.originalLanguageCode ?? undefined) : current}
-          >
-            {title}
-          </h1>
-          {authorName && (
-            <p className={styles.author}>
-              <Link to={routes.author(authorName)}>{authorName}</Link>
-            </p>
-          )}
-        </header>
+        <div className={styles.top}>
+          <div className={styles.media}>
+            {material.materialTypeCode === 'IMAGE' && primaryFile ? (
+              <MaterialViewer material={material} title={title} />
+            ) : (
+              <MaterialCover material={material} size="lg" className={styles.cover} />
+            )}
 
-        <div className={styles.layout}>
-          <div className={styles.main}>
-            <MaterialViewer material={material} title={title} />
-
-            {canDownload && (
+            {canDownload ? (
               <div className={styles.actions}>
                 <ButtonAnchor
                   href={publicFileUrl(material.slug, primaryFile.id, true)}
+                  variant="secondary"
                   icon={<Icon name="download" size={18} />}
                 >
                   {t('material.download')}
-                  {primaryFile.sizeBytes ? (
-                    <span className={styles.size}>{formatFileSize(primaryFile.sizeBytes)}</span>
-                  ) : null}
                 </ButtonAnchor>
+                <span className={styles.fileInfo}>
+                  {[
+                    t(`materialTypes.${material.materialTypeCode}`),
+                    primaryFile.sizeBytes ? formatFileSize(primaryFile.sizeBytes) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
                 <a
                   href={publicFileUrl(material.slug, primaryFile.id)}
                   target="_blank"
@@ -122,14 +122,34 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
                   {t('material.openFile')}
                 </a>
               </div>
+            ) : (
+              !primaryFile && <p className={styles.note}>{t('material.fileUnavailable')}</p>
+            )}
+          </div>
+
+          <div className={styles.info}>
+            <p className={styles.eyebrow}>{t(`materialTypes.${material.materialTypeCode}`)}</p>
+            <h1 className={styles.title} lang={textLang}>
+              {title}
+            </h1>
+            {authorName && (
+              <p className={styles.author}>
+                <Link to={routes.author(authorName)}>{authorName}</Link>
+              </p>
             )}
 
-            <section className={styles.description}>
-              <VersionTabs versions={versions} current={current} onChange={setSelected} />
-              <div
-                className={styles.text}
-                lang={isOriginal ? (material.originalLanguageCode ?? undefined) : current}
-              >
+            <MaterialDetails
+              group="main"
+              material={material}
+              placeOfOrigin={translation?.placeOfOrigin ?? uiText.placeOfOrigin}
+              keywords={translation?.keywords ?? uiText.keywords}
+            />
+
+            <section className={styles.description} aria-label={t('material.versions')}>
+              {versions.length > 1 && (
+                <VersionTabs versions={versions} current={current} onChange={setSelected} />
+              )}
+              <div className={styles.text} lang={textLang}>
                 {description ? (
                   description
                     .split(/\n{2,}/)
@@ -140,16 +160,25 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
               </div>
             </section>
           </div>
-
-          <aside className={styles.aside} aria-label={t('material.details')}>
-            <h2 className={styles.asideTitle}>{t('material.details')}</h2>
-            <MaterialDetails
-              material={material}
-              placeOfOrigin={translation?.placeOfOrigin ?? uiText.placeOfOrigin}
-              keywords={translation?.keywords ?? uiText.keywords}
-            />
-          </aside>
         </div>
+
+        {showViewer && (
+          <section className={styles.section}>
+            <MaterialViewer material={material} title={title} />
+          </section>
+        )}
+
+        <section className={styles.section} aria-labelledby="material-details">
+          <h2 id="material-details" className={styles.sectionTitle}>
+            {t('material.details')}
+          </h2>
+          <MaterialDetails
+            group="extra"
+            material={material}
+            placeOfOrigin={translation?.placeOfOrigin ?? uiText.placeOfOrigin}
+            keywords={translation?.keywords ?? uiText.keywords}
+          />
+        </section>
 
         <div className={styles.related}>
           <RelatedMaterials material={material} />
@@ -175,13 +204,12 @@ function MaterialPageSkeleton() {
   return (
     <Container className={styles.page} aria-busy="true">
       <Skeleton width="12rem" height="0.9em" />
-      <div className={styles.header}>
-        <Skeleton width="70%" height="2.6rem" />
-        <Skeleton width="30%" height="1.1rem" className={styles.skeletonGap} />
-      </div>
-      <div className={styles.layout}>
-        <Skeleton height="420px" />
-        <Skeleton height="320px" />
+      <div className={styles.top}>
+        <Skeleton height="360px" className={styles.media} />
+        <div className={styles.info}>
+          <Skeleton width="70%" height="2.6rem" />
+          <Skeleton width="30%" height="1.1rem" className={styles.skeletonGap} />
+        </div>
       </div>
     </Container>
   )

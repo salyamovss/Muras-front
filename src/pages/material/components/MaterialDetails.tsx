@@ -14,9 +14,15 @@ interface MaterialDetailsProps {
   material: PublicMaterial
   placeOfOrigin: string | null
   keywords: string | null
+  group: 'main' | 'extra'
 }
 
-export function MaterialDetails({ material, placeOfOrigin, keywords }: MaterialDetailsProps) {
+export function MaterialDetails({
+  material,
+  placeOfOrigin,
+  keywords,
+  group,
+}: MaterialDetailsProps) {
   const { t } = useTranslation()
   const language = useUiLanguage()
   const country = useCountryById(material.countryId)
@@ -27,14 +33,13 @@ export function MaterialDetails({ material, placeOfOrigin, keywords }: MaterialD
 
   const materialCategories = categories?.filter((c) => material.categoryIds.includes(c.id)) ?? []
 
-  const rows: [string, ReactNode][] = [
-    [t('material.format'), t(`materialTypes.${material.materialTypeCode}`)],
+  const main: [string, ReactNode][] = [
     [
       t('material.country'),
       country && <Link to={routes.country(countrySlug(country))}>{countryName(country)}</Link>,
     ],
-    [t('material.period'), material.yearOrPeriod],
     [t('material.place'), placeOfOrigin],
+    [t('material.originalLanguage'), originalLanguage],
     [
       t('material.topics'),
       materialCategories.length > 0 && (
@@ -47,8 +52,12 @@ export function MaterialDetails({ material, placeOfOrigin, keywords }: MaterialD
         </span>
       ),
     ],
+    [t('material.period'), material.yearOrPeriod],
+    [t('material.format'), t(`materialTypes.${material.materialTypeCode}`)],
+  ]
+
+  const extra: [string, ReactNode][] = [
     [t('material.keywords'), keywords],
-    [t('material.originalLanguage'), originalLanguage],
     [t('material.source'), material.source],
     [t('material.rightsHolder'), material.rightsHolder],
     [
@@ -60,8 +69,10 @@ export function MaterialDetails({ material, placeOfOrigin, keywords }: MaterialD
     [t('material.published'), formatDate(material.publishedAt, language)],
   ]
 
+  const rows = group === 'main' ? main : extra
+
   return (
-    <dl className={styles.details}>
+    <dl className={styles.details} data-group={group}>
       {rows
         .filter(([, value]) => Boolean(value))
         .map(([label, value]) => (

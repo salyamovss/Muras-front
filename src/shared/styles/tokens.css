@@ -1,10 +1,13 @@
 :root {
-  --color-ink: #14213d;
-  --color-ink-soft: #24335a;
-  --color-paper: #f7f3ec;
+  --color-ink: #0f1b3a;
+  --color-ink-deep: #0a1329;
+  --color-ink-soft: #22305a;
+  --color-paper: #f9f5ee;
+  --color-surface: #ffffff;
   --color-sand: #ece4d6;
   --color-card: #fffdf8;
-  --color-line: #e0d6c4;
+  --color-line: #e7e2d7;
+  --color-accent-tint: #fbefe5;
   --color-line-dark: rgb(247 243 236 / 0.16);
   --color-text: #1b2235;
   --color-muted: #5b6275;
@@ -40,10 +43,12 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
 
-  --container: 1240px;
+  --container: 1280px;
   --grid-gap: 1.5rem;
-  --gutter: clamp(1rem, 4vw, 2.5rem);
-  --header-height: 72px;
+  --gutter: clamp(1rem, 4vw, 5rem);
+  --header-height: 80px;
+
+  --shadow-card: 0 1px 2px rgb(15 27 58 / 0.04), 0 8px 24px rgb(15 27 58 / 0.05);
 
   --focus-ring: 0 0 0 3px rgb(221 122 53 / 0.45);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

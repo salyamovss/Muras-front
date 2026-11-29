@@ -2,7 +2,7 @@
   position: relative;
   overflow: hidden;
   padding-block: var(--space-8) var(--space-7);
-  background: var(--color-sand);
+  background: var(--color-paper);
 }
 
 .ornament {
@@ -14,8 +14,8 @@
 
 .title {
   position: relative;
-  font-size: var(--text-4xl);
-  font-weight: 500;
+  font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+  color: var(--color-ink);
 }
 
 .lead {
