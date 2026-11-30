@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 import { materialTypeIcon } from '@/features/materials/lib/materialTypeIcon'
@@ -33,9 +41,13 @@ export function HeaderSearch() {
   const listId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // The panel belongs to the page where it was opened, so navigating closes it
-  const [openedAt, setOpenedAt] = useState<string | null>(null)
-  const open = openedAt === location.pathname + location.search
+  // Desktop types right in the header, small screens open a panel under it.
+  // Either belongs to the page where it was opened, so navigating closes it
+  const here = location.pathname + location.search
+  const [opened, setOpened] = useState<{ at: string; mode: 'inline' | 'panel' } | null>(null)
+  const open = opened?.at === here
+  const mode = open ? opened.mode : null
+  const inlineRef = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState('')
   const [active, setActive] = useState(-1)
 
@@ -44,9 +56,12 @@ export function HeaderSearch() {
   const showSuggestions = open && query.length >= MIN_SUGGESTION_LENGTH
 
   const close = () => {
-    setOpenedAt(null)
+    setOpened(null)
     setActive(-1)
   }
+
+  const openPanel = () => setOpened({ at: here, mode: 'panel' })
+  const openInline = () => setOpened({ at: here, mode: 'inline' })
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -55,16 +70,17 @@ export function HeaderSearch() {
         target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
       if (event.key === '/' && !typing) {
         event.preventDefault()
-        setOpenedAt(location.pathname + location.search)
+        if (inlineRef.current?.offsetParent) inlineRef.current.focus()
+        else setOpened({ at: here, mode: 'panel' })
       }
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [location.pathname, location.search])
+  }, [here])
 
   useEffect(() => {
-    if (open) inputRef.current?.focus()
-  }, [open])
+    if (mode === 'panel') inputRef.current?.focus()
+  }, [mode])
 
   const data = showSuggestions ? suggestions.data : undefined
   const groups: Group[] = []
@@ -115,6 +131,7 @@ export function HeaderSearch() {
   const go = (to: string) => {
     close()
     setValue('')
+    inlineRef.current?.blur()
     void navigate(to)
   }
 
@@ -129,6 +146,7 @@ export function HeaderSearch() {
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
       close()
+      event.currentTarget.blur()
     } else if (event.key === 'ArrowDown' && options.length) {
       event.preventDefault()
       setActive((active + 1) % options.length)
@@ -161,78 +179,86 @@ export function HeaderSearch() {
     )
   }
 
+  const inputProps = {
+    type: 'search',
+    value,
+    onChange: (event: ChangeEvent<HTMLInputElement>) => {
+      setValue(event.target.value)
+      setActive(-1)
+    },
+    onKeyDown: handleKeyDown,
+    placeholder: t('search.placeholder'),
+    'aria-label': t('search.label'),
+    enterKeyHint: 'search',
+    autoComplete: 'off',
+    role: 'combobox',
+    'aria-expanded': showSuggestions,
+    'aria-controls': listId,
+    'aria-autocomplete': 'list',
+    'aria-activedescendant': active >= 0 ? optionId(active) : undefined,
+  } as const
+
+  const results = showSuggestions && (
+    <div className={styles.results}>
+      {data && groups.length === 0 && <p className={styles.empty}>{t('headerSearch.empty')}</p>}
+      <ul id={listId} role="listbox" aria-label={t('search.label')} className={styles.list}>
+        {groups.map((group) => (
+          <li key={group.title} role="presentation">
+            <p className={styles.groupTitle}>{group.title}</p>
+            <ul role="group" aria-label={group.title} className={styles.list}>
+              {group.options.map(renderOption)}
+            </ul>
+          </li>
+        ))}
+        {renderOption(options[options.length - 1])}
+      </ul>
+    </div>
+  )
+
   return (
-    <>
+    <div className={styles.root}>
+      <form role="search" className={styles.inline} onSubmit={handleSubmit}>
+        <Icon name="search" size={18} className={styles.inlineIcon} />
+        <input
+          ref={inlineRef}
+          {...inputProps}
+          placeholder={t('nav.search')}
+          className={styles.inlineInput}
+          onFocus={openInline}
+          onBlur={close}
+        />
+        {suggestions.isFetching && mode === 'inline' && showSuggestions && (
+          <span className={styles.spinner} aria-hidden="true" />
+        )}
+      </form>
+      {mode === 'inline' && results && <div className={styles.dropdown}>{results}</div>}
+
       <button
         type="button"
         className={styles.trigger}
         aria-label={t('nav.search')}
-        aria-expanded={open}
-        onClick={() => (open ? close() : setOpenedAt(location.pathname + location.search))}
+        aria-expanded={mode === 'panel'}
+        onClick={() => (mode === 'panel' ? close() : openPanel())}
       >
-        <Icon name={open ? 'close' : 'search'} size={18} />
-        <span className={styles.triggerLabel}>{t('nav.search')}</span>
+        <Icon name={mode === 'panel' ? 'close' : 'search'} size={18} />
       </button>
 
-      {open && (
+      {mode === 'panel' && (
         <div className={styles.panel}>
           <div className={styles.backdrop} onClick={close} aria-hidden="true" />
           <Container className={styles.inner}>
             <form role="search" className={styles.form} onSubmit={handleSubmit}>
               <Icon name="search" className={styles.formIcon} />
-              <input
-                ref={inputRef}
-                type="search"
-                value={value}
-                onChange={(event) => {
-                  setValue(event.target.value)
-                  setActive(-1)
-                }}
-                onKeyDown={handleKeyDown}
-                placeholder={t('search.placeholder')}
-                aria-label={t('search.label')}
-                className={styles.input}
-                enterKeyHint="search"
-                autoComplete="off"
-                role="combobox"
-                aria-expanded={showSuggestions}
-                aria-controls={listId}
-                aria-autocomplete="list"
-                aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-              />
+              <input ref={inputRef} {...inputProps} className={styles.input} />
               {suggestions.isFetching && showSuggestions && (
                 <span className={styles.spinner} aria-hidden="true" />
               )}
             </form>
-
-            {showSuggestions && (
-              <div className={styles.results}>
-                {data && groups.length === 0 && (
-                  <p className={styles.empty}>{t('headerSearch.empty')}</p>
-                )}
-                <ul
-                  id={listId}
-                  role="listbox"
-                  aria-label={t('search.label')}
-                  className={styles.list}
-                >
-                  {groups.map((group) => (
-                    <li key={group.title} role="presentation">
-                      <p className={styles.groupTitle}>{group.title}</p>
-                      <ul role="group" aria-label={group.title} className={styles.list}>
-                        {group.options.map(renderOption)}
-                      </ul>
-                    </li>
-                  ))}
-                  {renderOption(options[options.length - 1])}
-                </ul>
-              </div>
-            )}
-
+            {results}
             {!showSuggestions && <p className={styles.hint}>{t('headerSearch.hint')}</p>}
           </Container>
         </div>
       )}
-    </>
+    </div>
   )
 }

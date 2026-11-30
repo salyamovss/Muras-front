@@ -24,10 +24,10 @@ export function CountriesSection() {
     <section className={styles.section} aria-labelledby="countries-title">
       <Container>
         <SectionHeader
+          align="center"
           id="countries-title"
           eyebrow={t('home.countriesEyebrow')}
           title={t('home.countriesTitle')}
-          lead={t('home.countriesLead')}
         />
         <ul className={styles.list}>
           {countries

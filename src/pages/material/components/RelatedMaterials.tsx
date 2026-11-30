@@ -8,7 +8,9 @@ import { SectionHeader } from '@/shared/ui'
 export function RelatedMaterials({ material }: { material: PublicMaterial }) {
   const { t } = useTranslation()
   const categoryId = material.categoryIds[0]
-  const { data } = usePublicMaterials({ categoryId }, 0, 5, { enabled: Boolean(categoryId) })
+  const { data } = usePublicMaterials({ categoryId: categoryId ? [categoryId] : undefined }, 0, 5, {
+    enabled: Boolean(categoryId),
+  })
 
   const related = data?.items.filter((item) => item.id !== material.id).slice(0, 4) ?? []
   if (related.length === 0) return null

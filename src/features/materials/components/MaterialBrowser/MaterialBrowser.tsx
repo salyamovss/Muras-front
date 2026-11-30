@@ -24,7 +24,12 @@ interface MaterialBrowserProps {
 export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserProps) {
   const { t } = useTranslation()
   const { params, update, reset } = useCatalogParams()
-  const { filters, ready, country, category } = useCatalogFilters(params, fixed)
+  const {
+    filters,
+    ready,
+    countries: selectedCountries,
+    categories: selectedCategories,
+  } = useCatalogFilters(params, fixed)
   const { data, isPending, isError, isPlaceholderData, refetch } = usePublicMaterials(
     filters,
     params.page - 1,
@@ -52,10 +57,27 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const chips: { key: keyof CatalogParams; label: string }[] = []
-  if (params.type) chips.push({ key: 'type', label: t(`materialTypesPlural.${params.type}`) })
-  if (country && !hideCountryFilter) chips.push({ key: 'country', label: countryName(country) })
-  if (category) chips.push({ key: 'category', label: categoryName(category) })
+  type ListKey = 'type' | 'country' | 'category'
+  const chips: { key: ListKey; value: string; label: string }[] = [
+    ...params.type.map((type) => ({
+      key: 'type' as const,
+      value: type,
+      label: t(`materialTypesPlural.${type}`),
+    })),
+    ...(hideCountryFilter ? [] : selectedCountries).map((c) => ({
+      key: 'country' as const,
+      value: countrySlug(c),
+      label: countryName(c),
+    })),
+    ...selectedCategories.map((c) => ({
+      key: 'category' as const,
+      value: c.slug,
+      label: categoryName(c),
+    })),
+  ]
+
+  const removeChip = (key: ListKey, value: string) =>
+    update({ [key]: (params[key] as string[]).filter((v) => v !== value) })
 
   return (
     <div className={styles.browser}>
@@ -151,11 +173,11 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
               <li className={styles.query}>{t('catalog.searchFor', { query: params.q })}</li>
             )}
             {chips.map((chip) => (
-              <li key={chip.key}>
+              <li key={`${chip.key}-${chip.value}`}>
                 <button
                   type="button"
                   className={styles.chip}
-                  onClick={() => update({ [chip.key]: undefined })}
+                  onClick={() => removeChip(chip.key, chip.value)}
                   aria-label={t('filters.remove', { label: chip.label })}
                 >
                   {chip.label}

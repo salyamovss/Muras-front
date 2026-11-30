@@ -20,9 +20,9 @@ export function LatestSection() {
     <section className={styles.section} aria-labelledby="latest-title">
       <Container>
         <SectionHeader
+          align="center"
           id="latest-title"
           title={t('home.latestTitle')}
-          lead={t('home.latestLead')}
           action={
             <ButtonLink to={routes.catalog} variant="secondary">
               {t('home.allMaterials')}

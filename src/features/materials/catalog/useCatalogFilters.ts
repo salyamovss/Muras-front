@@ -9,24 +9,23 @@ export function useCatalogFilters(params: CatalogParams, fixed: MaterialFilters 
   const countries = useCountries()
   const categories = useCategories()
 
-  const country = params.country
-    ? countries.data?.find((c) => countrySlug(c) === params.country)
-    : undefined
-  const category = params.category
-    ? categories.data?.find((c) => c.slug === params.category)
-    : undefined
+  const selectedCountries = (countries.data ?? []).filter((c) =>
+    params.country.includes(countrySlug(c)),
+  )
+  const selectedCategories = (categories.data ?? []).filter((c) => params.category.includes(c.slug))
 
   const ready =
-    (!params.country || !countries.isPending) && (!params.category || !categories.isPending)
+    (params.country.length === 0 || !countries.isPending) &&
+    (params.category.length === 0 || !categories.isPending)
 
   const filters: MaterialFilters = {
     search: params.q || undefined,
-    materialTypeCode: params.type,
-    countryId: country?.id,
-    categoryId: category?.id,
+    materialTypeCode: params.type.length ? params.type : undefined,
+    countryId: selectedCountries.length ? selectedCountries.map((c) => c.id) : undefined,
+    categoryId: selectedCategories.length ? selectedCategories.map((c) => c.id) : undefined,
     sort: params.sort,
     ...fixed,
   }
 
-  return { filters, ready, country, category }
+  return { filters, ready, countries: selectedCountries, categories: selectedCategories }
 }

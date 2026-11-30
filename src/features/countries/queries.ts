@@ -32,7 +32,7 @@ export function useCountryMaterialCounts(countries: Country[] | undefined) {
     queries: (countries ?? []).map((country) => ({
       queryKey: ['materials', 'count', 'country', country.id],
       queryFn: ({ signal }: { signal: AbortSignal }) =>
-        fetchPublicMaterials({ countryId: country.id }, 0, 1, signal),
+        fetchPublicMaterials({ countryId: [country.id] }, 0, 1, signal),
       select: (page: { totalItems: number }) => page.totalItems,
       staleTime: 5 * 60 * 1000,
     })),

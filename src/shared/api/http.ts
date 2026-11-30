@@ -1,6 +1,6 @@
 import { env } from '@/shared/config/env'
 
-type QueryValue = string | number | boolean | null | undefined
+type QueryValue = string | number | boolean | null | undefined | string[]
 export type Query = Record<string, QueryValue>
 
 export interface RequestOptions {
@@ -44,7 +44,9 @@ function buildUrl(path: string, query?: Query) {
   const url = new URL(env.apiUrl + path, window.location.origin)
   if (query) {
     for (const [key, value] of Object.entries(query)) {
-      if (value !== undefined && value !== null && value !== '') {
+      if (Array.isArray(value)) {
+        for (const item of value) url.searchParams.append(key, item)
+      } else if (value !== undefined && value !== null && value !== '') {
         url.searchParams.set(key, String(value))
       }
     }

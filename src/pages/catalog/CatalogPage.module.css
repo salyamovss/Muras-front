@@ -1,24 +1,24 @@
 .header {
-  padding-block: var(--space-8) 0;
-  background: var(--color-paper);
+  padding-block: var(--space-8);
+  background: var(--color-ink);
+  text-align: center;
 }
 
 .title {
   font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
-  color: var(--color-ink);
+  color: var(--color-paper);
 }
 
 .lead {
   max-width: 60ch;
-  margin-top: var(--space-3);
-  color: var(--color-muted);
+  margin: var(--space-3) auto 0;
+  color: rgb(249 245 238 / 0.75);
 }
 
 .searchBox {
-  margin-top: var(--space-6);
-  padding: var(--space-3);
-  border-radius: var(--radius-lg);
-  background: var(--color-ink);
+  max-width: 760px;
+  margin: var(--space-6) auto 0;
+  text-align: left;
 }
 
 .body {

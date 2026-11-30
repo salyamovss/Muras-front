@@ -31,6 +31,7 @@ export function Header() {
   }, [menuOpen])
 
   const links = [
+    { to: routes.home, label: t('nav.home') },
     { to: routes.catalog, label: t('nav.catalog') },
     { to: routes.authors, label: t('nav.authors') },
     { to: routes.countries, label: t('nav.countries') },
@@ -50,6 +51,7 @@ export function Header() {
             <NavLink
               key={link.to}
               to={link.to}
+              end={link.to === routes.home}
               className={({ isActive }) => cx(styles.link, isActive && styles.active)}
             >
               {link.label}
@@ -82,6 +84,7 @@ export function Header() {
               <NavLink
                 key={link.to}
                 to={link.to}
+                end={link.to === routes.home}
                 className={styles.drawerLink}
                 onClick={() => setMenuOpenedAt(null)}
               >
