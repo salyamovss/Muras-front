@@ -3,6 +3,7 @@ import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Container, Ornament } from '@/shared/ui'
 import { contacts, infoPages, type InfoPageKey } from './content'
 import styles from './InfoPage.module.css'
+import { SupportForm } from './SupportForm'
 
 export function InfoPage({ page }: { page: InfoPageKey }) {
   const language = useUiLanguage()
@@ -39,6 +40,8 @@ export function InfoPage({ page }: { page: InfoPageKey }) {
             ))}
           </section>
         ))}
+
+        {page === 'support' && <SupportForm />}
       </Container>
     </article>
   )

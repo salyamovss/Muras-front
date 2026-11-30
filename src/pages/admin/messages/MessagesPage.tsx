@@ -8,6 +8,7 @@ import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Button, ErrorState, Field, Panel, TextArea, TextInput } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
 import styles from './MessagesPage.module.css'
+import { SupportSettingsPanel } from './SupportSettingsPanel'
 
 const SUBJECT_MAX = 200
 const TEXT_MAX = 5000
@@ -164,6 +165,8 @@ export default function MessagesPage() {
           </div>
         </Panel>
       </form>
+
+      {isSuperadmin && <SupportSettingsPanel />}
     </>
   )
 }

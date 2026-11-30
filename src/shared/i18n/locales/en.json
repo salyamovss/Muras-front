@@ -186,5 +186,22 @@
   "author": {
     "label": "Author",
     "lead": "Items in the archive by this author or mentioning them."
+  },
+  "supportForm": {
+    "title": "Write to us",
+    "lead": "Your message goes straight to the Muras team mailbox. We will reply to the address you give.",
+    "name": "Your name",
+    "email": "Email",
+    "message": "Message",
+    "messageHint": "Describe the item or the mistake and add links if you have them.",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Thank you! Your message has been sent, we will reply to {{email}}.",
+    "another": "Write another",
+    "required": "Please fill in this field",
+    "invalidEmail": "Please check the email address",
+    "tooShort": "Please write at least {{count}} characters",
+    "tooMany": "Too many messages. Please try again in an hour.",
+    "failed": "The message could not be sent. Please try again later."
   }
 }

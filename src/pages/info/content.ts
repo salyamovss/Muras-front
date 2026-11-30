@@ -129,7 +129,7 @@ export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>>
         {
           title: 'Ката тапсаңыз',
           paragraphs: [
-            'Сүрөттөмөдө же котормодо ката байкасаңыз, материалдын шилтемесин жөнөтүп, байланыш барагындагы дарекке жазыңыз.',
+            'Сүрөттөмөдө же котормодо ката байкасаңыз, төмөнкү форма аркылуу материалдын шилтемесин жөнөтүңүз.',
           ],
         },
       ],
@@ -147,7 +147,7 @@ export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>>
         {
           title: 'Нашли ошибку',
           paragraphs: [
-            'Если вы заметили ошибку в описании или переводе, пришлите ссылку на материал по адресу со страницы контактов.',
+            'Если вы заметили ошибку в описании или переводе, пришлите ссылку на материал через форму ниже.',
           ],
         },
       ],
@@ -165,7 +165,7 @@ export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>>
         {
           title: 'Found a mistake',
           paragraphs: [
-            'If you notice an error in a description or a translation, send us a link to the item using the address on the contacts page.',
+            'If you notice an error in a description or a translation, send us a link to the item using the form below.',
           ],
         },
       ],
