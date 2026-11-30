@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import {
@@ -12,171 +12,146 @@ import { Container, Icon, Ornament, SectionHeader, Skeleton } from '@/shared/ui'
 import styles from './ThemesSection.module.css'
 
 const TONES = ['ink', 'clay', 'moss', 'dusk', 'sand'] as const
-const DRAG_THRESHOLD = 6
+// Cards further than this from the middle one are hidden
+const VISIBLE_SIDE = 4
+// How far the pointer has to travel to move by one card
+const DRAG_STEP = 90
 
 export function ThemesSection() {
   const { t } = useTranslation()
   const { data: categories } = useCategories()
   const counts = useCategoryMaterialCounts(categories)
   const categoryName = useCategoryName()
-  const trackRef = useRef<HTMLUListElement>(null)
-  const drag = useRef({ x: 0, scroll: 0, moved: false, active: false })
   const [current, setCurrent] = useState(0)
-  const [dragging, setDragging] = useState(false)
+  const [dragOffset, setDragOffset] = useState(0)
+  const drag = useRef({ x: 0, active: false, moved: false })
 
-  // The card nearest to the middle of the track is the current one
-  const updateCurrent = useCallback(() => {
-    const track = trackRef.current
-    if (!track) return
-    const middle = track.scrollLeft + track.clientWidth / 2
-    let nearest = 0
-    let distance = Infinity
-    Array.from(track.children).forEach((child, index) => {
-      const item = child as HTMLElement
-      const d = Math.abs(item.offsetLeft + item.offsetWidth / 2 - middle)
-      if (d < distance) {
-        distance = d
-        nearest = index
-      }
-    })
-    setCurrent(nearest)
-  }, [])
+  if (categories?.length === 0) return null
 
-  useEffect(() => {
-    const track = trackRef.current
-    if (!track) return
-    let frame = 0
-    const onScroll = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(updateCurrent)
-    }
-    track.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      cancelAnimationFrame(frame)
-      track.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [updateCurrent, categories])
+  const total = categories?.length ?? 0
+  const go = (index: number) => setCurrent(Math.max(0, Math.min(total - 1, index)))
 
-  const scrollTo = (index: number) => {
-    const item = trackRef.current?.children[index] as HTMLElement | undefined
-    item?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    drag.current = { x: event.clientX, active: true, moved: false }
   }
 
-  // Touch scrolls natively, the mouse drags the track by hand
-  const onPointerDown = (event: PointerEvent<HTMLUListElement>) => {
-    if (event.pointerType !== 'mouse' || !trackRef.current) return
-    drag.current = {
-      x: event.clientX,
-      scroll: trackRef.current.scrollLeft,
-      moved: false,
-      active: true,
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current.active) return
+    const dx = event.clientX - drag.current.x
+    if (Math.abs(dx) > 6) {
+      if (!drag.current.moved) event.currentTarget.setPointerCapture(event.pointerId)
+      drag.current.moved = true
     }
-  }
-
-  const onPointerMove = (event: PointerEvent<HTMLUListElement>) => {
-    const state = drag.current
-    if (!state.active || !trackRef.current) return
-    const dx = event.clientX - state.x
-    if (!state.moved && Math.abs(dx) > DRAG_THRESHOLD) {
-      state.moved = true
-      setDragging(true)
-    }
-    if (state.moved) trackRef.current.scrollLeft = state.scroll - dx
+    setDragOffset(dx)
   }
 
   const endDrag = () => {
     if (!drag.current.active) return
     drag.current.active = false
-    if (drag.current.moved) {
-      setDragging(false)
-      scrollTo(current)
-    }
+    if (drag.current.moved) go(current - Math.round(dragOffset / DRAG_STEP))
+    setDragOffset(0)
   }
 
-  if (categories?.length === 0) return null
+  // Live position while dragging, so the stack follows the pointer
+  const position = current - dragOffset / DRAG_STEP
 
   return (
     <section className={styles.section} aria-labelledby="themes-title">
       <Container>
-        <SectionHeader
-          align="center"
-          id="themes-title"
-          eyebrow={t('home.themesEyebrow')}
-          title={t('home.themesTitle')}
-        />
+        <SectionHeader align="center" id="themes-title" title={t('home.themesTitle')} />
       </Container>
 
-      <div className={styles.viewport}>
-        <ul
-          ref={trackRef}
-          className={cx(styles.track, dragging && styles.dragging)}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerLeave={endDrag}
-        >
-          {categories
-            ? categories.map((category, index) => {
-                const name = categoryName(category)
-                const count = counts[category.id]
-                return (
-                  <li
-                    key={category.id}
-                    className={cx(styles.item, index === current && styles.current)}
+      <div
+        className={cx(styles.stage, dragOffset !== 0 && styles.dragging)}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft') go(current - 1)
+          if (event.key === 'ArrowRight') go(current + 1)
+        }}
+      >
+        {categories ? (
+          <ul className={styles.list}>
+            {categories.map((category, index) => {
+              const offset = index - position
+              const distance = Math.abs(offset)
+              const name = categoryName(category)
+              const count = counts[category.id]
+              const isCurrent = index === current
+              const style = {
+                '--offset': offset,
+                '--distance': Math.min(distance, VISIBLE_SIDE + 1),
+                zIndex: 100 - Math.round(distance * 10),
+              } as CSSProperties
+              return (
+                <li
+                  key={category.id}
+                  className={cx(styles.item, isCurrent && styles.current)}
+                  style={style}
+                  hidden={distance > VISIBLE_SIDE + 0.5}
+                  aria-hidden={!isCurrent}
+                >
+                  <Link
+                    to={`${routes.catalog}?category=${category.slug}`}
+                    className={styles.card}
+                    data-tone={TONES[index % TONES.length]}
+                    draggable={false}
+                    tabIndex={isCurrent ? 0 : -1}
+                    onClick={(event) => {
+                      if (drag.current.moved || !isCurrent) {
+                        event.preventDefault()
+                        if (!drag.current.moved) go(index)
+                      }
+                    }}
                   >
-                    <Link
-                      to={`${routes.catalog}?category=${category.slug}`}
-                      className={styles.card}
-                      data-tone={TONES[index % TONES.length]}
-                      draggable={false}
-                      onClick={(event) => {
-                        if (drag.current.moved) event.preventDefault()
-                      }}
-                    >
-                      <Ornament className={styles.pattern} />
-                      <span className={styles.initial} aria-hidden="true">
-                        {name.charAt(0)}
+                    <Ornament className={styles.pattern} />
+                    <span className={styles.initial} aria-hidden="true">
+                      {name.charAt(0)}
+                    </span>
+                    <span className={styles.caption}>
+                      <span className={styles.name}>{name}</span>
+                      <span className={styles.details}>
+                        {count !== undefined && t('materials.count', { count })}
+                        <span className={styles.open}>
+                          {t('home.themesOpen')}
+                          <Icon name="chevronRight" size={16} />
+                        </span>
                       </span>
-                      <span className={styles.caption}>
-                        <span className={styles.name}>{name}</span>
-                        {count !== undefined && (
-                          <span className={styles.count}>{t('materials.count', { count })}</span>
-                        )}
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })
-            : Array.from({ length: 5 }, (_, index) => (
-                <li key={index} className={styles.item}>
-                  <Skeleton height="360px" />
+                    </span>
+                  </Link>
                 </li>
-              ))}
-        </ul>
+              )
+            })}
+          </ul>
+        ) : (
+          <div className={styles.placeholder}>
+            <Skeleton height="100%" />
+          </div>
+        )}
       </div>
 
-      {categories && categories.length > 1 && (
+      {total > 1 && (
         <div className={styles.controls}>
           <button
             type="button"
             className={styles.arrow}
             aria-label={t('home.themesPrev')}
             disabled={current === 0}
-            onClick={() => scrollTo(current - 1)}
+            onClick={() => go(current - 1)}
           >
             <Icon name="chevronLeft" size={20} />
           </button>
           <span className={styles.position} aria-live="polite">
-            {current + 1} / {categories.length}
+            {current + 1} / {total}
           </span>
           <button
             type="button"
             className={styles.arrow}
             aria-label={t('home.themesNext')}
-            disabled={current === categories.length - 1}
-            onClick={() => scrollTo(current + 1)}
+            disabled={current === total - 1}
+            onClick={() => go(current + 1)}
           >
             <Icon name="chevronRight" size={20} />
           </button>

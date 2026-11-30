@@ -55,7 +55,7 @@ export default function CountryPage() {
   return (
     <div className={styles.page}>
       <Container>
-        <SectionHeader as="h1" eyebrow={t('countryPage.eyebrow')} title={t('countryPage.title')} />
+        <SectionHeader as="h1" title={t('countryPage.title')} />
 
         {countries && (
           <nav className={styles.switcher} aria-label={t('countryPage.switch')}>
@@ -79,7 +79,6 @@ export default function CountryPage() {
         <section className={styles.hero} aria-labelledby="country-title">
           <Ornament className={styles.pattern} />
           <div className={styles.heroContent}>
-            {country?.defaultCountry && <p className={styles.badge}>{t('countryPage.default')}</p>}
             {country ? (
               <h2 id="country-title" className={styles.title}>
                 {countryName(country)}
@@ -87,7 +86,6 @@ export default function CountryPage() {
             ) : (
               <Skeleton width="40%" height="3rem" />
             )}
-            <p className={styles.lead}>{t('countryPage.lead')}</p>
             <p className={styles.count}>{count !== undefined && t('materials.count', { count })}</p>
           </div>
         </section>
