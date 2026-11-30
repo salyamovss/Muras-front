@@ -8,7 +8,9 @@ import type { User } from '@/features/auth/types'
 import { routes } from '@/shared/config/routes'
 import { cx } from '@/shared/lib/cx'
 import { Icon } from '@/shared/ui'
+import { AdminLanguageSwitcher } from './AdminLanguageSwitcher'
 import { adminNav, adminPaths } from './adminNav'
+import { NotificationBell } from './NotificationBell'
 import styles from './AdminLayout.module.css'
 
 export function AdminLayout() {
@@ -37,7 +39,7 @@ function AdminShell({ user }: { user: User }) {
     <div className={styles.shell}>
       <aside className={cx(styles.sidebar, menuOpen && styles.sidebarOpen)}>
         <Link to={adminPaths.dashboard} className={styles.logo}>
-          Мурас
+          {t('admin.brand')}
         </Link>
         <nav className={styles.nav} aria-label={t('admin.nav.menu')}>
           {items.map((item) => (
@@ -75,7 +77,11 @@ function AdminShell({ user }: { user: User }) {
           >
             <Icon name={menuOpen ? 'close' : 'menu'} />
           </button>
-          <p className={styles.panelName}>Мурас · {t('admin.panel')}</p>
+          <p className={styles.panelName}>
+            {t('admin.brand')} · {t('admin.panel')}
+          </p>
+          <AdminLanguageSwitcher />
+          <NotificationBell />
           <p className={styles.topUser}>
             <Icon name="user" size={18} />
             {name}

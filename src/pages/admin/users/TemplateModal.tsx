@@ -75,11 +75,7 @@ export function TemplateModal({ template, onClose, onDone }: TemplateModalProps)
             />
           )}
         </Field>
-        <PermissionList
-          value={permissions}
-          hint={t('admin.templates.permissionsHint')}
-          onChange={setPermissions}
-        />
+        <PermissionList value={permissions} onChange={setPermissions} />
         {save.isError && <p className={styles.error}>{save.error.message}</p>}
       </form>
     </Modal>

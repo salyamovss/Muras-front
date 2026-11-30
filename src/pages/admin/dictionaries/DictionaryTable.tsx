@@ -31,17 +31,9 @@ export function DictionaryTable({ kind }: { kind: DictionaryKind }) {
     action.reset()
   }
 
-  const note =
-    kind === 'countries'
-      ? t('admin.dictionaries.defaultHint')
-      : kind === 'languages'
-        ? t('admin.dictionaries.mainHint')
-        : undefined
-
   return (
     <Panel
       title={t(`admin.dictionaries.tabs.${kind}`)}
-      description={note}
       actions={
         <Button size="sm" onClick={() => setDialog({ type: 'create' })}>
           {t(`admin.dictionaries.add.${kind}`)}

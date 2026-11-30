@@ -77,12 +77,7 @@ function Recommendations() {
       { onSuccess: () => setDraft(null) },
     )
 
-  const header = (
-    <AdminPageHeader
-      title={t('admin.recommendations.title')}
-      lead={t('admin.recommendations.lead')}
-    />
-  )
+  const header = <AdminPageHeader title={t('admin.recommendations.title')} />
 
   if (saved.isError) {
     return (

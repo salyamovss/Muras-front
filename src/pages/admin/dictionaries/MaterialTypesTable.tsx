@@ -15,10 +15,7 @@ export function MaterialTypesTable() {
   const { data, isPending, isError, refetch } = useMaterialTypes()
 
   return (
-    <Panel
-      title={t('admin.dictionaries.tabs.types')}
-      description={t('admin.dictionaries.typesNote')}
-    >
+    <Panel title={t('admin.dictionaries.tabs.types')}>
       {isError ? (
         <ErrorState onRetry={() => void refetch()} />
       ) : isPending ? (

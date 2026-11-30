@@ -79,6 +79,10 @@ export const router = createBrowserRouter([
         lazy: page(() => import('@/pages/admin/recommendations/RecommendationsPage')),
       },
       { path: 'storage', lazy: page(() => import('@/pages/admin/storage/StoragePage')) },
+      {
+        path: 'notifications',
+        lazy: page(() => import('@/pages/admin/notifications/NotificationsPage')),
+      },
       { path: 'messages', lazy: page(() => import('@/pages/admin/messages/MessagesPage')) },
       { path: '*', element: <NotFoundPage /> },
     ],

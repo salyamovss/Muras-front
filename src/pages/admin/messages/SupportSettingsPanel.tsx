@@ -20,7 +20,6 @@ export function SupportSettingsPanel() {
 
   return (
     <Panel title={t('admin.messages.support.title')} className={styles.supportPanel}>
-      <p className={styles.muted}>{t('admin.messages.support.lead')}</p>
       {settings.isError ? (
         <ErrorState onRetry={() => void settings.refetch()} />
       ) : settings.isPending ? (
@@ -116,7 +115,6 @@ function SupportQrForm() {
   return (
     <div className={styles.qrBlock}>
       <h3 className={styles.qrTitle}>{t('admin.messages.support.qrTitle')}</h3>
-      <p className={styles.muted}>{t('admin.messages.support.qrLead')}</p>
       <div className={styles.qrRow}>
         {version !== null ? (
           <img className={styles.qrPreview} src={supportQrUrl(version)} alt="QR" />

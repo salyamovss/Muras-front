@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router'
 import { openAdminFile } from '@/features/admin-materials/api'
 import { StatusBadge } from '@/features/admin-materials/components/StatusBadge'
-import { adminMaterialTitle, canOwnerEdit } from '@/features/admin-materials/lib'
+import { adminMaterialTitle, canOwnerEdit, canSuperadminEdit } from '@/features/admin-materials/lib'
 import {
   useAdminMaterial,
   useLastReview,
@@ -21,7 +21,7 @@ import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { formatDate, formatFileSize } from '@/shared/lib/format'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
-import { Button, ButtonLink, ErrorState, Modal, Panel } from '@/shared/ui'
+import { Button, ButtonLink, ErrorState, Icon, Modal, Panel } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
 import { ReasonModal } from './ReasonModal'
 import { RemarksPanel } from './RemarksPanel'
@@ -77,10 +77,30 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
     })
 
   const backPath = isSuperadmin ? adminPaths.review : adminPaths.myMaterials
+  const siteSlug = status === 'PUBLISHED' || status === 'DELETE_REQUESTED' ? material.slug : null
 
   return (
     <>
-      <AdminPageHeader title={title} actions={<StatusBadge status={status} />}>
+      <AdminPageHeader
+        title={title}
+        actions={
+          <>
+            <StatusBadge status={status} />
+            {siteSlug && (
+              <ButtonLink
+                to={routes.material(siteSlug)}
+                variant="secondary"
+                size="sm"
+                target="_blank"
+                rel="noopener"
+              >
+                <Icon name="external" size={16} />
+                {t('admin.detail.viewOnSite')}
+              </ButtonLink>
+            )}
+          </>
+        }
+      >
         <nav className={styles.breadcrumbs}>
           <Link to={backPath}>{t('admin.detail.back')}</Link>
         </nav>
@@ -136,12 +156,13 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
       {hasPermission(user, 'REQUEST_HISTORY_VIEW') && <ReviewHistory material={material} />}
 
       <div className={styles.actions}>
-        {status === 'PUBLISHED' && material.slug && (
-          <ButtonLink to={routes.material(material.slug)} variant="ghost" target="_blank">
-            {t('admin.detail.viewOnSite')}
+        <span className={styles.spacer} />
+
+        {isSuperadmin && canSuperadminEdit(material) && (
+          <ButtonLink to={adminPaths.editMaterial(material.id)} variant="secondary">
+            {t('admin.materials.edit')}
           </ButtonLink>
         )}
-        <span className={styles.spacer} />
 
         {isOwner && canOwnerEdit(material) && (
           <>

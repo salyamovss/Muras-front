@@ -1,7 +1,9 @@
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
-import { useStorageUsage } from '@/features/storage/queries'
+import { canSuperadminEdit } from '@/features/admin-materials/lib'
+import { usePurge, useStorageUsage } from '@/features/storage/queries'
 import type { DiskUsage, LargeFile, StorageTypeUsage } from '@/features/storage/types'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
@@ -9,7 +11,7 @@ import { cx } from '@/shared/lib/cx'
 import { formatDate, formatFileSize } from '@/shared/lib/format'
 import { pickName } from '@/shared/lib/translations'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
-import { ErrorState, Panel } from '@/shared/ui'
+import { Button, ButtonLink, ErrorState, Modal, Panel } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
 import table from '../adminTable.module.css'
 import styles from './StoragePage.module.css'
@@ -19,12 +21,40 @@ const size = (bytes: number | null | undefined) => (bytes ? formatFileSize(bytes
 const percent = (part: number, whole: number) =>
   whole > 0 ? Math.min(100, Math.round((part / whole) * 1000) / 10) : 0
 
-function Storage() {
+interface PurgeTarget {
+  id: string | null
+  title: string
+}
+
+function Storage({ canManage }: { canManage: boolean }) {
   const { t } = useTranslation()
   const usage = useStorageUsage()
+  const purge = usePurge()
+  const [target, setTarget] = useState<PurgeTarget | null>(null)
+  const [freed, setFreed] = useState<string | null>(null)
   useDocumentTitle(t('admin.storage.title'))
 
-  const header = <AdminPageHeader title={t('admin.storage.title')} lead={t('admin.storage.lead')} />
+  const closeDialog = () => {
+    setTarget(null)
+    purge.reset()
+  }
+
+  const confirmPurge = () => {
+    if (!target) return
+    purge.mutate(target.id, {
+      onSuccess: (result) => {
+        setTarget(null)
+        setFreed(
+          t('admin.storage.purge.done', {
+            size: size(result.freedBytes),
+            count: result.materials,
+          }),
+        )
+      },
+    })
+  }
+
+  const header = <AdminPageHeader title={t('admin.storage.title')} />
 
   if (usage.isError) {
     return (
@@ -40,6 +70,12 @@ function Storage() {
   return (
     <>
       {header}
+
+      {freed && (
+        <p className={styles.done} role="status">
+          {freed}
+        </p>
+      )}
 
       {data?.disk?.lowSpace && (
         <p className={styles.warning} role="alert">
@@ -61,12 +97,21 @@ function Storage() {
         <Stat
           label={t('admin.storage.database')}
           value={data && (data.databaseBytes == null ? '–' : size(data.databaseBytes))}
-          hint={t('admin.storage.databaseHint')}
         />
         <Stat
           label={t('admin.storage.deleted')}
           value={data && size(data.deletedMaterialsBytes)}
-          hint={t('admin.storage.deletedHint')}
+          action={
+            canManage && data && data.deletedMaterialsBytes > 0 ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setTarget({ id: null, title: '' })}
+              >
+                {t('admin.storage.purge.clear')}
+              </Button>
+            ) : null
+          }
         />
       </div>
 
@@ -74,19 +119,48 @@ function Storage() {
         {data && <TypeBreakdown types={data.byType} total={data.filesBytes} />}
       </Panel>
 
-      <Panel
-        title={t('admin.storage.largest')}
-        description={t('admin.storage.largestHint')}
-        className={styles.panel}
-      >
+      <Panel title={t('admin.storage.largest')} className={styles.panel}>
         {data?.largestFiles.length ? (
-          <LargestFiles files={data.largestFiles} />
+          <LargestFiles
+            files={data.largestFiles}
+            canManage={canManage}
+            onDelete={(file, title) => setTarget({ id: file.materialId, title })}
+          />
         ) : (
           <p className={styles.empty}>
             {data ? t('admin.storage.noFiles') : t('admin.common.loading')}
           </p>
         )}
       </Panel>
+
+      <Modal
+        open={target !== null}
+        title={target?.id ? t('admin.storage.purge.title') : t('admin.storage.purge.clearTitle')}
+        onClose={closeDialog}
+        footer={
+          <>
+            <Button variant="secondary" onClick={closeDialog}>
+              {t('admin.common.cancel')}
+            </Button>
+            <Button disabled={purge.isPending} onClick={confirmPurge}>
+              {t('admin.storage.purge.confirm')}
+            </Button>
+          </>
+        }
+      >
+        <p>
+          {target?.id
+            ? t('admin.storage.purge.text', { title: target.title })
+            : t('admin.storage.purge.clearText', {
+                size: size(data?.deletedMaterialsBytes),
+              })}
+        </p>
+        {purge.isError && (
+          <p className={styles.error} role="alert">
+            {purge.error.message}
+          </p>
+        )}
+      </Modal>
     </>
   )
 }
@@ -178,7 +252,13 @@ function TypeBreakdown({ types, total }: { types: StorageTypeUsage[]; total: num
   )
 }
 
-function LargestFiles({ files }: { files: LargeFile[] }) {
+interface LargestFilesProps {
+  files: LargeFile[]
+  canManage: boolean
+  onDelete: (file: LargeFile, title: string) => void
+}
+
+function LargestFiles({ files, canManage, onDelete }: LargestFilesProps) {
   const { t } = useTranslation()
   const language = useUiLanguage()
 
@@ -191,6 +271,9 @@ function LargestFiles({ files }: { files: LargeFile[] }) {
             <th>{t('admin.storage.columns.file')}</th>
             <th>{t('admin.storage.columns.size')}</th>
             <th>{t('admin.storage.columns.uploaded')}</th>
+            {canManage && (
+              <th className={table.actionsHead}>{t('admin.storage.columns.actions')}</th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -228,6 +311,23 @@ function LargestFiles({ files }: { files: LargeFile[] }) {
                 <td data-label={t('admin.storage.columns.uploaded')} className={table.muted}>
                   {formatDate(file.createdAt, language)}
                 </td>
+                {canManage && (
+                  <td className={table.actions}>
+                    {!file.materialDeleted &&
+                      canSuperadminEdit({ materialStatus: file.materialStatus }) && (
+                        <ButtonLink
+                          to={adminPaths.editMaterial(file.materialId)}
+                          variant="ghost"
+                          size="sm"
+                        >
+                          {t('admin.materials.edit')}
+                        </ButtonLink>
+                      )}
+                    <Button variant="ghost" size="sm" onClick={() => onDelete(file, title)}>
+                      {t('admin.storage.purge.delete')}
+                    </Button>
+                  </td>
+                )}
               </tr>
             )
           })}
@@ -237,16 +337,26 @@ function LargestFiles({ files }: { files: LargeFile[] }) {
   )
 }
 
-function Stat({ label, value, hint }: { label: string; value?: string | null; hint?: string }) {
+interface StatProps {
+  label: string
+  value?: string | null
+  action?: ReactNode
+}
+
+function Stat({ label, value, action }: StatProps) {
   return (
     <div className={styles.stat}>
       <p className={styles.statLabel}>{label}</p>
       <p className={styles.statValue}>{value ?? '–'}</p>
-      {hint && <p className={styles.statHint}>{hint}</p>}
+      {action && <div className={styles.statAction}>{action}</div>}
     </div>
   )
 }
 
 export default function StoragePage() {
-  return <RequireAuth permission="STORAGE_VIEW">{() => <Storage />}</RequireAuth>
+  return (
+    <RequireAuth permission="STORAGE_VIEW">
+      {(user) => <Storage canManage={user.role === 'SUPERADMIN'} />}
+    </RequireAuth>
+  )
 }

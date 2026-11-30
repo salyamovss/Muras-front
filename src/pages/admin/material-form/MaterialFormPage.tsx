@@ -1,13 +1,14 @@
 import { useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router'
-import { canOwnerEdit } from '@/features/admin-materials/lib'
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router'
+import { canOwnerEdit, canSuperadminEdit } from '@/features/admin-materials/lib'
 import {
   useAdminMaterial,
   useMaterialAction,
   useSaveMaterial,
 } from '@/features/admin-materials/queries'
 import type { AdminMaterial } from '@/features/admin-materials/types'
+import type { User } from '@/features/auth/types'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { useCategories, useCategoryName } from '@/features/categories/queries'
 import { useCountries, useCountryName } from '@/features/countries/queries'
@@ -38,8 +39,9 @@ import {
 import styles from './MaterialFormPage.module.css'
 
 export default function MaterialFormPage() {
+  const { id } = useParams()
   return (
-    <RequireAuth roles={['ADMIN']} permission="MATERIAL_EDIT">
+    <RequireAuth roles={id ? undefined : ['ADMIN']} permission="MATERIAL_EDIT">
       {() => <MaterialFormLoader />}
     </RequireAuth>
   )
@@ -74,6 +76,7 @@ interface MaterialFormProps {
 function MaterialForm({ material, initial }: MaterialFormProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const user = useOutletContext<User>()
   const language = useUiLanguage()
   const [values, setValues] = useState(initial)
   const [tab, setTab] = useState<string>(CONTENT_LANGUAGES.includes(language) ? language : 'ru')
@@ -90,7 +93,10 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   const title = material ? t('admin.form.editTitle') : t('admin.form.createTitle')
   useDocumentTitle(title)
 
-  const editable = !material || canOwnerEdit(material)
+  const reviewerEdit = Boolean(
+    material && user.role === 'SUPERADMIN' && canSuperadminEdit(material),
+  )
+  const editable = !material || canOwnerEdit(material) || reviewerEdit
   const files = material?.files ?? []
   const busy = save.isPending || action.isPending
 
@@ -201,7 +207,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
 
   return (
     <>
-      <AdminPageHeader title={title} lead={t('admin.form.lead')}>
+      <AdminPageHeader title={title}>
         <nav className={styles.breadcrumbs}>
           <Link to={adminPaths.myMaterials}>{t('admin.nav.myMaterials')}</Link>
           {material && (
@@ -276,11 +282,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
           />
         )}
 
-        <Panel
-          tone="warm"
-          title={t('admin.form.general')}
-          description={t('admin.form.generalHint')}
-        >
+        <Panel tone="warm" title={t('admin.form.general')}>
           <div className={styles.grid}>
             <Field label={t('admin.form.country')}>
               {(fieldId) => (
@@ -380,12 +382,20 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
             <span />
           )}
           <div className={styles.footerButtons}>
-            <Button variant="secondary" disabled={busy} onClick={() => void handleSave()}>
-              {t('admin.form.saveDraft')}
-            </Button>
-            <Button disabled={busy || !material} onClick={() => void handleSubmit()}>
-              {t('admin.form.submit')}
-            </Button>
+            {reviewerEdit ? (
+              <Button disabled={busy} onClick={() => void handleSave()}>
+                {t('admin.form.saveChanges')}
+              </Button>
+            ) : (
+              <>
+                <Button variant="secondary" disabled={busy} onClick={() => void handleSave()}>
+                  {t('admin.form.saveDraft')}
+                </Button>
+                <Button disabled={busy || !material} onClick={() => void handleSubmit()}>
+                  {t('admin.form.submit')}
+                </Button>
+              </>
+            )}
           </div>
         </div>
       )}

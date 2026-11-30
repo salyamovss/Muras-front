@@ -1,0 +1,14 @@
+.panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.list > :last-child {
+  border-bottom: 0;
+}
+
+.empty {
+  padding: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
