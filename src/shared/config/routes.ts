@@ -4,6 +4,7 @@ export const routes = {
   material: (slug: string) => `/materials/${slug}`,
   countries: '/countries',
   country: (slug: string) => `/countries/${slug}`,
+  authors: '/authors',
   author: (name: string) => `/authors/${encodeURIComponent(name)}`,
   about: '/about',
   contacts: '/contacts',

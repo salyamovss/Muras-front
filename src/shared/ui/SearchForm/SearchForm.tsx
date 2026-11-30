@@ -9,6 +9,7 @@ interface SearchFormProps {
   onSearch: (value: string) => void
   tone?: 'dark' | 'light'
   submitLabel?: string
+  placeholder?: string
   className?: string
 }
 
@@ -17,6 +18,7 @@ export function SearchForm({
   onSearch,
   tone = 'light',
   submitLabel,
+  placeholder,
   className,
 }: SearchFormProps) {
   const { t } = useTranslation()
@@ -41,7 +43,7 @@ export function SearchForm({
           name="q"
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          placeholder={t('search.placeholder')}
+          placeholder={placeholder ?? t('search.placeholder')}
           className={styles.input}
           enterKeyHint="search"
         />

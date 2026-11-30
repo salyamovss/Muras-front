@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router'
 import { PublicLayout } from '@/layouts/PublicLayout/PublicLayout'
 import CatalogPage from '@/pages/catalog/CatalogPage'
 import AuthorPage from '@/pages/author/AuthorPage'
+import AuthorsPage from '@/pages/authors/AuthorsPage'
 import CountryPage from '@/pages/country/CountryPage'
 import HomePage from '@/pages/home/HomePage'
 import { AboutPage, ContactsPage, SupportPage, TermsPage } from '@/pages/info/InfoPage'
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
       { path: 'materials/:slug', element: <MaterialPage /> },
       { path: 'countries', element: <CountryPage /> },
       { path: 'countries/:slug', element: <CountryPage /> },
+      { path: 'authors', element: <AuthorsPage /> },
       { path: 'authors/:name', element: <AuthorPage /> },
       { path: 'about', element: <AboutPage /> },
       { path: 'contacts', element: <ContactsPage /> },

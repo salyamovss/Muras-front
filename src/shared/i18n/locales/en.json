@@ -5,6 +5,7 @@
   },
   "nav": {
     "catalog": "Catalogue",
+    "authors": "Authors",
     "countries": "Countries",
     "about": "About",
     "contacts": "Contacts",
@@ -186,5 +187,14 @@
   "author": {
     "label": "Author",
     "lead": "Items in the archive by this author or mentioning them."
+  },
+  "authors": {
+    "eyebrow": "People and voices of the archive",
+    "title": "Authors and keepers of knowledge",
+    "searchPlaceholder": "Find an author, master or organisation…",
+    "alphabet": "First letter of the name",
+    "all": "All",
+    "emptyTitle": "No authors found",
+    "emptyText": "Try another spelling of the name or pick a different letter."
   }
 }

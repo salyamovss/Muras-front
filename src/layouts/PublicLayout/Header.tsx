@@ -32,6 +32,7 @@ export function Header() {
 
   const links = [
     { to: routes.catalog, label: t('nav.catalog') },
+    { to: routes.authors, label: t('nav.authors') },
     { to: routes.countries, label: t('nav.countries') },
     { to: routes.about, label: t('nav.about') },
   ]
