@@ -15,6 +15,8 @@ export interface DictionaryCategory {
   id: string
   slug: string
   names: LocalizedNames
+  descriptions: LocalizedNames
+  coverVersion: number | null
   visible: boolean
   materialsCount: number
 }
@@ -42,10 +44,13 @@ export interface DictionaryEntry {
   materialsCount: number
   isDefault?: boolean
   locked?: boolean
+  descriptions?: LocalizedNames
+  coverVersion?: number | null
 }
 
 export interface DictionarySaveRequest {
   code: string
   names: LocalizedNames
+  descriptions?: LocalizedNames
   visible: boolean
 }

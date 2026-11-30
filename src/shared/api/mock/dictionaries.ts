@@ -12,7 +12,19 @@ import { categories, countries, originalLanguages } from './fixtures'
 const MAIN_LANGUAGES = ['ky', 'ru', 'en']
 
 const countryStore = countries.map((item) => ({ ...item, visible: true }))
-const categoryStore = categories.map((item) => ({ ...item, visible: true }))
+const categoryDescriptions: Record<string, string> = {
+  'traditional-knowledge': 'Народная медицина, календарь, кочевой быт и знания о природе',
+  crafts: 'Войлок, ковры, вышивка, резьба по дереву и ювелирное дело',
+  'oral-tradition': 'Эпосы, сказки, пословицы и песни, передававшиеся из уст в уста',
+  music: 'Комуз, домбра, рубаб и записи народных исполнителей',
+}
+
+const categoryStore = categories.map((item, index) => ({
+  ...item,
+  descriptions: categoryDescriptions[item.slug] ? { ru: categoryDescriptions[item.slug] } : {},
+  coverVersion: index < 4 ? 1 : null,
+  visible: true,
+}))
 const languageStore: Omit<DictionaryLanguage, 'materialsCount'>[] = originalLanguages.map(
   (item) => ({
     ...item,
@@ -37,7 +49,15 @@ export const publicCountries = () =>
     .map(({ id, code, names, defaultCountry }) => ({ id, code, names, defaultCountry }))
 
 export const publicCategories = () =>
-  categoryStore.filter((item) => item.visible).map(({ id, slug, names }) => ({ id, slug, names }))
+  categoryStore
+    .filter((item) => item.visible)
+    .map(({ id, slug, names, descriptions, coverVersion }) => ({
+      id,
+      slug,
+      names,
+      descriptions,
+      coverVersion,
+    }))
 
 export const publicLanguages = () =>
   languageStore.filter((item) => item.visible).map(({ code, names }) => ({ code, names }))
@@ -46,6 +66,7 @@ interface SaveBody {
   code?: string
   slug?: string
   names: LocalizedNames
+  descriptions?: LocalizedNames
   visible?: boolean
 }
 
@@ -123,7 +144,7 @@ export function handleDictionaryRequest(
     return ok(withCount(item))
   }
 
-  const categoryMatch = path.match(/^\/api\/v1\/categories(?:\/([^/]+))?(\/visibility)?$/)
+  const categoryMatch = path.match(/^\/api\/v1\/categories(?:\/([^/]+))?(\/visibility|\/cover)?$/)
   if (categoryMatch) {
     const [, id, action] = categoryMatch
     const withCount = (item: (typeof categoryStore)[number]): DictionaryCategory => ({
@@ -138,18 +159,23 @@ export function handleDictionaryRequest(
         id: crypto.randomUUID(),
         slug: save.slug!,
         names: save.names,
+        descriptions: save.descriptions ?? {},
+        coverVersion: null,
         visible: save.visible ?? true,
       }
       categoryStore.push(created)
       return ok(withCount(created))
     }
     const item = categoryStore.find((entry) => entry.id === id) ?? notFound()
-    if (action) {
+    if (action === '/cover') {
+      item.coverVersion = method === 'PUT' ? Date.now() : null
+    } else if (action) {
       item.visible = (body as { visible: boolean }).visible
     } else if (method === 'PUT') {
       Object.assign(item, {
         slug: save.slug,
         names: save.names,
+        descriptions: save.descriptions ?? {},
         visible: save.visible ?? item.visible,
       })
     } else if (method === 'DELETE') {

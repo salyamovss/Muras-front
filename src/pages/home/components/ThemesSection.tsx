@@ -1,13 +1,16 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { categoryCoverUrl } from '@/features/categories/api'
 import {
   useCategories,
   useCategoryMaterialCounts,
   useCategoryName,
 } from '@/features/categories/queries'
 import { routes } from '@/shared/config/routes'
+import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { cx } from '@/shared/lib/cx'
+import { pickName } from '@/shared/lib/translations'
 import { Container, Icon, Ornament, SectionHeader, Skeleton } from '@/shared/ui'
 import styles from './ThemesSection.module.css'
 
@@ -22,6 +25,8 @@ export function ThemesSection() {
   const { data: categories } = useCategories()
   const counts = useCategoryMaterialCounts(categories)
   const categoryName = useCategoryName()
+  const language = useUiLanguage()
+  const [brokenCovers, setBrokenCovers] = useState<string[]>([])
   const [current, setCurrent] = useState(0)
   const [dragOffset, setDragOffset] = useState(0)
   const drag = useRef({ x: 0, active: false, moved: false })
@@ -80,6 +85,11 @@ export function ThemesSection() {
               const name = categoryName(category)
               const count = counts[category.id]
               const isCurrent = index === current
+              const description = pickName(category.descriptions ?? {}, language)
+              const cover =
+                category.coverVersion && !brokenCovers.includes(category.id)
+                  ? categoryCoverUrl(category.id, category.coverVersion)
+                  : null
               const style = {
                 '--offset': offset,
                 '--distance': Math.min(distance, VISIBLE_SIDE + 1),
@@ -95,7 +105,7 @@ export function ThemesSection() {
                 >
                   <Link
                     to={`${routes.catalog}?category=${category.slug}`}
-                    className={styles.card}
+                    className={cx(styles.card, cover && styles.withCover)}
                     data-tone={TONES[index % TONES.length]}
                     draggable={false}
                     tabIndex={isCurrent ? 0 : -1}
@@ -106,13 +116,27 @@ export function ThemesSection() {
                       }
                     }}
                   >
-                    <Ornament className={styles.pattern} />
-                    <span className={styles.initial} aria-hidden="true">
-                      {name.charAt(0)}
-                    </span>
+                    {cover ? (
+                      <img
+                        className={styles.cover}
+                        src={cover}
+                        alt=""
+                        draggable={false}
+                        loading="lazy"
+                        onError={() => setBrokenCovers((ids) => [...ids, category.id])}
+                      />
+                    ) : (
+                      <>
+                        <Ornament className={styles.pattern} />
+                        <span className={styles.initial} aria-hidden="true">
+                          {name.charAt(0)}
+                        </span>
+                      </>
+                    )}
                     <span className={styles.caption}>
                       <span className={styles.name}>{name}</span>
                       <span className={styles.details}>
+                        {description && <span className={styles.description}>{description}</span>}
                         {count !== undefined && t('materials.count', { count })}
                         <span className={styles.open}>
                           {t('home.themesOpen')}
