@@ -36,6 +36,17 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
       permission: 'REQUEST_HISTORY_VIEW',
     },
     { to: adminPaths.users, label: 'admin.nav.users', permission: 'USER_MANAGE' },
+    {
+      to: adminPaths.recommendations,
+      label: 'admin.nav.recommendations',
+      permission: 'RECOMMENDATION_MANAGE',
+    },
+    {
+      to: adminPaths.dictionaries,
+      label: 'admin.nav.dictionaries',
+      permission: 'DICTIONARY_MANAGE',
+    },
+    { to: adminPaths.storage, label: 'admin.nav.storage', permission: 'STORAGE_VIEW' },
     { to: adminPaths.messages, label: 'admin.nav.messages' },
   ],
   SUPERADMIN: [
@@ -43,10 +54,18 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
     { to: adminPaths.review, label: 'admin.nav.publicationRequests' },
     { to: adminPaths.allMaterials, label: 'admin.nav.allMaterials' },
     { to: adminPaths.published, label: 'admin.nav.published' },
-    { to: adminPaths.recommendations, label: 'admin.nav.recommendations' },
+    {
+      to: adminPaths.recommendations,
+      label: 'admin.nav.recommendations',
+      permission: 'RECOMMENDATION_MANAGE',
+    },
     { to: adminPaths.users, label: 'admin.nav.users', permission: 'USER_MANAGE' },
-    { to: adminPaths.dictionaries, label: 'admin.nav.dictionaries' },
-    { to: adminPaths.storage, label: 'admin.nav.storage' },
+    {
+      to: adminPaths.dictionaries,
+      label: 'admin.nav.dictionaries',
+      permission: 'DICTIONARY_MANAGE',
+    },
+    { to: adminPaths.storage, label: 'admin.nav.storage', permission: 'STORAGE_VIEW' },
     { to: adminPaths.messages, label: 'admin.nav.messages' },
   ],
 }

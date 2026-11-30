@@ -46,5 +46,5 @@ function Dictionaries() {
 }
 
 export default function DictionariesPage() {
-  return <RequireAuth roles={['SUPERADMIN']}>{() => <Dictionaries />}</RequireAuth>
+  return <RequireAuth permission="DICTIONARY_MANAGE">{() => <Dictionaries />}</RequireAuth>
 }

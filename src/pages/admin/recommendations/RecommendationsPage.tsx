@@ -1,23 +1,40 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { adminMaterialTitle } from '@/features/admin-materials/lib'
-import { useAdminMaterials } from '@/features/admin-materials/queries'
 import type { AdminMaterial } from '@/features/admin-materials/types'
+import { usePublicMaterials } from '@/features/materials/queries'
+import type { MaterialTypeCode, PublicMaterial } from '@/features/materials/types'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { MAX_RECOMMENDATIONS } from '@/features/recommendations/api'
 import { useRecommendations, useSaveRecommendations } from '@/features/recommendations/queries'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { formatDate } from '@/shared/lib/format'
+import { pickByLanguage } from '@/shared/lib/translations'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Button, ErrorState, Panel, TextInput } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
 import styles from './RecommendationsPage.module.css'
 
-const isPublic = (material: AdminMaterial) =>
-  material.materialStatus === 'PUBLISHED' || material.materialStatus === 'DELETE_REQUESTED'
+interface Item {
+  id: string
+  translations: { languageCode: string; title: string | null }[]
+  originalTitle: string | null
+  materialTypeCode: MaterialTypeCode | null
+  publishedAt: string | null
+  isPublic: boolean
+}
+
+// Saved list comes from the admin API, candidates from the public catalog,
+// so admins with access to this page don't need the superadmin materials list
+const fromSaved = (material: AdminMaterial): Item => ({
+  ...material,
+  isPublic:
+    material.materialStatus === 'PUBLISHED' || material.materialStatus === 'DELETE_REQUESTED',
+})
+
+const fromPublic = (material: PublicMaterial): Item => ({ ...material, isPublic: true })
 
 function Recommendations() {
   const { t } = useTranslation()
@@ -26,25 +43,22 @@ function Recommendations() {
 
   const saved = useRecommendations()
   const save = useSaveRecommendations()
-  const [draft, setDraft] = useState<AdminMaterial[] | null>(null)
-  const list = draft ?? saved.data ?? []
+  const [draft, setDraft] = useState<Item[] | null>(null)
+  const list = draft ?? saved.data?.map(fromSaved) ?? []
   const dirty = draft !== null
 
   const [search, setSearch] = useState('')
   const debounced = useDebouncedValue(search.trim(), 300)
-  const candidates = useAdminMaterials(
-    'all',
-    {
-      status: 'PUBLISHED',
-      search: debounced || undefined,
-      lang: language,
-    },
+  const candidates = usePublicMaterials(
+    { search: debounced || undefined, sort: debounced ? 'relevance' : 'newest' },
     0,
     10,
   )
 
-  const title = (material: AdminMaterial) =>
-    adminMaterialTitle(material, language) || t('admin.materials.untitled')
+  const title = (material: Item) =>
+    pickByLanguage(material.translations, language)?.title ||
+    material.originalTitle ||
+    t('admin.materials.untitled')
 
   const move = (index: number, shift: number) => {
     const next = [...list]
@@ -53,7 +67,7 @@ function Recommendations() {
     setDraft(next)
   }
   const remove = (id: string) => setDraft(list.filter((m) => m.id !== id))
-  const add = (material: AdminMaterial) => setDraft([...list, material])
+  const add = (material: PublicMaterial) => setDraft([...list, fromPublic(material)])
   const chosen = new Set(list.map((m) => m.id))
   const full = list.length >= MAX_RECOMMENDATIONS
 
@@ -104,7 +118,7 @@ function Recommendations() {
                     </Link>
                     <span className={styles.meta}>
                       {material.materialTypeCode && t(`materialTypes.${material.materialTypeCode}`)}
-                      {!isPublic(material) && (
+                      {!material.isPublic && (
                         <span className={styles.hidden}>
                           {' '}
                           · {t('admin.recommendations.notPublic')}
@@ -181,7 +195,7 @@ function Recommendations() {
               {candidates.data.items.map((material) => (
                 <li key={material.id} className={styles.item}>
                   <span className={styles.info}>
-                    <span className={styles.title}>{title(material)}</span>
+                    <span className={styles.title}>{title(fromPublic(material))}</span>
                     <span className={styles.meta}>
                       {material.materialTypeCode && t(`materialTypes.${material.materialTypeCode}`)}
                       {material.publishedAt && ` · ${formatDate(material.publishedAt, language)}`}
@@ -208,5 +222,5 @@ function Recommendations() {
 }
 
 export default function RecommendationsPage() {
-  return <RequireAuth roles={['SUPERADMIN']}>{() => <Recommendations />}</RequireAuth>
+  return <RequireAuth permission="RECOMMENDATION_MANAGE">{() => <Recommendations />}</RequireAuth>
 }

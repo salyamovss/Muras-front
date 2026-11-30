@@ -4,6 +4,7 @@ import type { MaterialScope } from '@/features/admin-materials/api'
 import { MaterialsTable } from '@/features/admin-materials/components/MaterialsTable'
 import { useAdminMaterials, useMaterialStats } from '@/features/admin-materials/queries'
 import type { MaterialStatus } from '@/features/admin-materials/types'
+import { hasPermission } from '@/features/auth/permissions'
 import type { User } from '@/features/auth/types'
 import { useStorageUsage } from '@/features/storage/queries'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
@@ -30,7 +31,7 @@ export default function DashboardPage() {
   const stats = useMaterialStats()
   const recent = useAdminMaterials(scope, {}, 0, 6)
   const pending = useAdminMaterials('all', { status: 'PENDING_REVIEW' }, 0, 5, isSuperadmin)
-  const storage = useStorageUsage(isSuperadmin)
+  const storage = useStorageUsage(hasPermission(user, 'STORAGE_VIEW'))
   const disk = storage.data?.disk
   const listPath = isSuperadmin ? adminPaths.allMaterials : adminPaths.myMaterials
 

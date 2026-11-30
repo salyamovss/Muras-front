@@ -1,7 +1,13 @@
 export type Role = 'ADMIN' | 'SUPERADMIN'
 
 export type Permission =
-  'MATERIAL_EDIT' | 'MATERIAL_SUBMIT' | 'REQUEST_HISTORY_VIEW' | 'USER_MANAGE'
+  | 'MATERIAL_EDIT'
+  | 'MATERIAL_SUBMIT'
+  | 'REQUEST_HISTORY_VIEW'
+  | 'USER_MANAGE'
+  | 'DICTIONARY_MANAGE'
+  | 'RECOMMENDATION_MANAGE'
+  | 'STORAGE_VIEW'
 
 export interface User {
   id: string
