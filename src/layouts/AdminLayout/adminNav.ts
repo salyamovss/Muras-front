@@ -23,6 +23,7 @@ export const adminPaths = {
   storage: '/admin/storage',
   recommendations: '/admin/recommendations',
   messages: '/admin/messages',
+  notifications: '/admin/notifications',
 }
 
 export const adminNav: Record<Role, AdminNavItem[]> = {

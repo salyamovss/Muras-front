@@ -28,5 +28,8 @@ export function usePublicRecommendations(limit = 8) {
   return useQuery({
     queryKey: keys.public(limit),
     queryFn: ({ signal }) => api.fetchPublicRecommendations(limit, signal),
+    // the superadmin often checks the site in another tab right after saving
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   })
 }

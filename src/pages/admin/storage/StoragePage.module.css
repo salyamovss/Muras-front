@@ -125,9 +125,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-.statHint {
-  font-size: var(--text-xs);
-  color: var(--color-muted);
+.statAction {
+  margin-top: var(--space-3);
+}
+
+.done {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: #e1f0e5;
+  color: var(--color-moss);
+  font-size: var(--text-sm);
+}
+
+.error {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-error);
 }
 
 .types {

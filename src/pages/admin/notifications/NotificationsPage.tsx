@@ -1,0 +1,63 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
+import { NotificationItem } from '@/features/notifications/NotificationItem'
+import { useMarkAllRead, useMarkRead, useNotifications } from '@/features/notifications/queries'
+import type { AdminNotification } from '@/features/notifications/types'
+import { adminPaths } from '@/layouts/AdminLayout/adminNav'
+import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
+import { Button, ErrorState, Pagination, Panel } from '@/shared/ui'
+import { AdminPageHeader } from '../AdminPageHeader'
+import styles from './NotificationsPage.module.css'
+
+const PAGE_SIZE = 20
+
+export default function NotificationsPage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [page, setPage] = useState(1)
+  const { data, isError, refetch } = useNotifications(page - 1, PAGE_SIZE)
+  const markRead = useMarkRead()
+  const markAll = useMarkAllRead()
+  useDocumentTitle(t('admin.notifications.title'))
+
+  const open = (notification: AdminNotification) => {
+    if (!notification.read) markRead.mutate(notification.id)
+    if (notification.materialId) navigate(adminPaths.material(notification.materialId))
+  }
+
+  return (
+    <>
+      <AdminPageHeader
+        title={t('admin.notifications.title')}
+        actions={
+          <Button
+            variant="secondary"
+            disabled={markAll.isPending || !data?.items.some((item) => !item.read)}
+            onClick={() => markAll.mutate(undefined)}
+          >
+            {t('admin.notifications.readAll')}
+          </Button>
+        }
+      />
+      <Panel className={styles.panel}>
+        {isError ? (
+          <ErrorState onRetry={() => void refetch()} />
+        ) : !data ? (
+          <p className={styles.empty}>{t('admin.common.loading')}</p>
+        ) : data.items.length === 0 ? (
+          <p className={styles.empty}>{t('admin.notifications.empty')}</p>
+        ) : (
+          <div className={styles.list}>
+            {data.items.map((notification) => (
+              <NotificationItem key={notification.id} notification={notification} onOpen={open} />
+            ))}
+          </div>
+        )}
+      </Panel>
+      {data && data.totalPages > 1 && (
+        <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />
+      )}
+    </>
+  )
+}

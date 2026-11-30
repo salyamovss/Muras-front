@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { isSignedIn, useLogin } from '@/features/auth/queries'
+import { AdminLanguageSwitcher } from '@/layouts/AdminLayout/AdminLanguageSwitcher'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
 import { ApiError } from '@/shared/api/http'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
@@ -42,7 +43,10 @@ export default function LoginPage() {
     <div className={styles.page}>
       <Medallion className={styles.medallion} />
       <form className={styles.card} onSubmit={handleSubmit} noValidate>
-        <p className={styles.logo}>Мурас</p>
+        <div className={styles.top}>
+          <p className={styles.logo}>{t('admin.brand')}</p>
+          <AdminLanguageSwitcher />
+        </div>
         <h1 className={styles.title}>{t('admin.login.title')}</h1>
         <p className={styles.lead}>{t('admin.login.lead')}</p>
 

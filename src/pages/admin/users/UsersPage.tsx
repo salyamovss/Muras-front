@@ -52,7 +52,6 @@ function UsersList({ me }: { me: User }) {
     <>
       <AdminPageHeader
         title={t('admin.users.title')}
-        lead={t('admin.users.lead')}
         actions={
           <Button
             icon={<Icon name="user" size={18} />}

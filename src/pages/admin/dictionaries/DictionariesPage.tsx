@@ -23,7 +23,7 @@ function Dictionaries() {
 
   return (
     <>
-      <AdminPageHeader title={t('admin.dictionaries.title')} lead={t('admin.dictionaries.lead')} />
+      <AdminPageHeader title={t('admin.dictionaries.title')} />
 
       <div className={styles.tabs} role="tablist">
         {TABS.map((item) => (

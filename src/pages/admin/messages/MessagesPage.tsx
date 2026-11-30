@@ -85,10 +85,7 @@ export default function MessagesPage() {
 
   return (
     <>
-      <AdminPageHeader
-        title={t('admin.messages.title')}
-        lead={isSuperadmin ? t('admin.messages.leadSuperadmin') : t('admin.messages.leadAdmin')}
-      />
+      <AdminPageHeader title={t('admin.messages.title')} />
 
       {result && (
         <div className={styles.notice} role="status">
@@ -154,11 +151,7 @@ export default function MessagesPage() {
                 />
               )}
             </Field>
-            <Field
-              label={t('admin.messages.text')}
-              error={show(errors.text)}
-              hint={t('admin.messages.replyHint')}
-            >
+            <Field label={t('admin.messages.text')} error={show(errors.text)}>
               {(id) => (
                 <TextArea
                   id={id}

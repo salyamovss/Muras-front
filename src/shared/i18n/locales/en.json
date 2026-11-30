@@ -172,6 +172,533 @@
     "topics": "Key topics",
     "materials": "Items from this country"
   },
+  "admin": {
+    "brand": "Muras",
+    "panel": "Control panel",
+    "nav": {
+      "dashboard": "Overview",
+      "myMaterials": "My materials",
+      "createMaterial": "Create material",
+      "myRequests": "My requests",
+      "publicationRequests": "Publication requests",
+      "allMaterials": "All materials",
+      "published": "Published",
+      "users": "Users",
+      "dictionaries": "Dictionaries",
+      "toSite": "Open site",
+      "logout": "Log out",
+      "menu": "Panel menu",
+      "messages": "Messages",
+      "storage": "Storage",
+      "recommendations": "Recommended"
+    },
+    "roles": {
+      "ADMIN": "Administrator",
+      "SUPERADMIN": "Superadministrator"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "PENDING_REVIEW": "Under review",
+      "REJECTED": "Needs changes",
+      "PUBLISHED": "Published",
+      "DELETE_REQUESTED": "Removal requested"
+    },
+    "login": {
+      "title": "Sign in to the control panel",
+      "lead": "For archive administrators and superadministrators. The login and password are issued by a superadministrator.",
+      "username": "Login",
+      "password": "Password",
+      "submit": "Sign in",
+      "invalid": "Wrong login or password",
+      "locked": "Too many attempts. Try again in a few minutes.",
+      "disabled": "This account is disabled. Contact a superadministrator.",
+      "failed": "Could not sign in. Check your connection and try again.",
+      "forgot": "Forgot your password? Write to a superadministrator, they will set a new one."
+    },
+    "forbidden": {
+      "title": "No access",
+      "text": "Your account does not have access to this section."
+    },
+    "dashboard": {
+      "greeting": "Hello, {{name}}",
+      "recent": "Recent materials",
+      "requests": "Waiting for a decision",
+      "empty": "Nothing here yet.",
+      "all": "All materials"
+    },
+    "materials": {
+      "title": "My materials",
+      "allTitle": "All materials",
+      "publishedTitle": "Published",
+      "requestsTitle": "My requests",
+      "reviewTitle": "Publication requests",
+      "create": "Create material",
+      "search": "Search by title",
+      "allTypes": "All formats",
+      "allStatuses": "All statuses",
+      "count": "Materials · {{count}}",
+      "columns": {
+        "title": "Title",
+        "type": "Format",
+        "status": "Status",
+        "author": "Author",
+        "updated": "Updated",
+        "actions": "Actions"
+      },
+      "view": "Open",
+      "edit": "Edit",
+      "review": "Review",
+      "untitled": "Untitled",
+      "empty": "No materials match these filters.",
+      "emptyMine": "You have not created any materials yet.",
+      "sortLabel": "Sort",
+      "sort": {
+        "UPDATED": "Recently changed",
+        "NEWEST": "Newest first",
+        "OLDEST": "Oldest first",
+        "TITLE": "By title"
+      },
+      "select": "Select material",
+      "selectAll": "Select all on this page",
+      "selected_one": "{{count}} material selected",
+      "selected_other": "{{count}} materials selected",
+      "bulkSubmit": "Submit for review",
+      "bulkSubmitted_one": "{{count}} material submitted for review.",
+      "bulkSubmitted_other": "{{count}} materials submitted for review.",
+      "bulkFailed_one": "{{count}} material was not submitted:",
+      "bulkFailed_other": "{{count}} materials were not submitted:"
+    },
+    "form": {
+      "createTitle": "New material",
+      "editTitle": "Edit material",
+      "filled": "Filled in",
+      "notFilled": "Not filled in",
+      "version": "Version: {{language}}",
+      "original": "Original",
+      "originalNotNeeded": "Not needed",
+      "originalLanguage": "Original language",
+      "originalLanguageHint": "If the original is in Kyrgyz, Russian or English, a separate version is not needed.",
+      "originalMain": "The original matches the {{language}} version, no need to fill it in separately.",
+      "requestLanguage": "The language you need is not in the list? Write to a superadministrator.",
+      "title": "Title",
+      "description": "Description",
+      "keywords": "Keywords",
+      "keywordsHint": "Separated by commas",
+      "author": "Author or creator",
+      "place": "Place of origin",
+      "general": "General information",
+      "country": "Country",
+      "choose": "Choose",
+      "period": "Year or period",
+      "periodHint": "For example: 1974, 1960–1980, 19th century",
+      "categories": "Topics",
+      "files": "Files and rights",
+      "filesSaveFirst": "Save the draft to attach files.",
+      "mainFile": "Main file",
+      "mainFileHint": "PDF, JPG, PNG, audio or video. The material format is taken from the file.",
+      "cover": "Cover",
+      "coverHint": "JPG or PNG, optional",
+      "upload": "Choose file",
+      "replace": "Replace",
+      "uploading": "Uploading…",
+      "remove": "Remove",
+      "source": "Source",
+      "rightsHolder": "Rights holder",
+      "access": "Access",
+      "openAccess": "Open access",
+      "openAccessHint": "Can be viewed and downloaded",
+      "readOnly": "View only",
+      "readOnlyHint": "The file cannot be downloaded",
+      "saveDraft": "Save draft",
+      "saved": "Draft saved",
+      "submit": "Submit for review",
+      "submitted": "Material submitted for review",
+      "needTitle": "Enter a title in at least one language.",
+      "missing": "Fill in before submitting: {{fields}}",
+      "readOnlyStatus": "This material cannot be edited now: {{status}}.",
+      "detectedType": "Format: {{type}}",
+      "cancel": "Cancel",
+      "saveChanges": "Save changes"
+    },
+    "detail": {
+      "back": "Back to list",
+      "details": "Details",
+      "owner": "Created by",
+      "created": "Created",
+      "updated": "Updated",
+      "published": "Published",
+      "lastReview": "Last decision",
+      "reason": "Reason",
+      "comment": "Comment",
+      "requestedBy": "Requested by",
+      "decidedBy": "Decided by",
+      "requestDeletion": "Request removal from the site",
+      "deletionReason": "Why should the material be removed?",
+      "sendRequest": "Send request",
+      "delete": "Delete draft",
+      "deleteConfirm": "Delete the material permanently?",
+      "viewOnSite": "View on site",
+      "noFile": "No file attached"
+    },
+    "reviewPage": {
+      "title": "Material review",
+      "approve": "Approve and publish",
+      "approveConfirm": "The material will appear on the site right away. Publish?",
+      "reject": "Return for changes",
+      "rejectReason": "What needs to be fixed?",
+      "rejectHint": "The administrator will see this text on the material page.",
+      "approveDeletion": "Remove from the site",
+      "rejectDeletion": "Keep published",
+      "rejectDeletionReason": "Why does the material stay on the site?",
+      "deletionRequested": "The administrator asks to remove the material from the site"
+    },
+    "actionDone": {
+      "submit": "Material submitted for review",
+      "approve": "Material published",
+      "reject": "Material returned for changes",
+      "requestDeletion": "Removal request sent",
+      "approveDeletion": "Material removed from the site",
+      "rejectDeletion": "Material stays published",
+      "delete": "Material deleted"
+    },
+    "common": {
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "close": "Close",
+      "save": "Save",
+      "loading": "Loading…",
+      "error": "Something went wrong. Please try again.",
+      "required": "Required field",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "users": {
+      "title": "Users",
+      "add": "Add user",
+      "count": "Total: {{count}}",
+      "empty": "No users yet.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "permissions": "Permissions",
+      "state": "Access",
+      "createdAt": "added {{date}}",
+      "active": "Active",
+      "disabled": "Disabled",
+      "you": "This is you",
+      "edit": "Edit",
+      "password": "Password",
+      "disable": "Disable",
+      "enable": "Enable",
+      "disableTitle": "Disable user?",
+      "disableText": "{{name}} will not be able to sign in. Materials and history stay in place, and access can be restored at any time.",
+      "createTitle": "New user",
+      "editTitle": "User {{name}}",
+      "fullName": "Full name",
+      "username": "Login",
+      "usernameHint": "Latin letters, digits, dot, hyphen or underscore, 3 to 30 characters",
+      "initialPassword": "Password",
+      "passwordHint": "At least 8 characters",
+      "generate": "Generate password",
+      "selfNote": "You cannot change your own role and permissions, another superadministrator can.",
+      "createdNotice": "User added. Remember to pass on the login and password.",
+      "saved": "Changes saved",
+      "passwordTitle": "New password for {{name}}",
+      "passwordText": "The old password stops working as soon as you save.",
+      "passwordSaved": "Password changed",
+      "invalidEmail": "Check the email address",
+      "invalidUsername": "The login does not match the rules",
+      "shortPassword": "The password is shorter than 8 characters"
+    },
+    "permissions": {
+      "MATERIAL_EDIT": {
+        "title": "Create and edit",
+        "text": "Add materials and edit drafts"
+      },
+      "MATERIAL_SUBMIT": {
+        "title": "Submit for review",
+        "text": "Send materials to a superadministrator"
+      },
+      "REQUEST_HISTORY_VIEW": {
+        "title": "Request history",
+        "text": "See the \"My requests\" section"
+      },
+      "USER_MANAGE": {
+        "title": "User management",
+        "text": "Add people and change their permissions"
+      },
+      "DICTIONARY_MANAGE": {
+        "title": "Dictionaries",
+        "text": "Add and change countries, topics and original languages"
+      },
+      "RECOMMENDATION_MANAGE": {
+        "title": "Recommended materials",
+        "text": "Choose materials for the home page block"
+      },
+      "STORAGE_VIEW": {
+        "title": "Storage",
+        "text": "See how much space files take on the server"
+      },
+      "groups": {
+        "basic": "Materials and users",
+        "sections": "Superadministrator sections"
+      },
+      "elevatedLocked": "Only a superadministrator can grant access to superadministrator sections."
+    },
+    "templates": {
+      "title": "Permission templates",
+      "add": "New template",
+      "empty": "No templates yet.",
+      "name": "Name",
+      "namePlaceholder": "For example, Dictionary editor",
+      "description": "Description",
+      "createTitle": "New permission template",
+      "editTitle": "Edit template",
+      "saved": "Template saved.",
+      "delete": "Delete",
+      "deleteTitle": "Delete template?",
+      "deleteText": "The template \"{{name}}\" will disappear from the list. User permissions will not change.",
+      "deleted": "Template deleted.",
+      "apply": "Permission template",
+      "choose": "No template"
+    },
+    "dictionaries": {
+      "title": "Dictionaries",
+      "tabs": {
+        "countries": "Countries",
+        "categories": "Topics",
+        "languages": "Original languages",
+        "types": "Formats"
+      },
+      "add": {
+        "countries": "Add country",
+        "categories": "Add topic",
+        "languages": "Add language"
+      },
+      "createTitle": {
+        "countries": "New country",
+        "categories": "New topic",
+        "languages": "New language"
+      },
+      "editTitle": "Edit \"{{name}}\"",
+      "code": {
+        "countries": "Country code",
+        "categories": "Link address",
+        "languages": "Language code"
+      },
+      "codeHint": {
+        "countries": "Three Latin letters per ISO 3166, for example KGZ",
+        "categories": "Lowercase Latin letters and hyphens, for example folk-music",
+        "languages": "Two or three letters per ISO 639, for example kk"
+      },
+      "codeError": "The code does not match the rules",
+      "name": "Name",
+      "nameIn": "Name: {{language}}",
+      "materials": "Materials",
+      "visible": "Visible on the site",
+      "visibleShort": "On site",
+      "default": "Main",
+      "makeDefault": "Make main",
+      "main": "Main language",
+      "delete": "Delete",
+      "deleteTitle": "Delete \"{{name}}\"?",
+      "deleteText": "The entry will disappear from the list. This cannot be undone.",
+      "inUse": "Used in materials, so it cannot be deleted. You can hide it.",
+      "empty": "The list is empty."
+    },
+    "messages": {
+      "title": "Messages",
+      "recipients": "To",
+      "allSuperadmins": "If no one is selected, all superadministrators get the letter.",
+      "noRecipients": "Choose at least one recipient",
+      "noEmail": "no email",
+      "empty": "No recipients yet.",
+      "compose": "Letter",
+      "subject": "Subject",
+      "text": "Text",
+      "send": "Send",
+      "sending": "Sending…",
+      "sent": "Letter sent: {{names}}.",
+      "withoutEmail": "Not delivered because they have no email: {{names}}.",
+      "attach": "Attach files",
+      "attachHint": "Up to 5 files, each up to 10 MB, 15 MB in total. Documents, spreadsheets, presentations, images and ZIP.",
+      "tooManyFiles": "You can attach no more than {{count}} files",
+      "fileTooLarge": "File is larger than 10 MB: {{name}}",
+      "filesTooLarge": "Files are larger than 15 MB in total",
+      "support": {
+        "title": "\"Support the project\" page",
+        "email": "Email for messages",
+        "hint": "Leave empty to use the default address.",
+        "current": "Letters now go to: {{emails}}",
+        "nobody": "Letters go nowhere now: enter an email here or set one in your profile.",
+        "defaultEmail": "Default address from the server: {{email}}",
+        "saved": "Saved",
+        "invalid": "Check the email address",
+        "qrTitle": "QR code for donations",
+        "qrNone": "No QR code uploaded",
+        "qrUpload": "Upload QR code",
+        "qrReplace": "Replace",
+        "qrUploading": "Uploading…",
+        "qrDelete": "Remove from site",
+        "qrHint": "PNG, JPG or WebP, up to 2 MB"
+      }
+    },
+    "requests": {
+      "all": "All",
+      "allTypes": "All requests",
+      "order": "Order",
+      "newestFirst": "Newest first",
+      "oldestFirst": "Oldest first",
+      "empty": "No requests.",
+      "count_one": "{{count}} request",
+      "count_other": "{{count}} requests",
+      "remarks_one": "{{count}} remark",
+      "remarks_other": "{{count}} remarks",
+      "type": {
+        "PUBLISH": "Publication",
+        "DELETE": "Removal from the site"
+      },
+      "decision": {
+        "PENDING": "Under review",
+        "REJECTED": "Returned",
+        "APPROVED": "Approved"
+      },
+      "columns": {
+        "request": "Request",
+        "requestedBy": "Sent by",
+        "date": "Date",
+        "decision": "Decision"
+      }
+    },
+    "remarks": {
+      "title": "Remarks",
+      "empty": "No remarks yet. Note what needs fixing in each version and return the material for changes.",
+      "general": "Whole material",
+      "version": "Applies to",
+      "text": "Remark",
+      "add": "Add remark",
+      "delete": "Delete",
+      "rejectHint": "The remarks are already added and will reach the administrator by email. A general comment is optional."
+    },
+    "history": {
+      "title": "Request history",
+      "requested": "Sent by {{name}}, {{date}}",
+      "decided": "decision: {{name}}, {{date}}"
+    },
+    "recommendations": {
+      "title": "Recommended materials",
+      "current": "On the home page: {{count}} of {{max}}",
+      "empty": "The list is empty, so the home page shows the latest published materials.",
+      "notPublic": "removed from the site, not shown",
+      "up": "Up",
+      "down": "Down",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved. The home page already shows the new list.",
+      "reset": "Discard changes",
+      "add": "Add material",
+      "searchPlaceholder": "Search published materials",
+      "nothingFound": "Nothing found.",
+      "addButton": "Add",
+      "added": "Already in the list"
+    },
+    "storage": {
+      "title": "Storage",
+      "disk": "Server disk",
+      "diskUnknown": "Could not read the disk size. Check that the files volume is mounted on the application server.",
+      "used": "Used on disk",
+      "free": "Free",
+      "total": "Total",
+      "files": "Material files",
+      "filesCount_one": "{{count}} file",
+      "filesCount_other": "{{count}} files",
+      "database": "Database",
+      "deleted": "Files of deleted materials",
+      "lowSpace": "The disk is running out of space: {{free}} left. Large new files may fail to upload, tell the person who maintains the server.",
+      "byType": "By format",
+      "types": {
+        "PDF": "Documents (PDF)",
+        "IMAGE": "Photos",
+        "AUDIO": "Audio",
+        "VIDEO": "Video",
+        "OTHER": "Other"
+      },
+      "largest": "Largest files",
+      "noFiles": "No files yet.",
+      "untitled": "Untitled",
+      "materialDeleted": "Material deleted",
+      "columns": {
+        "material": "Material",
+        "file": "File",
+        "size": "Size",
+        "uploaded": "Uploaded",
+        "actions": "Actions"
+      },
+      "roles": {
+        "PRIMARY": "Main file",
+        "COVER": "Cover",
+        "SUPPLEMENTARY": "Additional file"
+      },
+      "dashboardWarning": "The server is running out of space: {{free}} left.",
+      "dashboardLink": "Details",
+      "purge": {
+        "delete": "Delete permanently",
+        "clear": "Clear",
+        "title": "Delete material permanently",
+        "text": "The material \"{{title}}\" and all its files will be deleted from the server. This cannot be undone.",
+        "clearTitle": "Clear deleted materials",
+        "clearText": "Files of deleted materials ({{size}}) will be erased from the server. This cannot be undone.",
+        "confirm": "Delete",
+        "done_one": "{{count}} material deleted, {{size}} freed.",
+        "done_other": "{{count}} materials deleted, {{size}} freed."
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "newCount_one": "{{count}} new event",
+      "newCount_other": "{{count}} new events",
+      "noNew": "No new events",
+      "readAll": "Mark all as read",
+      "loadError": "Could not load notifications",
+      "empty": "No notifications yet",
+      "all": "All notifications",
+      "justNow": "Just now",
+      "minutesAgo_one": "{{count}} minute ago",
+      "minutesAgo_other": "{{count}} minutes ago",
+      "today": "Today, {{time}}",
+      "yesterday": "Yesterday, {{time}}",
+      "types": {
+        "REVIEW_REQUESTED": {
+          "title": "Request sent for review",
+          "text": "{{name}} sent \"{{title}}\" for review"
+        },
+        "DELETION_REQUESTED": {
+          "title": "Removal request",
+          "text": "{{name}} asks to remove \"{{title}}\" from the site"
+        },
+        "SUBMITTED": {
+          "title": "Request sent for review",
+          "text": "\"{{title}}\" was sent to a superadministrator"
+        },
+        "PUBLISHED": {
+          "title": "Material published",
+          "text": "\"{{title}}\" was approved and published on the site"
+        },
+        "RETURNED": {
+          "title": "Material needs changes",
+          "text": "\"{{title}}\" was returned for changes"
+        },
+        "DELETION_APPROVED": {
+          "title": "Material removed from the site",
+          "text": "The request to remove \"{{title}}\" was approved"
+        },
+        "DELETION_REJECTED": {
+          "title": "Removal request declined",
+          "text": "\"{{title}}\" stays on the site"
+        }
+      }
+    }
+  },
   "author": {
     "label": "Author"
   },
