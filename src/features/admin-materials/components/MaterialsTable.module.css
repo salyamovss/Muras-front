@@ -47,6 +47,22 @@
   text-decoration: underline;
 }
 
+.siteLink {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+.siteLink:hover {
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+}
+
 .muted {
   color: var(--color-muted);
   white-space: nowrap;

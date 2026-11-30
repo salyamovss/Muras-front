@@ -15,12 +15,7 @@ export function FormatsSection() {
   return (
     <section className={styles.section} aria-labelledby="formats-title">
       <Container>
-        <SectionHeader
-          align="center"
-          id="formats-title"
-          eyebrow={t('home.formatsEyebrow')}
-          title={t('home.formatsTitle')}
-        />
+        <SectionHeader align="center" id="formats-title" title={t('home.formatsTitle')} />
         <ul className={styles.list}>
           {MATERIAL_TYPES.map((type) => (
             <li key={type}>
@@ -34,7 +29,6 @@ export function FormatsSection() {
                   </span>
                 </span>
                 <span className={styles.label}>{t(`materialTypesPlural.${type}`)}</span>
-                <span className={styles.description}>{t(`home.formatDescriptions.${type}`)}</span>
               </Link>
             </li>
           ))}

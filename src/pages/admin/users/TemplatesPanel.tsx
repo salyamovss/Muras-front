@@ -29,7 +29,6 @@ export function TemplatesPanel({ onNotice }: { onNotice: (text: string) => void 
   return (
     <Panel
       title={t('admin.templates.title')}
-      description={t('admin.templates.lead')}
       actions={
         <Button size="sm" variant="secondary" onClick={() => setDialog({ type: 'edit' })}>
           {t('admin.templates.add')}

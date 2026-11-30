@@ -38,3 +38,9 @@ export interface StorageUsage {
   byType: StorageTypeUsage[]
   largestFiles: LargeFile[]
 }
+
+export interface PurgeResult {
+  materials: number
+  files: number
+  freedBytes: number
+}

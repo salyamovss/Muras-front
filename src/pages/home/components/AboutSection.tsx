@@ -10,12 +10,7 @@ export function AboutSection() {
     <section className={styles.section} aria-labelledby="about-title">
       <Container className={styles.inner}>
         <div>
-          <SectionHeader
-            id="about-title"
-            tone="dark"
-            eyebrow={t('home.aboutEyebrow')}
-            title={t('home.aboutTitle')}
-          />
+          <SectionHeader id="about-title" tone="dark" title={t('home.aboutTitle')} />
           <p className={styles.text}>{t('home.aboutText')}</p>
           <div className={styles.actions}>
             <ButtonLink to={routes.about}>{t('home.aboutLink')}</ButtonLink>

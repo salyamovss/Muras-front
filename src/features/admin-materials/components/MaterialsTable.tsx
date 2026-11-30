@@ -1,12 +1,17 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { formatDate } from '@/shared/lib/format'
+import { Icon } from '@/shared/ui'
 import { adminMaterialTitle } from '../lib'
 import type { AdminMaterial } from '../types'
 import { StatusBadge } from './StatusBadge'
 import styles from './MaterialsTable.module.css'
+
+const isOnSite = (material: AdminMaterial) =>
+  material.materialStatus === 'PUBLISHED' || material.materialStatus === 'DELETE_REQUESTED'
 
 interface MaterialsTableProps {
   materials: AdminMaterial[]
@@ -83,6 +88,17 @@ export function MaterialsTable({
                 <Link to={linkTo(material)} className={styles.title}>
                   {adminMaterialTitle(material, language) || t('admin.materials.untitled')}
                 </Link>
+                {material.slug && isOnSite(material) && (
+                  <Link
+                    to={routes.material(material.slug)}
+                    target="_blank"
+                    rel="noopener"
+                    className={styles.siteLink}
+                  >
+                    <Icon name="external" size={14} />
+                    {t('admin.detail.viewOnSite')}
+                  </Link>
+                )}
               </td>
               <td className={styles.muted} data-label={t('admin.materials.columns.type')}>
                 {material.materialTypeCode ? t(`materialTypes.${material.materialTypeCode}`) : '—'}

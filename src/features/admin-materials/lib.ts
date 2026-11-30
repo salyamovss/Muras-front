@@ -16,3 +16,7 @@ export function adminMaterialTitle(material: AdminMaterial, language: string) {
 export function canOwnerEdit(material: AdminMaterial) {
   return material.materialStatus === 'DRAFT' || material.materialStatus === 'REJECTED'
 }
+
+export function canSuperadminEdit(material: Pick<AdminMaterial, 'materialStatus'>) {
+  return material.materialStatus === 'PUBLISHED' || material.materialStatus === 'PENDING_REVIEW'
+}

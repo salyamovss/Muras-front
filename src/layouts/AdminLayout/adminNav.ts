@@ -25,6 +25,7 @@ export const adminPaths = {
   messages: '/admin/messages',
   supportRequests: '/admin/support-requests',
   supportRequest: (id: string) => `/admin/support-requests/${id}`,
+  notifications: '/admin/notifications',
 }
 
 export const adminNav: Record<Role, AdminNavItem[]> = {

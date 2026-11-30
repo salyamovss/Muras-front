@@ -8,6 +8,7 @@ import type {
   ReviewRequest,
   ReviewRequestListItem,
 } from '@/features/admin-materials/types'
+import type { AdminNotification, NotificationType } from '@/features/notifications/types'
 import { tokenStorage } from '@/features/auth/tokenStorage'
 import { defaultPermissions } from '@/features/auth/permissions'
 import type { User } from '@/features/auth/types'
@@ -545,6 +546,26 @@ export function handleAdminRequest(
     return ok(recommendedIds.map((id) => store.find((m) => m.id === id)).filter(Boolean))
   }
 
+  if (path.startsWith('/api/v1/notifications')) {
+    const user = requireUser()
+    const mine = notificationsFor(user)
+    if (method === 'GET' && path === '/api/v1/notifications/unread-count') {
+      return ok({ count: mine.filter((n) => !n.read).length })
+    }
+    if (method === 'GET') return ok(page(mine, query, 10))
+    if (path.endsWith('/read-all')) mine.forEach((n) => (n.read = true))
+    else mine.forEach((n) => n.id === path.split('/')[4] && (n.read = true))
+    return ok()
+  }
+
+  if (path.startsWith('/api/v1/storage/')) {
+    if (requireUser().role !== 'SUPERADMIN') throw new ApiError(403, { message: 'Access denied' })
+    const id = path.startsWith('/api/v1/storage/materials/') ? path.split('/').pop() : null
+    const index = store.findIndex((m) => m.id === id)
+    if (index >= 0) store.splice(index, 1)
+    return ok({ materials: id ? 1 : 2, files: id ? 2 : 5, freedBytes: id ? 1.8 * GB : 0.9 * GB })
+  }
+
   if (method === 'GET' && path === '/api/v1/storage') {
     if (!requireUser().permissions?.includes('STORAGE_VIEW')) {
       throw new ApiError(403, { message: 'Access denied' })
@@ -746,6 +767,41 @@ export function publishedMaterials(): PublicMaterial[] {
 }
 
 const GB = 1024 ** 3
+
+const notificationsByUser = new Map<string, AdminNotification[]>()
+
+function notificationsFor(user: User) {
+  const existing = notificationsByUser.get(user.id)
+  if (existing) return existing
+  const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
+  const title = (index: number) =>
+    store[index % store.length].translations.find((t) => t.languageCode === 'ru')?.title ?? null
+  const sample: [NotificationType, number, boolean][] =
+    user.role === 'SUPERADMIN'
+      ? [
+          ['REVIEW_REQUESTED', 12, false],
+          ['DELETION_REQUESTED', 95, false],
+          ['REVIEW_REQUESTED', 60 * 20, true],
+        ]
+      : [
+          ['SUBMITTED', 2, false],
+          ['PUBLISHED', 60 * 3, false],
+          ['RETURNED', 60 * 26, false],
+          ['PUBLISHED', 60 * 24 * 3, true],
+        ]
+  const list = sample.map(([type, minutes, read], index) => ({
+    id: `notification-${user.id}-${index}`,
+    type,
+    materialId: store[index % store.length].id,
+    materialTitle: title(index),
+    actorName: 'Данияр Садыков',
+    comment: type === 'RETURNED' ? 'Добавьте описание на кыргызском' : null,
+    createdAt: minutesAgo(minutes),
+    read,
+  }))
+  notificationsByUser.set(user.id, list)
+  return list
+}
 
 function storageUsage() {
   const titles = (m: AdminMaterial) =>

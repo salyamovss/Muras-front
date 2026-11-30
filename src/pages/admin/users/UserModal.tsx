@@ -204,7 +204,7 @@ export function UserModal({ user, isSelf, managerIsSuperadmin, onClose, onDone }
         </Field>
 
         {!isSelf && templates.data && templates.data.length > 0 && (
-          <Field label={t('admin.templates.apply')} hint={t('admin.templates.applyHint')}>
+          <Field label={t('admin.templates.apply')}>
             {(id) => (
               <Select
                 id={id}
@@ -226,7 +226,7 @@ export function UserModal({ user, isSelf, managerIsSuperadmin, onClose, onDone }
           value={permissions}
           disabled={isSelf}
           lockElevated={!managerIsSuperadmin}
-          hint={isSelf ? t('admin.users.selfNote') : t('admin.users.permissionsHint')}
+          hint={isSelf ? t('admin.users.selfNote') : undefined}
           onChange={changePermissions}
         />
 

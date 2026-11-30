@@ -23,12 +23,7 @@ export function CountriesSection() {
   return (
     <section className={styles.section} aria-labelledby="countries-title">
       <Container>
-        <SectionHeader
-          align="center"
-          id="countries-title"
-          eyebrow={t('home.countriesEyebrow')}
-          title={t('home.countriesTitle')}
-        />
+        <SectionHeader align="center" id="countries-title" title={t('home.countriesTitle')} />
         <ul className={styles.list}>
           {countries
             ? countries.map((country, index) => {

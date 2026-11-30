@@ -101,7 +101,6 @@ function StatCard({ status, value }: { status: MaterialStatus; value: number | u
     <div className={cx(styles.stat, styles[status])}>
       <p className={styles.statLabel}>{t(`admin.status.${status}`)}</p>
       <p className={styles.statValue}>{value ?? '–'}</p>
-      <p className={styles.statHint}>{t(`admin.statusHint.${status}`)}</p>
     </div>
   )
 }
