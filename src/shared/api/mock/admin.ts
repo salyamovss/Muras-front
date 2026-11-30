@@ -390,7 +390,9 @@ export function handleAdminRequest(
         })),
       )
     }
-    const { recipientIds } = body as { recipientIds: string[] }
+    // the multipart body carries the message as a Blob, which can't be read synchronously here
+    const recipientIds =
+      body instanceof FormData ? [] : (body as { recipientIds: string[] }).recipientIds
     const chosen = recipientIds.length
       ? recipients.filter((u) => recipientIds.includes(u.id))
       : recipients
