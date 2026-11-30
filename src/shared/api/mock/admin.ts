@@ -1,3 +1,4 @@
+import type { SupportRequest } from '@/features/support/types'
 import type { PermissionTemplate } from '@/features/permission-templates/types'
 import type {
   AdminMaterial,
@@ -334,6 +335,21 @@ const TYPE_BY_MIME: [RegExp, MaterialTypeCode][] = [
 
 let supportEmail: string | null = null
 
+const supportRequests: SupportRequest[] = [
+  {
+    id: 'sr-1',
+    name: 'Асель',
+    email: 'asel@example.com',
+    message: 'Хочу передать старые фотографии села. Их около сорока, есть подписи на обороте.',
+    language: 'ru',
+    status: 'NEW',
+    createdAt: '2026-11-30T09:12:00Z',
+    processedAt: null,
+    replyCount: 0,
+    replies: [],
+  },
+]
+
 export function handleAdminRequest(
   method: string,
   path: string,
@@ -383,6 +399,39 @@ export function handleAdminRequest(
     if (action === '/password') return ok()
     Object.assign(target, body)
     return ok(target)
+  }
+
+  if (path.startsWith('/api/v1/support-requests')) {
+    requireUser()
+    if (path.endsWith('/new-count')) {
+      return ok({ count: supportRequests.filter((r) => r.status === 'NEW').length })
+    }
+    const match = path.match(/^\/api\/v1\/support-requests\/([^/]+)(\/status|\/replies)?$/)
+    if (!match) {
+      const status = query?.status
+      const items = supportRequests.filter((r) => !status || r.status === status)
+      return ok({ content: items, number: 0, size: 20, totalElements: items.length, totalPages: 1 })
+    }
+    const item = supportRequests.find((r) => r.id === match[1])
+    if (!item) throw new ApiError(404, { message: 'Support request not found' })
+    if (method === 'DELETE') {
+      supportRequests.splice(supportRequests.indexOf(item), 1)
+      return ok()
+    }
+    if (match[2] === '/status') item.status = (body as { status: 'NEW' | 'PROCESSED' }).status
+    if (match[2] === '/replies') {
+      item.status = 'PROCESSED'
+      item.replies.push({
+        id: crypto.randomUUID(),
+        subject: 'Ответ на ваше обращение',
+        text: 'Ответ отправлен',
+        attachmentNames: [],
+        sentBy: 'superadmin',
+        sentAt: new Date().toISOString(),
+      })
+    }
+    item.replyCount = item.replies.length
+    return ok(item)
   }
 
   if (path === '/api/v1/settings/support/qr') {

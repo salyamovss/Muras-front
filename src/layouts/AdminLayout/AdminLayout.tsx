@@ -8,6 +8,7 @@ import type { User } from '@/features/auth/types'
 import { routes } from '@/shared/config/routes'
 import { cx } from '@/shared/lib/cx'
 import { Icon } from '@/shared/ui'
+import { useNewSupportCount } from '@/features/support/queries'
 import { adminNav, adminPaths } from './adminNav'
 import styles from './AdminLayout.module.css'
 
@@ -27,6 +28,7 @@ function AdminShell({ user }: { user: User }) {
     (item) => !item.permission || hasPermission(user, item.permission),
   )
   const name = user.fullName || user.username
+  const { data: newRequests } = useNewSupportCount(user.role === 'SUPERADMIN')
 
   const handleLogout = async () => {
     await logout()
@@ -49,6 +51,14 @@ function AdminShell({ user }: { user: User }) {
             >
               <span className={styles.navDot} aria-hidden="true" />
               {t(item.label)}
+              {item.to === adminPaths.supportRequests && !!newRequests && (
+                <span
+                  className={styles.navCount}
+                  aria-label={t('admin.support.newCount', { count: newRequests })}
+                >
+                  {newRequests}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
