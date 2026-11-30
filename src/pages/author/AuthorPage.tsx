@@ -19,7 +19,7 @@ export default function AuthorPage() {
           <nav aria-label={t('material.breadcrumbs')} className={styles.breadcrumbs}>
             <Link to={routes.catalog}>{t('nav.catalog')}</Link>
             <span aria-hidden="true">/</span>
-            <span>{t('author.label')}</span>
+            <Link to={routes.authors}>{t('nav.authors')}</Link>
           </nav>
           <h1 className={styles.title}>{name}</h1>
           <p className={styles.lead}>{t('author.lead')}</p>

@@ -60,6 +60,38 @@ function listMaterials(query: Query = {}) {
   return springPage(result, page, size)
 }
 
+function authorRows(lang: string) {
+  const byName = new Map<
+    string,
+    { name: string; materialsCount: number; countryCode: string | null }
+  >()
+  for (const material of publishedMaterials()) {
+    const name = material.translations.find((t) => t.languageCode === lang)?.authorName?.trim()
+    if (!name) continue
+    const code = publicCountries().find((c) => c.id === material.countryId)?.code ?? null
+    const row = byName.get(name) ?? { name, materialsCount: 0, countryCode: code }
+    row.materialsCount += 1
+    byName.set(name, row)
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, lang))
+}
+
+function listAuthors(query: Query = {}) {
+  const lang = String(query.lang ?? 'ru')
+  const search = String(query.search ?? '').toLocaleLowerCase()
+  const letter = String(query.letter ?? '').toLocaleUpperCase()
+  const rows = authorRows(lang).filter(
+    (a) =>
+      (!search || a.name.toLocaleLowerCase().includes(search)) &&
+      (!letter || a.name.charAt(0).toLocaleUpperCase() === letter),
+  )
+  return springPage(rows, Number(query.page ?? 0), Number(query.size ?? 24))
+}
+
+function authorLetters(lang: string) {
+  return [...new Set(authorRows(lang).map((a) => a.name.charAt(0).toLocaleUpperCase()))].sort()
+}
+
 function suggest(q: string, lang: string) {
   const needle = q.trim().toLocaleLowerCase()
   if (needle.length < 2) return { materials: [], categories: [], authors: [] }
@@ -107,6 +139,14 @@ export async function handleMockRequest<T>(
 
   if (method === 'GET' && path === '/api/v1/public/search/suggestions') {
     return suggest(String(query?.q ?? ''), String(query?.lang ?? 'ru')) as T
+  }
+
+  if (method === 'GET' && path === '/api/v1/public/authors') {
+    return listAuthors(query) as T
+  }
+
+  if (method === 'GET' && path === '/api/v1/public/authors/letters') {
+    return authorLetters(String(query?.lang ?? 'ru')) as T
   }
 
   const slugMatch = path.match(/^\/api\/v1\/public\/materials\/(.+)$/)
