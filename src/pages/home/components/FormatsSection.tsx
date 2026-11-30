@@ -20,7 +20,6 @@ export function FormatsSection() {
           id="formats-title"
           eyebrow={t('home.formatsEyebrow')}
           title={t('home.formatsTitle')}
-          lead={t('home.formatsLead')}
         />
         <ul className={styles.list}>
           {MATERIAL_TYPES.map((type) => (

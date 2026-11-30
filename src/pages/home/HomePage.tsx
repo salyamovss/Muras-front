@@ -9,10 +9,10 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <FormatsSection />
-      <ThemesSection />
-      <CountriesSection />
       <LatestSection />
+      <FormatsSection />
+      <CountriesSection />
+      <ThemesSection />
       <AboutSection />
     </>
   )

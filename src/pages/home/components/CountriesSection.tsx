@@ -28,7 +28,6 @@ export function CountriesSection() {
           id="countries-title"
           eyebrow={t('home.countriesEyebrow')}
           title={t('home.countriesTitle')}
-          lead={t('home.countriesLead')}
         />
         <ul className={styles.list}>
           {countries

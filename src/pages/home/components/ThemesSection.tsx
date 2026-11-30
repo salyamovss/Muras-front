@@ -105,7 +105,6 @@ export function ThemesSection() {
           id="themes-title"
           eyebrow={t('home.themesEyebrow')}
           title={t('home.themesTitle')}
-          lead={t('home.themesLead')}
         />
       </Container>
 

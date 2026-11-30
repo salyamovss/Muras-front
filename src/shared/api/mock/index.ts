@@ -1,4 +1,4 @@
-import type { MaterialFilters, PublicMaterial } from '@/features/materials/types'
+import type { PublicMaterial } from '@/features/materials/types'
 import { ApiError, type Query } from '../http'
 import { handleAdminRequest, publishedMaterials } from './admin'
 import {
@@ -32,17 +32,26 @@ function matchesSearch(material: PublicMaterial, search: string) {
   )
 }
 
+const asList = (value: unknown) =>
+  value === undefined ? [] : ([] as string[]).concat(value as string)
+
 function listMaterials(query: Query = {}) {
-  const filters = query as MaterialFilters
+  const filters = {
+    search: query.search as string | undefined,
+    materialTypeCode: asList(query.materialTypeCode),
+    countryId: asList(query.countryId),
+    categoryId: asList(query.categoryId),
+  }
   const page = Number(query.page ?? 0)
   const size = Number(query.size ?? 12)
 
   let result = publishedMaterials().filter(
     (m) =>
       (!filters.search || matchesSearch(m, filters.search)) &&
-      (!filters.materialTypeCode || m.materialTypeCode === filters.materialTypeCode) &&
-      (!filters.countryId || m.countryId === filters.countryId) &&
-      (!filters.categoryId || m.categoryIds.includes(filters.categoryId)),
+      (!filters.materialTypeCode.length ||
+        filters.materialTypeCode.includes(m.materialTypeCode ?? '')) &&
+      (!filters.countryId.length || filters.countryId.includes(m.countryId ?? '')) &&
+      (!filters.categoryId.length || m.categoryIds.some((id) => filters.categoryId.includes(id))),
   )
 
   result = [...result].sort((a, b) => {

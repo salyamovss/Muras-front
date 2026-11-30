@@ -1,6 +1,6 @@
 .section {
   padding-block: var(--space-9);
-  background: var(--color-surface);
+  background: var(--color-paper);
   overflow: hidden;
 }
 

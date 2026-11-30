@@ -23,7 +23,6 @@ export function LatestSection() {
           align="center"
           id="latest-title"
           title={t('home.latestTitle')}
-          lead={t('home.latestLead')}
           action={
             <ButtonLink to={routes.catalog} variant="secondary">
               {t('home.allMaterials')}

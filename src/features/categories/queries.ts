@@ -23,7 +23,7 @@ export function useCategoryMaterialCounts(categories: Category[] | undefined) {
     queries: (categories ?? []).map((category) => ({
       queryKey: ['materials', 'count', 'category', category.id],
       queryFn: ({ signal }: { signal: AbortSignal }) =>
-        fetchPublicMaterials({ categoryId: category.id }, 0, 1, signal),
+        fetchPublicMaterials({ categoryId: [category.id] }, 0, 1, signal),
       select: (page: { totalItems: number }) => page.totalItems,
       staleTime: 5 * 60 * 1000,
     })),

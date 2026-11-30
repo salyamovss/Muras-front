@@ -4,9 +4,9 @@ import type { MaterialSort, MaterialTypeCode } from '../types'
 
 export interface CatalogParams {
   q: string
-  type?: MaterialTypeCode
-  country?: string
-  category?: string
+  type: MaterialTypeCode[]
+  country: string[]
+  category: string[]
   sort: MaterialSort
   page: number
 }
@@ -21,16 +21,19 @@ const KEYS = ['q', 'type', 'country', 'category', 'sort', 'page'] as const
 export function useCatalogParams() {
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const type = searchParams.get('type') as MaterialTypeCode | null
+  // Several values of one filter go into one parameter: ?type=PDF,AUDIO
+  const list = (key: string) => (searchParams.get(key) ?? '').split(',').filter(Boolean)
   const sort = searchParams.get('sort') as MaterialSort | null
   const page = Number(searchParams.get('page'))
   const q = searchParams.get('q') ?? ''
 
   const params: CatalogParams = {
     q,
-    type: type && MATERIAL_TYPES.includes(type) ? type : undefined,
-    country: searchParams.get('country') ?? undefined,
-    category: searchParams.get('category') ?? undefined,
+    type: list('type').filter((t): t is MaterialTypeCode =>
+      MATERIAL_TYPES.includes(t as MaterialTypeCode),
+    ),
+    country: list('country'),
+    category: list('category'),
     sort: sort && SORTS.includes(sort) && (q || sort !== 'relevance') ? sort : defaultSort(q),
     page: Number.isInteger(page) && page > 0 ? page : 1,
   }
@@ -46,8 +49,8 @@ export function useCatalogParams() {
       const isDefault =
         (key === 'sort' && value === defaultSort(next.q)) ||
         (key === 'page' && value === 1) ||
-        !value
-      if (!isDefault) query.set(key, String(value))
+        (Array.isArray(value) ? value.length === 0 : !value)
+      if (!isDefault) query.set(key, Array.isArray(value) ? value.join(',') : String(value))
     }
     setSearchParams(query)
   }
