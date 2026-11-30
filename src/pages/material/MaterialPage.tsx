@@ -57,9 +57,14 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
     versions.push({ key: ORIGINAL, label: originalLanguageName ?? t('material.original') })
   }
 
-  const [selected, setSelected] = useState<string | null>(null)
+  // A tab picked by hand only holds until the site language changes
+  const [selected, setSelected] = useState<{ key: string; language: string } | null>(null)
   const current =
-    selected ?? (versions.some((v) => v.key === language) ? language : versions[0]?.key)
+    selected?.language === language
+      ? selected.key
+      : versions.some((v) => v.key === language)
+        ? language
+        : versions[0]?.key
 
   const translation = material.translations.find((tr) => tr.languageCode === current)
   const isOriginal = current === ORIGINAL
@@ -147,7 +152,11 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
 
             <section className={styles.description} aria-label={t('material.versions')}>
               {versions.length > 1 && (
-                <VersionTabs versions={versions} current={current} onChange={setSelected} />
+                <VersionTabs
+                  versions={versions}
+                  current={current}
+                  onChange={(key) => setSelected({ key, language })}
+                />
               )}
               <div className={styles.text} lang={textLang}>
                 {description ? (

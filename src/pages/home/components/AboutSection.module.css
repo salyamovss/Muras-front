@@ -53,23 +53,12 @@
 .medallion {
   position: absolute;
   top: 50%;
-  right: -14%;
-  width: 72%;
+  left: 50%;
+  width: 56%;
   height: auto;
   color: var(--color-accent);
-  opacity: 0.4;
-  transform: translateY(-50%);
-}
-
-.caption {
-  position: absolute;
-  left: var(--space-6);
-  bottom: var(--space-6);
-  max-width: 14ch;
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  font-weight: 700;
-  line-height: 1.25;
+  opacity: 0.55;
+  transform: translate(-50%, -50%);
 }
 
 @media (max-width: 900px) {
@@ -86,11 +75,5 @@
 @media (max-width: 640px) {
   .section {
     padding-block: var(--space-8);
-  }
-
-  .caption {
-    left: var(--space-5);
-    bottom: var(--space-5);
-    font-size: var(--text-lg);
   }
 }

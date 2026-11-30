@@ -74,7 +74,6 @@
       "countries": "countries",
       "formats": "formats"
     },
-    "aboutCaption": "Keeping the past for future generations",
     "contactUs": "Contact us",
     "themesTitle": "Explore by theme",
     "themesPrev": "Previous theme",
@@ -753,11 +752,9 @@
   },
   "supportForm": {
     "title": "Write to us",
-    "lead": "Your message goes straight to the Muras team mailbox. We will reply to the address you give.",
     "name": "Your name",
     "email": "Email",
     "message": "Message",
-    "messageHint": "Describe the item or the mistake and add links if you have them.",
     "send": "Send",
     "sending": "Sending…",
     "sent": "Thank you! Your message has been sent, we will reply to {{email}}.",
