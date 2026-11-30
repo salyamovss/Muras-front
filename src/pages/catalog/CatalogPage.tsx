@@ -15,7 +15,6 @@ export default function CatalogPage() {
       <header className={styles.header}>
         <Container>
           <h1 className={styles.title}>{t('catalog.title')}</h1>
-          <p className={styles.lead}>{t('catalog.lead')}</p>
           <div className={styles.searchBox}>
             <SearchForm key={params.q} defaultValue={params.q} onSearch={(q) => update({ q })} />
           </div>

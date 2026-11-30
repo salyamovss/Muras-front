@@ -22,7 +22,6 @@ export default function AuthorPage() {
             <Link to={routes.authors}>{t('nav.authors')}</Link>
           </nav>
           <h1 className={styles.title}>{name}</h1>
-          <p className={styles.lead}>{t('author.lead')}</p>
         </Container>
       </header>
 

@@ -255,7 +255,6 @@ export function HeaderSearch() {
               )}
             </form>
             {results}
-            {!showSuggestions && <p className={styles.hint}>{t('headerSearch.hint')}</p>}
           </Container>
         </div>
       )}

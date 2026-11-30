@@ -52,8 +52,7 @@
     "categories": "Categories",
     "authors": "Authors",
     "showAll": "All results for “{{query}}”",
-    "empty": "No suggestions. Press Enter to search the whole catalog.",
-    "hint": "Search by title, author, place, category or year in Kyrgyz, Russian or English."
+    "empty": "No suggestions. Press Enter to search the whole catalog."
   },
   "home": {
     "title": "Culture and traditional knowledge of Central Asia",
@@ -75,21 +74,12 @@
       "countries": "countries",
       "formats": "formats"
     },
-    "formatsEyebrow": "Archive sections",
-    "formatDescriptions": {
-      "PDF": "Books, manuscripts, articles and studies you can read right on the site.",
-      "IMAGE": "Digitised photographs, portraits, household objects and ornaments.",
-      "AUDIO": "Recordings of epics, songs, legends and folk music.",
-      "VIDEO": "Documentary footage of rituals, crafts and celebrations."
-    },
-    "countriesEyebrow": "Geography of heritage",
-    "aboutEyebrow": "About Muras",
     "aboutCaption": "Keeping the past for future generations",
     "contactUs": "Contact us",
-    "themesEyebrow": "Archive themes",
     "themesTitle": "Explore by theme",
     "themesPrev": "Previous theme",
-    "themesNext": "Next theme"
+    "themesNext": "Next theme",
+    "themesOpen": "Open materials"
   },
   "footer": {
     "about": "A digital archive of Central Asian heritage.",
@@ -110,7 +100,6 @@
   },
   "catalog": {
     "title": "Catalogue",
-    "lead": "Every published item in the archive. Search by title, author or place and narrow the results with filters.",
     "found_one": "{{count}} item found",
     "found_other": "{{count}} items found",
     "emptyTitle": "Nothing found",
@@ -177,18 +166,14 @@
     }
   },
   "countryPage": {
-    "lead": "Every published item connected to this country: books and documents, photographs, audio and video.",
     "switch": "Other countries",
     "notFoundTitle": "This country isn’t in the archive",
-    "eyebrow": "Geography of heritage",
     "title": "Countries of Central Asia",
-    "default": "Selected by default",
     "topics": "Key topics",
     "materials": "Items from this country"
   },
   "author": {
-    "label": "Author",
-    "lead": "Items in the archive by this author or mentioning them."
+    "label": "Author"
   },
   "supportForm": {
     "title": "Write to us",
@@ -208,7 +193,6 @@
     "failed": "The message could not be sent. Please try again later."
   },
   "authors": {
-    "eyebrow": "People and voices of the archive",
     "title": "Authors and keepers of knowledge",
     "searchPlaceholder": "Find an author, master or organisation…",
     "alphabet": "First letter of the name",
