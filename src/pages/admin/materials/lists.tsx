@@ -69,3 +69,12 @@ export function PublishedMaterialsPage() {
     </Guard>
   )
 }
+
+export function ArchivePage() {
+  const { t } = useTranslation()
+  return (
+    <Guard role="SUPERADMIN">
+      <AdminMaterialsPage scope="all" title={t('admin.archive.title')} fixedStatus="ARCHIVED" />
+    </Guard>
+  )
+}

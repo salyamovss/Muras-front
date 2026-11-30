@@ -6,7 +6,7 @@ import type {
 } from '@/features/materials/types'
 
 export type MaterialStatus =
-  'DRAFT' | 'PENDING_REVIEW' | 'REJECTED' | 'PUBLISHED' | 'DELETE_REQUESTED'
+  'DRAFT' | 'PENDING_REVIEW' | 'REJECTED' | 'PUBLISHED' | 'DELETE_REQUESTED' | 'ARCHIVED'
 
 export interface AdminTranslation {
   id?: string
@@ -31,6 +31,8 @@ export interface AdminMaterial {
   source: string | null
   rightsHolder: string | null
   yearOrPeriod: string | null
+  placeLatitude?: number | null
+  placeLongitude?: number | null
   categoryIds: string[]
   translations: AdminTranslation[]
   files?: MaterialFile[]
@@ -50,6 +52,8 @@ export interface MaterialSaveRequest {
   source: string | null
   rightsHolder: string | null
   yearOrPeriod: string | null
+  placeLatitude: number | null
+  placeLongitude: number | null
   categoryIds: string[]
   translations: Omit<AdminTranslation, 'id'>[]
 }

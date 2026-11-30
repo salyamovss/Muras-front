@@ -5,6 +5,7 @@ import { useCategories, useCategoryName } from '@/features/categories/queries'
 import { countrySlug, useCountryById, useCountryName } from '@/features/countries/queries'
 import { useOriginalLanguageName } from '@/features/languages/queries'
 import type { PublicMaterial } from '@/features/materials/types'
+import { mapLink } from '@/features/places/geocode'
 import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { formatDate } from '@/shared/lib/format'
@@ -38,7 +39,20 @@ export function MaterialDetails({
       t('material.country'),
       country && <Link to={routes.country(countrySlug(country))}>{countryName(country)}</Link>,
     ],
-    [t('material.place'), placeOfOrigin],
+    [
+      t('material.place'),
+      placeOfOrigin && material.placeLatitude != null && material.placeLongitude != null ? (
+        <a
+          href={mapLink({ lat: material.placeLatitude, lng: material.placeLongitude })}
+          target="_blank"
+          rel="noopener"
+        >
+          {placeOfOrigin}
+        </a>
+      ) : (
+        placeOfOrigin
+      ),
+    ],
     [t('material.originalLanguage'), originalLanguage],
     [
       t('material.topics'),

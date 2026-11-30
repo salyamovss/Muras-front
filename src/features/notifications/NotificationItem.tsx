@@ -12,6 +12,7 @@ const TONE: Record<NotificationType, string> = {
   DELETION_REJECTED: styles.ok,
   RETURNED: styles.error,
   DELETION_APPROVED: styles.info,
+  UNPUBLISHED: styles.info,
 }
 
 const LOCALES: Record<string, string> = { ky: 'ky-KG', ru: 'ru-RU', en: 'en-GB' }
@@ -57,7 +58,10 @@ export function NotificationItem({ notification, onOpen }: NotificationItemProps
       className={cx(styles.item, !notification.read && styles.unread)}
       onClick={() => onOpen(notification)}
     >
-      <span className={cx(styles.dot, TONE[notification.type])} aria-hidden="true" />
+      <span
+        className={cx(styles.dot, TONE[notification.type], notification.read && styles.dotRead)}
+        aria-hidden="true"
+      />
       <span className={styles.body}>
         <strong className={styles.title}>
           {t(`admin.notifications.types.${notification.type}.title`)}

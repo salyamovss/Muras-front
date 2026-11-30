@@ -34,7 +34,7 @@ export default function SupportRequestsPage() {
 
   return (
     <>
-      <AdminPageHeader title={t('admin.support.title')} lead={t('admin.support.lead')} />
+      <AdminPageHeader title={t('admin.support.title')} />
 
       <div className={page.tabs} role="group">
         {TABS.map((tab) => (

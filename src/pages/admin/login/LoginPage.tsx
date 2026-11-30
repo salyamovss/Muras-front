@@ -48,7 +48,6 @@ export default function LoginPage() {
           <AdminLanguageSwitcher />
         </div>
         <h1 className={styles.title}>{t('admin.login.title')}</h1>
-        <p className={styles.lead}>{t('admin.login.lead')}</p>
 
         <Field label={t('admin.login.username')}>
           {(id) => (

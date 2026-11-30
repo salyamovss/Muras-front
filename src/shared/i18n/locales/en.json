@@ -190,7 +190,8 @@
       "messages": "Messages",
       "storage": "Storage",
       "recommendations": "Recommended",
-      "supportRequests": "Enquiries"
+      "supportRequests": "Enquiries",
+      "archive": "Archive"
     },
     "roles": {
       "ADMIN": "Administrator",
@@ -201,11 +202,11 @@
       "PENDING_REVIEW": "Under review",
       "REJECTED": "Needs changes",
       "PUBLISHED": "Published",
-      "DELETE_REQUESTED": "Removal requested"
+      "DELETE_REQUESTED": "Removal requested",
+      "ARCHIVED": "Archived"
     },
     "login": {
       "title": "Sign in to the control panel",
-      "lead": "For archive administrators and superadministrators. The login and password are issued by a superadministrator.",
       "username": "Login",
       "password": "Password",
       "submit": "Sign in",
@@ -277,7 +278,6 @@
       "original": "Original",
       "originalNotNeeded": "Not needed",
       "originalLanguage": "Original language",
-      "originalLanguageHint": "If the original is in Kyrgyz, Russian or English, a separate version is not needed.",
       "originalMain": "The original matches the {{language}} version, no need to fill it in separately.",
       "requestLanguage": "The language you need is not in the list? Write to a superadministrator.",
       "title": "Title",
@@ -306,9 +306,7 @@
       "rightsHolder": "Rights holder",
       "access": "Access",
       "openAccess": "Open access",
-      "openAccessHint": "Can be viewed and downloaded",
       "readOnly": "View only",
-      "readOnlyHint": "The file cannot be downloaded",
       "saveDraft": "Save draft",
       "saved": "Draft saved",
       "submit": "Submit for review",
@@ -318,7 +316,10 @@
       "readOnlyStatus": "This material cannot be edited now: {{status}}.",
       "detectedType": "Format: {{type}}",
       "cancel": "Cancel",
-      "saveChanges": "Save changes"
+      "saveChanges": "Save changes",
+      "removeCategory": "Remove topic \"{{name}}\"",
+      "categoriesPlaceholder": "Start typing a topic name",
+      "categoriesEmpty": "No topics found"
     },
     "detail": {
       "back": "Back to list",
@@ -346,7 +347,6 @@
       "approveConfirm": "The material will appear on the site right away. Publish?",
       "reject": "Return for changes",
       "rejectReason": "What needs to be fixed?",
-      "rejectHint": "The administrator will see this text on the material page.",
       "approveDeletion": "Remove from the site",
       "rejectDeletion": "Keep published",
       "rejectDeletionReason": "Why does the material stay on the site?",
@@ -412,32 +412,25 @@
     },
     "permissions": {
       "MATERIAL_EDIT": {
-        "title": "Create and edit",
-        "text": "Add materials and edit drafts"
+        "title": "Create and edit"
       },
       "MATERIAL_SUBMIT": {
-        "title": "Submit for review",
-        "text": "Send materials to a superadministrator"
+        "title": "Submit for review"
       },
       "REQUEST_HISTORY_VIEW": {
-        "title": "Request history",
-        "text": "See the \"My requests\" section"
+        "title": "Request history"
       },
       "USER_MANAGE": {
-        "title": "User management",
-        "text": "Add people and change their permissions"
+        "title": "User management"
       },
       "DICTIONARY_MANAGE": {
-        "title": "Dictionaries",
-        "text": "Add and change countries, topics and original languages"
+        "title": "Dictionaries"
       },
       "RECOMMENDATION_MANAGE": {
-        "title": "Recommended materials",
-        "text": "Choose materials for the home page block"
+        "title": "Recommended materials"
       },
       "STORAGE_VIEW": {
-        "title": "Storage",
-        "text": "See how much space files take on the server"
+        "title": "Storage"
       },
       "groups": {
         "basic": "Materials and users",
@@ -587,8 +580,7 @@
       "version": "Applies to",
       "text": "Remark",
       "add": "Add remark",
-      "delete": "Delete",
-      "rejectHint": "The remarks are already added and will reach the administrator by email. A general comment is optional."
+      "delete": "Delete"
     },
     "history": {
       "title": "Request history",
@@ -705,12 +697,15 @@
         "DELETION_REJECTED": {
           "title": "Removal request declined",
           "text": "\"{{title}}\" stays on the site"
+        },
+        "UNPUBLISHED": {
+          "title": "Material removed from the site",
+          "text": "A superadministrator moved \"{{title}}\" to the archive"
         }
       }
     },
     "support": {
       "title": "Enquiries from the site",
-      "lead": "Messages from the \"Support the project\" page. The reply goes to the visitor's email, files can be attached.",
       "tabs": {
         "NEW": "New",
         "PROCESSED": "Processed",
@@ -742,9 +737,29 @@
       "replyTitle": "Reply",
       "replyLead": "The email goes to {{email}}. The visitor's answer will come to your mailbox.",
       "defaultSubject": "Reply to your enquiry",
-      "quoteHint": "The visitor's message is added at the end of the email.",
       "send": "Send reply",
       "sent": "Reply sent to {{email}}, the enquiry is marked as processed."
+    },
+    "archive": {
+      "title": "Archive",
+      "unpublish": "Remove from site",
+      "reason": "Reason (optional)",
+      "restore": "Publish again",
+      "returnToAuthor": "Return to author",
+      "toArchiveConfirm": "The material will disappear from the site and move to the archive.",
+      "returnConfirm": "The material becomes a draft again, the author can fix it and submit it for review."
+    },
+    "place": {
+      "label": "Place on the map",
+      "none": "Not set",
+      "choose": "Pick on the map",
+      "change": "Change",
+      "clear": "Remove",
+      "title": "Place of origin",
+      "clickMap": "Click the map to set a point.",
+      "looking": "Looking up the place name…",
+      "notFound": "No name found, type it in by hand.",
+      "done": "Done"
     }
   },
   "author": {

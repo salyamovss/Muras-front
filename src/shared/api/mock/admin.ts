@@ -89,7 +89,7 @@ function fromPublic(material: PublicMaterial, status: MaterialStatus = 'PUBLISHE
 }
 
 export const store: AdminMaterial[] = publicFixtures.map((m, index) =>
-  fromPublic(m, index === 1 ? 'DELETE_REQUESTED' : 'PUBLISHED'),
+  fromPublic(m, index === 1 ? 'DELETE_REQUESTED' : index === 5 ? 'ARCHIVED' : 'PUBLISHED'),
 )
 
 store.unshift(
@@ -666,7 +666,17 @@ export function handleAdminRequest(
       return ok(material)
     case 'POST /deletion-request/approve':
       decide(material, 'APPROVED', null)
-      store.splice(store.indexOf(material), 1)
+      setStatus(material, 'ARCHIVED')
+      return ok(material)
+    case 'POST /unpublish':
+      if (material.materialStatus === 'DELETE_REQUESTED') decide(material, 'APPROVED', null)
+      setStatus(material, 'ARCHIVED')
+      return ok(material)
+    case 'POST /restore':
+      setStatus(material, 'PUBLISHED')
+      return ok(material)
+    case 'POST /return-to-author':
+      setStatus(material, 'DRAFT')
       return ok(material)
     case 'POST /deletion-request/reject':
       decide(material, 'REJECTED', reason)

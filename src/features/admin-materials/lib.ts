@@ -7,6 +7,7 @@ export const MATERIAL_STATUSES: MaterialStatus[] = [
   'REJECTED',
   'PUBLISHED',
   'DELETE_REQUESTED',
+  'ARCHIVED',
 ]
 
 export function adminMaterialTitle(material: AdminMaterial, language: string) {
@@ -18,5 +19,5 @@ export function canOwnerEdit(material: AdminMaterial) {
 }
 
 export function canSuperadminEdit(material: Pick<AdminMaterial, 'materialStatus'>) {
-  return material.materialStatus === 'PUBLISHED' || material.materialStatus === 'PENDING_REVIEW'
+  return ['PUBLISHED', 'PENDING_REVIEW', 'ARCHIVED'].includes(material.materialStatus)
 }

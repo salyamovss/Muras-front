@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cx } from '@/shared/lib/cx'
 import { Icon } from '../Icon/Icon'
 import styles from './Modal.module.css'
 
@@ -10,9 +11,10 @@ interface ModalProps {
   onClose: () => void
   children?: ReactNode
   footer?: ReactNode
+  wide?: boolean
 }
 
-export function Modal({ open, title, description, onClose, children, footer }: ModalProps) {
+export function Modal({ open, title, description, onClose, children, footer, wide }: ModalProps) {
   const { t } = useTranslation()
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -26,7 +28,7 @@ export function Modal({ open, title, description, onClose, children, footer }: M
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={cx(styles.dialog, wide && styles.wide)}
       onClose={onClose}
       onClick={(event) => event.target === ref.current && onClose()}
     >

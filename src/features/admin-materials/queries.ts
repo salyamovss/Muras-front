@@ -133,8 +133,15 @@ export function useSaveMaterial() {
 }
 
 type Action =
-  | { type: 'submit' | 'approve' | 'approveDeletion' | 'delete'; id: string }
-  | { type: 'reject' | 'requestDeletion' | 'rejectDeletion'; id: string; reason: string }
+  | {
+      type: 'submit' | 'approve' | 'approveDeletion' | 'delete' | 'restore' | 'returnToAuthor'
+      id: string
+    }
+  | {
+      type: 'reject' | 'requestDeletion' | 'rejectDeletion' | 'unpublish'
+      id: string
+      reason: string
+    }
 
 export function useMaterialAction() {
   const invalidate = useInvalidateMaterials()
@@ -156,6 +163,12 @@ export function useMaterialAction() {
           return api.requestDeletion(action.id, action.reason)
         case 'rejectDeletion':
           return api.rejectDeletion(action.id, action.reason)
+        case 'unpublish':
+          return api.unpublishMaterial(action.id, action.reason)
+        case 'restore':
+          return api.restoreMaterial(action.id)
+        case 'returnToAuthor':
+          return api.returnToAuthor(action.id)
       }
     },
     onSuccess: async () => {

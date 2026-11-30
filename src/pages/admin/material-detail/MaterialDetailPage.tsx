@@ -29,7 +29,15 @@ import { ReviewHistory } from './ReviewHistory'
 import styles from './MaterialDetailPage.module.css'
 
 type Dialog =
-  'approve' | 'reject' | 'delete' | 'requestDeletion' | 'approveDeletion' | 'rejectDeletion'
+  | 'approve'
+  | 'reject'
+  | 'delete'
+  | 'requestDeletion'
+  | 'approveDeletion'
+  | 'rejectDeletion'
+  | 'unpublish'
+  | 'restore'
+  | 'returnToAuthor'
 
 const VERSION_ORDER = ['ky', 'ru', 'en']
 
@@ -193,6 +201,19 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
             <Button onClick={() => setDialog('approve')}>{t('admin.reviewPage.approve')}</Button>
           </>
         )}
+        {isSuperadmin && (status === 'PUBLISHED' || status === 'DELETE_REQUESTED') && (
+          <Button variant="secondary" onClick={() => setDialog('unpublish')}>
+            {t('admin.archive.unpublish')}
+          </Button>
+        )}
+        {isSuperadmin && status === 'ARCHIVED' && (
+          <>
+            <Button variant="secondary" onClick={() => setDialog('returnToAuthor')}>
+              {t('admin.archive.returnToAuthor')}
+            </Button>
+            <Button onClick={() => setDialog('restore')}>{t('admin.archive.restore')}</Button>
+          </>
+        )}
         {isSuperadmin && status === 'DELETE_REQUESTED' && (
           <>
             <Button variant="secondary" onClick={() => setDialog('rejectDeletion')}>
@@ -211,18 +232,32 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
       )}
 
       <Modal
-        open={dialog === 'approve' || dialog === 'approveDeletion' || dialog === 'delete'}
+        open={
+          dialog === 'approve' ||
+          dialog === 'approveDeletion' ||
+          dialog === 'delete' ||
+          dialog === 'restore' ||
+          dialog === 'returnToAuthor'
+        }
         title={
           dialog === 'delete'
             ? t('admin.detail.delete')
             : dialog === 'approveDeletion'
               ? t('admin.reviewPage.approveDeletion')
-              : t('admin.reviewPage.approve')
+              : dialog === 'restore'
+                ? t('admin.archive.restore')
+                : dialog === 'returnToAuthor'
+                  ? t('admin.archive.returnToAuthor')
+                  : t('admin.reviewPage.approve')
         }
         description={
           dialog === 'delete'
             ? t('admin.detail.deleteConfirm')
-            : t('admin.reviewPage.approveConfirm')
+            : dialog === 'approveDeletion'
+              ? t('admin.archive.toArchiveConfirm')
+              : dialog === 'returnToAuthor'
+                ? t('admin.archive.returnConfirm')
+                : t('admin.reviewPage.approveConfirm')
         }
         onClose={close}
         footer={
@@ -237,6 +272,8 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
                   run({ type: 'delete', id: material.id }, () => navigate(adminPaths.myMaterials))
                 } else if (dialog === 'approveDeletion') {
                   run({ type: 'approveDeletion', id: material.id })
+                } else if (dialog === 'restore' || dialog === 'returnToAuthor') {
+                  run({ type: dialog, id: material.id })
                 } else {
                   run({ type: 'approve', id: material.id })
                 }
@@ -250,7 +287,7 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
         {action.isError && <p className={styles.error}>{action.error.message}</p>}
       </Modal>
 
-      {(['reject', 'requestDeletion', 'rejectDeletion'] as const).map((type) => (
+      {(['reject', 'requestDeletion', 'rejectDeletion', 'unpublish'] as const).map((type) => (
         <ReasonModal
           key={type}
           open={dialog === type}
@@ -259,23 +296,20 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
               ? t('admin.reviewPage.reject')
               : type === 'requestDeletion'
                 ? t('admin.detail.requestDeletion')
-                : t('admin.reviewPage.rejectDeletion')
+                : type === 'unpublish'
+                  ? t('admin.archive.unpublish')
+                  : t('admin.reviewPage.rejectDeletion')
           }
           label={
             type === 'reject'
               ? t('admin.reviewPage.rejectReason')
               : type === 'requestDeletion'
                 ? t('admin.detail.deletionReason')
-                : t('admin.reviewPage.rejectDeletionReason')
+                : type === 'unpublish'
+                  ? t('admin.archive.reason')
+                  : t('admin.reviewPage.rejectDeletionReason')
           }
-          hint={
-            type === 'requestDeletion'
-              ? undefined
-              : type === 'reject' && hasRemarks
-                ? t('admin.remarks.rejectHint')
-                : t('admin.reviewPage.rejectHint')
-          }
-          optional={type === 'reject' && hasRemarks}
+          optional={(type === 'reject' && hasRemarks) || type === 'unpublish'}
           submitLabel={
             type === 'requestDeletion' ? t('admin.detail.sendRequest') : t('admin.common.confirm')
           }

@@ -40,12 +40,7 @@ export function PermissionList({
           checked={value.includes(permission)}
           disabled={disabled || locked}
           onChange={(event) => toggle(permission, event.target.checked)}
-          label={
-            <span>
-              <strong>{t(`admin.permissions.${permission}.title`)}</strong>
-              <span className={styles.hint}>{t(`admin.permissions.${permission}.text`)}</span>
-            </span>
-          }
+          label={<strong>{t(`admin.permissions.${permission}.title`)}</strong>}
         />
       ))}
     </div>
