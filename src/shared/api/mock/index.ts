@@ -101,6 +101,10 @@ export async function handleMockRequest<T>(
   const dictionary = handleDictionaryRequest(method, path, query, body)
   if (dictionary.handled) return dictionary.data as T
 
+  if (method === 'GET' && path === '/api/v1/public/support') {
+    return { qrVersion: null } as T
+  }
+
   if (method === 'POST' && path === '/api/v1/public/support-messages') {
     return undefined as T
   }

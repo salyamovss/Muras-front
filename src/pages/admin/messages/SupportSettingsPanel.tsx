@@ -1,6 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSupportSettings, useUpdateSupportSettings } from '@/features/support/queries'
+import { supportQrUrl } from '@/features/support/api'
+import {
+  useDeleteSupportQr,
+  useSupportPage,
+  useSupportSettings,
+  useUpdateSupportSettings,
+  useUploadSupportQr,
+} from '@/features/support/queries'
 import type { SupportSettings } from '@/features/support/types'
 import { Button, ErrorState, Field, Panel, TextInput } from '@/shared/ui'
 import styles from './MessagesPage.module.css'
@@ -21,6 +28,7 @@ export function SupportSettingsPanel() {
       ) : (
         <SupportSettingsForm settings={settings.data} />
       )}
+      <SupportQrForm />
     </Panel>
   )
 }
@@ -86,5 +94,63 @@ function SupportSettingsForm({ settings }: { settings: SupportSettings }) {
         </Button>
       </div>
     </form>
+  )
+}
+
+function SupportQrForm() {
+  const { t } = useTranslation()
+  const page = useSupportPage()
+  const upload = useUploadSupportQr()
+  const remove = useDeleteSupportQr()
+  const input = useRef<HTMLInputElement>(null)
+  const version = page.data?.qrVersion ?? null
+  const busy = upload.isPending || remove.isPending
+  const error = upload.error ?? remove.error
+
+  const choose = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (file) upload.mutate(file)
+  }
+
+  return (
+    <div className={styles.qrBlock}>
+      <h3 className={styles.qrTitle}>{t('admin.messages.support.qrTitle')}</h3>
+      <p className={styles.muted}>{t('admin.messages.support.qrLead')}</p>
+      <div className={styles.qrRow}>
+        {version !== null ? (
+          <img className={styles.qrPreview} src={supportQrUrl(version)} alt="QR" />
+        ) : (
+          <p className={styles.qrEmpty}>{t('admin.messages.support.qrNone')}</p>
+        )}
+        <div className={styles.qrActions}>
+          <input
+            ref={input}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+            onChange={choose}
+          />
+          <Button disabled={busy} onClick={() => input.current?.click()}>
+            {upload.isPending
+              ? t('admin.messages.support.qrUploading')
+              : version !== null
+                ? t('admin.messages.support.qrReplace')
+                : t('admin.messages.support.qrUpload')}
+          </Button>
+          {version !== null && (
+            <Button variant="secondary" disabled={busy} onClick={() => remove.mutate()}>
+              {t('admin.messages.support.qrDelete')}
+            </Button>
+          )}
+          <p className={styles.meta}>{t('admin.messages.support.qrHint')}</p>
+        </div>
+      </div>
+      {error && (
+        <p className={styles.error} role="alert">
+          {error.message}
+        </p>
+      )}
+    </div>
   )
 }

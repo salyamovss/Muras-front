@@ -14,3 +14,7 @@ export interface SupportSettings {
   defaultEmail: string | null
   recipients: string[]
 }
+
+export interface SupportPageInfo {
+  qrVersion: number | null
+}

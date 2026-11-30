@@ -3,7 +3,7 @@ import type { UiLanguage } from '@/shared/i18n'
 // Draft texts. The project team replaces them with the final wording before launch.
 // Values in square brackets are placeholders for real contacts.
 
-export type InfoPageKey = 'about' | 'contacts' | 'support' | 'terms'
+export type InfoPageKey = 'about' | 'contacts' | 'terms'
 
 export interface InfoSection {
   title?: string
@@ -22,11 +22,14 @@ export interface ContactItem {
   href?: string
 }
 
+// Адрес проекта: показывается в контактах, в подвале и в карточке «Стать партнёром»
+export const projectEmail = 'info@example.kg'
+
 export const contacts: ContactItem[] = [
   {
     label: { ky: 'Электрондук почта', ru: 'Электронная почта', en: 'Email' },
-    value: '[info@example.kg]',
-    href: 'mailto:info@example.kg',
+    value: `[${projectEmail}]`,
+    href: `mailto:${projectEmail}`,
   },
   {
     label: { ky: 'Телефон', ru: 'Телефон', en: 'Phone' },
@@ -115,62 +118,6 @@ export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>>
       sections: [],
     },
   },
-  support: {
-    ky: {
-      title: 'Долбоорду колдоо',
-      lead: 'Мурасты бирге толуктай алабыз.',
-      sections: [
-        {
-          title: 'Материал менен бөлүшүү',
-          paragraphs: [
-            'Эгер сизде архивге кошула турган китептер, кол жазмалар, сүрөттөр же жазуулар болсо, бизге кайрылыңыз. Укук ээси ким экенин жана материалдын келип чыгышын көрсөтүңүз.',
-          ],
-        },
-        {
-          title: 'Ката тапсаңыз',
-          paragraphs: [
-            'Сүрөттөмөдө же котормодо ката байкасаңыз, төмөнкү форма аркылуу материалдын шилтемесин жөнөтүңүз.',
-          ],
-        },
-      ],
-    },
-    ru: {
-      title: 'Поддержать проект',
-      lead: 'Пополнять Мурас можно вместе.',
-      sections: [
-        {
-          title: 'Поделиться материалом',
-          paragraphs: [
-            'Если у вас есть книги, рукописи, фотографии или записи, которые стоит добавить в архив, свяжитесь с нами. Укажите правообладателя и происхождение материала.',
-          ],
-        },
-        {
-          title: 'Нашли ошибку',
-          paragraphs: [
-            'Если вы заметили ошибку в описании или переводе, пришлите ссылку на материал через форму ниже.',
-          ],
-        },
-      ],
-    },
-    en: {
-      title: 'Support the project',
-      lead: 'Muras can grow with your help.',
-      sections: [
-        {
-          title: 'Share an item',
-          paragraphs: [
-            'If you have books, manuscripts, photographs or recordings that belong in the archive, get in touch. Please tell us who holds the rights and where the item comes from.',
-          ],
-        },
-        {
-          title: 'Found a mistake',
-          paragraphs: [
-            'If you notice an error in a description or a translation, send us a link to the item using the form below.',
-          ],
-        },
-      ],
-    },
-  },
   terms: {
     ky: {
       title: 'Колдонуу шарттары',
@@ -226,6 +173,60 @@ export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>>
           ],
         },
       ],
+    },
+  },
+}
+
+export interface SupportPageContent {
+  eyebrow: string
+  title: string
+  lead: string
+  digitization: { title: string; text: string }
+  qr: string
+  partner: { title: string; text: string }
+}
+
+export const supportPage: Record<UiLanguage, SupportPageContent> = {
+  ky: {
+    eyebrow: 'Катышуу',
+    title: 'Долбоорду колдоо',
+    lead: 'Борбордук Азиянын маданий мурасын сактоого жана ачууга жардам бериңиз.',
+    digitization: {
+      title: 'Санариптештирүүнү колдоо',
+      text: 'Колдоо сейрек басылмаларды сканерлөөгө, жазууларды сактоого жана архивдик материалдарды сүрөттөөгө жардам берет.',
+    },
+    qr: 'Долбоорду каржылоо үчүн QR-кодду сканерлеңиз.',
+    partner: {
+      title: 'Өнөктөш болуу',
+      text: 'Аймактын документалдык жана оозеки мурасын сактоо үчүн биз менен кызматташыңыз.',
+    },
+  },
+  ru: {
+    eyebrow: 'Участие',
+    title: 'Поддержать проект',
+    lead: 'Помогите сохранять и открывать культурное наследие Центральной Азии.',
+    digitization: {
+      title: 'Поддержать оцифровку',
+      text: 'Поддержка помогает сканировать редкие издания, сохранять записи и описывать архивные материалы.',
+    },
+    qr: 'Для финансирования проекта отсканируйте QR-код.',
+    partner: {
+      title: 'Стать партнёром',
+      text: 'Сотрудничайте с нами, чтобы сохранять документальное и устное наследие региона.',
+    },
+  },
+  en: {
+    eyebrow: 'Get involved',
+    title: 'Support the project',
+    lead: 'Help preserve and open up the cultural heritage of Central Asia.',
+    digitization: {
+      title: 'Support digitization',
+      text: 'Your support helps scan rare editions, preserve recordings and describe archival materials.',
+    },
+    qr: 'Scan the QR code to fund the project.',
+    partner: {
+      title: 'Become a partner',
+      text: 'Work with us to preserve the documentary and oral heritage of the region.',
     },
   },
 }

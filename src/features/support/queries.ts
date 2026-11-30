@@ -21,3 +21,28 @@ export function useUpdateSupportSettings() {
     onSuccess: (data) => queryClient.setQueryData(settingsKey, data),
   })
 }
+
+const pageKey = ['support', 'page']
+
+export function useSupportPage() {
+  return useQuery({
+    queryKey: pageKey,
+    queryFn: ({ signal }) => api.fetchSupportPage(signal),
+  })
+}
+
+export function useUploadSupportQr() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: api.uploadSupportQr,
+    onSuccess: (data) => queryClient.setQueryData(pageKey, data),
+  })
+}
+
+export function useDeleteSupportQr() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: api.deleteSupportQr,
+    onSuccess: (data) => queryClient.setQueryData(pageKey, data),
+  })
+}

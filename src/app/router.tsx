@@ -5,7 +5,7 @@ import CatalogPage from '@/pages/catalog/CatalogPage'
 import AuthorPage from '@/pages/author/AuthorPage'
 import CountryPage from '@/pages/country/CountryPage'
 import HomePage from '@/pages/home/HomePage'
-import { AboutPage, ContactsPage, SupportPage, TermsPage } from '@/pages/info/InfoPage'
+import { AboutPage, ContactsPage, TermsPage } from '@/pages/info/InfoPage'
 import MaterialPage from '@/pages/material/MaterialPage'
 import NotFoundPage from '@/pages/not-found/NotFoundPage'
 
@@ -28,7 +28,7 @@ export const router = createBrowserRouter([
       { path: 'authors/:name', element: <AuthorPage /> },
       { path: 'about', element: <AboutPage /> },
       { path: 'contacts', element: <ContactsPage /> },
-      { path: 'support', element: <SupportPage /> },
+      { path: 'support', lazy: page(() => import('@/pages/info/SupportPage')) },
       { path: 'terms', element: <TermsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

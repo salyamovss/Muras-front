@@ -376,6 +376,11 @@ export function handleAdminRequest(
     return ok(target)
   }
 
+  if (path === '/api/v1/settings/support/qr') {
+    requireUser()
+    return ok({ qrVersion: null })
+  }
+
   if (path === '/api/v1/settings/support') {
     requireUser()
     if (method === 'PUT') {
