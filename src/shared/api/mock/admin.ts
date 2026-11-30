@@ -425,6 +425,23 @@ export function handleAdminRequest(
     return ok(page(items, query))
   }
 
+  if (path === '/api/v1/public/recommendations' && method === 'GET') {
+    const published = publishedMaterials()
+    const chosen = recommendedIds
+      .map((id) => published.find((m) => m.id === id))
+      .filter((m) => m !== undefined)
+    const list = chosen.length
+      ? chosen
+      : [...published].sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
+    return ok(list.slice(0, Number(query.limit ?? 8)))
+  }
+
+  if (path === '/api/v1/recommendations') {
+    if (requireUser().role !== 'SUPERADMIN') throw new ApiError(403, { message: 'Access denied' })
+    if (method === 'PUT') recommendedIds = [...(body as { materialIds: string[] }).materialIds]
+    return ok(recommendedIds.map((id) => store.find((m) => m.id === id)).filter(Boolean))
+  }
+
   if (method === 'GET' && path === '/api/v1/storage') {
     if (requireUser().role !== 'SUPERADMIN') throw new ApiError(403, { message: 'Access denied' })
     return ok(storageUsage())
@@ -599,6 +616,8 @@ export function handleAdminRequest(
 
   return { handled: false }
 }
+
+let recommendedIds: string[] = []
 
 export function publishedMaterials(): PublicMaterial[] {
   return store

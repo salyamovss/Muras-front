@@ -21,6 +21,7 @@ export const adminPaths = {
   users: '/admin/users',
   dictionaries: '/admin/dictionaries',
   storage: '/admin/storage',
+  recommendations: '/admin/recommendations',
   messages: '/admin/messages',
 }
 
@@ -42,6 +43,7 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
     { to: adminPaths.review, label: 'admin.nav.publicationRequests' },
     { to: adminPaths.allMaterials, label: 'admin.nav.allMaterials' },
     { to: adminPaths.published, label: 'admin.nav.published' },
+    { to: adminPaths.recommendations, label: 'admin.nav.recommendations' },
     { to: adminPaths.users, label: 'admin.nav.users', permission: 'USER_MANAGE' },
     { to: adminPaths.dictionaries, label: 'admin.nav.dictionaries' },
     { to: adminPaths.storage, label: 'admin.nav.storage' },
