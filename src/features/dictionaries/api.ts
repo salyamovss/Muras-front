@@ -38,6 +38,8 @@ export async function fetchDictionary(
       names: item.names,
       visible: item.visible,
       materialsCount: item.materialsCount,
+      descriptions: item.descriptions,
+      coverVersion: item.coverVersion,
     }))
   }
   const items = await request<DictionaryLanguage[]>(bases.languages, { signal })
@@ -52,8 +54,8 @@ export async function fetchDictionary(
 }
 
 function toBody(kind: DictionaryKind, body: DictionarySaveRequest, creating: boolean) {
-  const { code, names, visible } = body
-  if (kind === 'categories') return { slug: code, names, visible }
+  const { code, names, descriptions, visible } = body
+  if (kind === 'categories') return { slug: code, names, descriptions, visible }
   if (kind === 'languages' && !creating) return { names, visible }
   return { code, names, visible }
 }
@@ -76,6 +78,16 @@ export function deleteEntry(kind: DictionaryKind, key: string) {
 
 export function makeDefaultCountry(id: string) {
   return request(`${bases.countries}/${id}/default`, { method: 'PUT' })
+}
+
+export function uploadCategoryCover(id: string, file: File) {
+  const body = new FormData()
+  body.append('file', file)
+  return request<DictionaryCategory>(`${bases.categories}/${id}/cover`, { method: 'PUT', body })
+}
+
+export function deleteCategoryCover(id: string) {
+  return request<DictionaryCategory>(`${bases.categories}/${id}/cover`, { method: 'DELETE' })
 }
 
 export function fetchMaterialTypes(signal?: AbortSignal) {

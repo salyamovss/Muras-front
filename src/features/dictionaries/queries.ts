@@ -23,6 +23,19 @@ export function useMaterialTypes() {
   })
 }
 
+export function useCategoryCover() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File | null }) =>
+      file ? api.uploadCategoryCover(id, file) : api.deleteCategoryCover(id),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['dictionaries', 'categories'] }),
+        queryClient.invalidateQueries({ queryKey: ['categories'] }),
+      ]),
+  })
+}
+
 export type DictionaryAction =
   | { type: 'create'; body: DictionarySaveRequest }
   | { type: 'update'; key: string; body: DictionarySaveRequest }

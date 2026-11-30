@@ -56,3 +56,54 @@
   display: grid;
   gap: var(--space-4);
 }
+
+.cover {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.coverLabel {
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.coverRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.coverPreview,
+.coverEmpty {
+  width: 120px;
+  height: 132px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.coverPreview {
+  object-fit: cover;
+}
+
+.coverEmpty {
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.coverActions {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+  min-width: 180px;
+}
+
+.description {
+  min-height: 64px;
+}

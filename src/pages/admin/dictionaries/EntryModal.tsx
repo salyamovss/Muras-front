@@ -5,7 +5,8 @@ import type {
   DictionaryKind,
   DictionarySaveRequest,
 } from '@/features/dictionaries/types'
-import { Button, Field, Modal, TextInput, Toggle } from '@/shared/ui'
+import { Button, Field, Modal, TextArea, TextInput, Toggle } from '@/shared/ui'
+import { CategoryCoverField } from './CategoryCoverField'
 import styles from './DictionariesPage.module.css'
 
 const LANGUAGES = ['ky', 'ru', 'en'] as const
@@ -34,10 +35,14 @@ export function EntryModal({ kind, entry, busy, error, onClose, onSubmit }: Entr
   const [names, setNames] = useState(() =>
     Object.fromEntries(LANGUAGES.map((lang) => [lang, entry?.names[lang] ?? ''])),
   )
+  const [descriptions, setDescriptions] = useState(() =>
+    Object.fromEntries(LANGUAGES.map((lang) => [lang, entry?.descriptions?.[lang] ?? ''])),
+  )
   const [visible, setVisible] = useState(entry?.visible ?? true)
   const [touched, setTouched] = useState(false)
 
   // код языка — его идентификатор в адресе, после создания он не меняется
+  const isCategory = kind === 'categories'
   const codeLocked = kind === 'languages' && Boolean(entry)
   const codeError = !CODE_PATTERN[kind].test(code) ? t('admin.dictionaries.codeError') : undefined
   const nameError = (lang: string) => (!names[lang].trim() ? t('admin.common.required') : undefined)
@@ -50,6 +55,9 @@ export function EntryModal({ kind, entry, busy, error, onClose, onSubmit }: Entr
     onSubmit({
       code,
       names: Object.fromEntries(LANGUAGES.map((lang) => [lang, names[lang].trim()])),
+      descriptions: isCategory
+        ? Object.fromEntries(LANGUAGES.map((lang) => [lang, descriptions[lang].trim()]))
+        : undefined,
       visible,
     })
   }
@@ -109,6 +117,27 @@ export function EntryModal({ kind, entry, busy, error, onClose, onSubmit }: Entr
             />
           )}
         </Field>
+        {isCategory &&
+          LANGUAGES.map((lang) => (
+            <Field
+              key={lang}
+              label={t('admin.dictionaries.descriptionIn', { language: t(`languages.${lang}`) })}
+            >
+              {(id) => (
+                <TextArea
+                  id={id}
+                  rows={2}
+                  className={styles.description}
+                  value={descriptions[lang]}
+                  maxLength={300}
+                  onChange={(event) =>
+                    setDescriptions({ ...descriptions, [lang]: event.target.value })
+                  }
+                />
+              )}
+            </Field>
+          ))}
+        {isCategory && <CategoryCoverField entry={entry} />}
         <Toggle
           label={t('admin.dictionaries.visible')}
           checked={visible}

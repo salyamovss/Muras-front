@@ -4,4 +4,6 @@ export interface Category {
   id: string
   slug: string
   names: LocalizedNames
+  descriptions?: LocalizedNames
+  coverVersion?: number | null
 }
