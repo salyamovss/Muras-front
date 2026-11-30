@@ -87,7 +87,12 @@
     "latestLead": "The archive keeps growing: new books, photographs and recordings appear once reviewed.",
     "aboutEyebrow": "About Muras",
     "aboutCaption": "Keeping the past for future generations",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "themesEyebrow": "Archive themes",
+    "themesTitle": "Explore by theme",
+    "themesLead": "Swipe through the themes and pick one to open its materials.",
+    "themesPrev": "Previous theme",
+    "themesNext": "Next theme"
   },
   "footer": {
     "about": "A digital archive of Central Asian heritage.",

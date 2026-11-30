@@ -1,19 +1,18 @@
 .header {
-  padding-block: var(--space-8) var(--space-6);
-  background: var(--color-paper);
+  padding-block: var(--space-8);
+  background: var(--color-ink);
 }
 
 .searchBox {
-  margin-top: var(--space-6);
-  padding: var(--space-3);
-  border-radius: var(--radius-lg);
-  background: var(--color-ink);
+  max-width: 760px;
+  margin: 0 auto;
 }
 
 .letters {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  justify-content: center;
   margin: var(--space-5) 0 0;
   padding: 0;
   list-style: none;
@@ -24,11 +23,11 @@
   padding: 0.35rem 0.8rem;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  background: var(--color-accent-tint);
+  background: rgb(249 245 238 / 0.08);
   font: inherit;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--color-accent-strong);
+  color: var(--color-paper);
   cursor: pointer;
 }
 
@@ -47,7 +46,7 @@
 }
 
 .body {
-  padding-block: var(--space-5) var(--space-9);
+  padding-block: var(--space-7) var(--space-9);
   background: var(--color-paper);
 }
 

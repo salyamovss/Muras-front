@@ -16,6 +16,7 @@ export function FormatsSection() {
     <section className={styles.section} aria-labelledby="formats-title">
       <Container>
         <SectionHeader
+          align="center"
           id="formats-title"
           eyebrow={t('home.formatsEyebrow')}
           title={t('home.formatsTitle')}

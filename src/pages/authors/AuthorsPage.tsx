@@ -69,7 +69,13 @@ export default function AuthorsPage() {
     <>
       <header className={styles.header}>
         <Container>
-          <SectionHeader as="h1" eyebrow={t('authors.eyebrow')} title={t('authors.title')} />
+          <SectionHeader
+            as="h1"
+            tone="dark"
+            align="center"
+            eyebrow={t('authors.eyebrow')}
+            title={t('authors.title')}
+          />
           <div className={styles.searchBox}>
             <SearchForm
               key={search}

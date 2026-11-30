@@ -1,47 +1,96 @@
-.trigger {
-  display: inline-flex;
+.root {
+  position: relative;
+}
+
+.inline {
+  display: flex;
   align-items: center;
   gap: var(--space-2);
-  width: 240px;
+  width: 260px;
   height: 40px;
   padding: 0 var(--space-4);
-  border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-muted);
+  transition: width 0.2s;
+}
+
+.inline:focus-within {
+  width: 320px;
+  box-shadow: var(--focus-ring);
+}
+
+.inlineIcon {
+  flex-shrink: 0;
+}
+
+.inlineInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
   font-size: var(--text-sm);
 }
 
+.inlineInput:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.inlineInput::placeholder {
+  color: var(--color-muted);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  right: 0;
+  z-index: 40;
+  width: min(480px, 90vw);
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line-dark);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: 0 16px 40px rgb(10 19 41 / 0.35);
+}
+
+.dropdown .results {
+  margin-top: 0;
+}
+
+.trigger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-paper);
+}
+
 .trigger:hover {
-  color: var(--color-text);
-}
-
-.triggerLabel {
-  flex: 1;
-  text-align: left;
-}
-
-@media (max-width: 1100px) {
-  .trigger {
-    width: 40px;
-    padding: 0;
-    justify-content: center;
-    background: transparent;
-    color: var(--color-paper);
-  }
-
-  .trigger:hover {
-    background: var(--color-ink-soft);
-    color: var(--color-paper);
-  }
-
-  .triggerLabel {
-    display: none;
-  }
+  background: var(--color-ink-soft);
 }
 
 .trigger:focus-visible {
   border-radius: var(--radius-pill);
+}
+
+@media (max-width: 1100px) {
+  .inline,
+  .dropdown {
+    display: none;
+  }
+
+  .trigger {
+    display: inline-flex;
+  }
 }
 
 .panel {
