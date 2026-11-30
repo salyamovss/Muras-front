@@ -67,7 +67,6 @@ export function SupportForm() {
       <h2 id="support-form-title" className={styles.title}>
         {t('supportForm.title')}
       </h2>
-      <p className={styles.lead}>{t('supportForm.lead')}</p>
 
       {sentTo ? (
         <div className={styles.success} role="status">
@@ -104,11 +103,7 @@ export function SupportForm() {
             </Field>
           </div>
 
-          <Field
-            label={t('supportForm.message')}
-            error={show(errors.message)}
-            hint={t('supportForm.messageHint')}
-          >
+          <Field label={t('supportForm.message')} error={show(errors.message)}>
             {(id) => (
               <TextArea
                 id={id}

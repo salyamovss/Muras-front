@@ -13,10 +13,6 @@
   font-weight: 500;
 }
 
-.lead {
-  color: var(--color-muted);
-}
-
 .form {
   display: flex;
   flex-direction: column;

@@ -22,7 +22,6 @@ export function AboutSection() {
 
         <figure className={styles.card}>
           <Medallion className={styles.medallion} />
-          <figcaption className={styles.caption}>{t('home.aboutCaption')}</figcaption>
         </figure>
       </Container>
     </section>
