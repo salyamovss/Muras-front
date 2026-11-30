@@ -37,10 +37,12 @@ export const router = createBrowserRouter([
   },
   {
     path: 'admin/login',
+    hydrateFallbackElement: <></>,
     lazy: page(() => import('@/pages/admin/login/LoginPage')),
   },
   {
     path: 'admin',
+    hydrateFallbackElement: <></>,
     lazy: async () => ({
       Component: (await import('@/layouts/AdminLayout/AdminLayout')).AdminLayout,
     }),

@@ -8,6 +8,8 @@ export interface RequestOptions {
   query?: Query
   body?: unknown
   signal?: AbortSignal
+  // Sent without the access token and never retried through a token refresh
+  anonymous?: boolean
 }
 
 export class ApiError extends Error {
@@ -55,12 +57,12 @@ function buildUrl(path: string, query?: Query) {
 }
 
 async function send(path: string, options: RequestOptions) {
-  const { method = 'GET', query, body, signal } = options
+  const { method = 'GET', query, body, signal, anonymous } = options
   const headers: Record<string, string> = { Accept: 'application/json' }
   const isForm = body instanceof FormData
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
-  const token = auth.getAccessToken()
+  const token = anonymous ? null : auth.getAccessToken()
   if (token) headers.Authorization = `Bearer ${token}`
 
   const response = await fetch(buildUrl(path, query), {
