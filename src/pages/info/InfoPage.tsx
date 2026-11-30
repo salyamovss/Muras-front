@@ -1,7 +1,8 @@
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
-import { Container, Ornament } from '@/shared/ui'
-import { contacts, infoPages, type InfoPageKey } from './content'
+import { routes } from '@/shared/config/routes'
+import { ButtonLink, Container, Ornament } from '@/shared/ui'
+import { contacts, infoPages, supportPage, type InfoPageKey } from './content'
 import styles from './InfoPage.module.css'
 
 export function InfoPage({ page }: { page: InfoPageKey }) {
@@ -16,6 +17,11 @@ export function InfoPage({ page }: { page: InfoPageKey }) {
         <Container narrow>
           <h1 className={styles.title}>{content.title}</h1>
           <p className={styles.lead}>{content.lead}</p>
+          {page === 'about' && (
+            <ButtonLink to={routes.support} className={styles.headerAction}>
+              {supportPage[language].title}
+            </ButtonLink>
+          )}
         </Container>
       </header>
 
@@ -46,5 +52,4 @@ export function InfoPage({ page }: { page: InfoPageKey }) {
 
 export const AboutPage = () => <InfoPage page="about" />
 export const ContactsPage = () => <InfoPage page="contacts" />
-export const SupportPage = () => <InfoPage page="support" />
 export const TermsPage = () => <InfoPage page="terms" />

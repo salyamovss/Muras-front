@@ -332,6 +332,8 @@ const TYPE_BY_MIME: [RegExp, MaterialTypeCode][] = [
   [/^video\//, 'VIDEO'],
 ]
 
+let supportEmail: string | null = null
+
 export function handleAdminRequest(
   method: string,
   path: string,
@@ -381,6 +383,26 @@ export function handleAdminRequest(
     if (action === '/password') return ok()
     Object.assign(target, body)
     return ok(target)
+  }
+
+  if (path === '/api/v1/settings/support/qr') {
+    requireUser()
+    return ok({ qrVersion: null })
+  }
+
+  if (path === '/api/v1/settings/support') {
+    requireUser()
+    if (method === 'PUT') {
+      const { email } = body as { email: string }
+      supportEmail = email || null
+    }
+    return ok({
+      email: supportEmail,
+      defaultEmail: null,
+      recipients: supportEmail
+        ? [supportEmail]
+        : users.filter((u) => u.role === 'SUPERADMIN' && u.email).map((u) => u.email),
+    })
   }
 
   if (path.startsWith('/api/v1/messages')) {

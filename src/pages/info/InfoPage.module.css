@@ -26,6 +26,11 @@
   color: var(--color-muted);
 }
 
+.headerAction {
+  position: relative;
+  margin-top: var(--space-5);
+}
+
 .body {
   display: flex;
   flex-direction: column;
