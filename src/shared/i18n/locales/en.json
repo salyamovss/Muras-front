@@ -190,7 +190,8 @@
       "menu": "Panel menu",
       "messages": "Messages",
       "storage": "Storage",
-      "recommendations": "Recommended"
+      "recommendations": "Recommended",
+      "supportRequests": "Enquiries"
     },
     "roles": {
       "ADMIN": "Administrator",
@@ -526,11 +527,11 @@
       "fileTooLarge": "File is larger than 10 MB: {{name}}",
       "filesTooLarge": "Files are larger than 15 MB in total",
       "support": {
-        "title": "\"Support the project\" page",
-        "email": "Email for messages",
+        "title": "\"Support the project\" page settings",
+        "email": "Mailbox for enquiry notifications",
         "hint": "Leave empty to use the default address.",
-        "current": "Letters now go to: {{emails}}",
-        "nobody": "Letters go nowhere now: enter an email here or set one in your profile.",
+        "current": "Notifications now go to: {{emails}}",
+        "nobody": "Notifications are not emailed now, but enquiries are still saved here. Set a mailbox here or add an email to your profile.",
         "defaultEmail": "Default address from the server: {{email}}",
         "saved": "Saved",
         "invalid": "Check the email address",
@@ -540,7 +541,8 @@
         "qrReplace": "Replace",
         "qrUploading": "Uploading…",
         "qrDelete": "Remove from site",
-        "qrHint": "PNG, JPG or WebP, up to 2 MB"
+        "qrHint": "PNG, JPG or WebP, up to 2 MB",
+        "lead": "All enquiries are kept in this section, and a copy of each goes to the mailbox below. The donation QR code is uploaded here too."
       }
     },
     "requests": {
@@ -697,6 +699,44 @@
           "text": "\"{{title}}\" stays on the site"
         }
       }
+    },
+    "support": {
+      "title": "Enquiries from the site",
+      "lead": "Messages from the \"Support the project\" page. The reply goes to the visitor's email, files can be attached.",
+      "tabs": {
+        "NEW": "New",
+        "PROCESSED": "Processed",
+        "ALL": "All"
+      },
+      "status": {
+        "NEW": "New",
+        "PROCESSED": "Processed"
+      },
+      "count_one": "{{count}} enquiry",
+      "count_other": "{{count}} enquiries",
+      "newCount": "New enquiries: {{count}}",
+      "empty": "No enquiries.",
+      "columns": {
+        "from": "From",
+        "message": "Message",
+        "date": "Date",
+        "status": "Status"
+      },
+      "back": "Back to enquiries",
+      "message": "Enquiry",
+      "siteLanguage": "Site language",
+      "markProcessed": "Mark as processed",
+      "reopen": "Move back to new",
+      "delete": "Delete",
+      "confirmDelete": "Yes, delete",
+      "replies": "Replies",
+      "attached": "Files: {{names}}",
+      "replyTitle": "Reply",
+      "replyLead": "The email goes to {{email}}. The visitor's answer will come to your mailbox.",
+      "defaultSubject": "Reply to your enquiry",
+      "quoteHint": "The visitor's message is added at the end of the email.",
+      "send": "Send reply",
+      "sent": "Reply sent to {{email}}, the enquiry is marked as processed."
     }
   },
   "author": {

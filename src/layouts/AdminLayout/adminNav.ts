@@ -23,6 +23,8 @@ export const adminPaths = {
   storage: '/admin/storage',
   recommendations: '/admin/recommendations',
   messages: '/admin/messages',
+  supportRequests: '/admin/support-requests',
+  supportRequest: (id: string) => `/admin/support-requests/${id}`,
   notifications: '/admin/notifications',
 }
 
@@ -68,5 +70,6 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
     },
     { to: adminPaths.storage, label: 'admin.nav.storage', permission: 'STORAGE_VIEW' },
     { to: adminPaths.messages, label: 'admin.nav.messages' },
+    { to: adminPaths.supportRequests, label: 'admin.nav.supportRequests' },
   ],
 }

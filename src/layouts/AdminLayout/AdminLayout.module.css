@@ -58,6 +58,18 @@
   color: var(--color-paper);
 }
 
+.navCount {
+  margin-left: auto;
+  min-width: 1.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .navDot {
   width: 10px;
   height: 10px;

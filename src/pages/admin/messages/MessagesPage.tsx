@@ -1,32 +1,20 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
 import { useOutletContext, useSearchParams } from 'react-router'
 import type { User } from '@/features/auth/types'
 import { useRecipients, useSendMessage } from '@/features/messages/queries'
-import { ATTACHMENT_LIMITS, type MessageResult, type Recipient } from '@/features/messages/types'
-import { formatFileSize } from '@/shared/lib/format'
+import type { MessageResult, Recipient } from '@/features/messages/types'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Button, ErrorState, Field, Panel, TextArea, TextInput } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
 import styles from './MessagesPage.module.css'
-import { SupportSettingsPanel } from './SupportSettingsPanel'
+import { AttachmentPicker } from './AttachmentPicker'
+import { attachmentError } from './attachmentError'
 
 const SUBJECT_MAX = 200
 const TEXT_MAX = 5000
 
 const displayName = (recipient: Recipient) => recipient.fullName || recipient.username
-
-function attachmentError(files: File[], t: TFunction) {
-  if (files.length > ATTACHMENT_LIMITS.maxFiles) {
-    return t('admin.messages.tooManyFiles', { count: ATTACHMENT_LIMITS.maxFiles })
-  }
-  const large = files.find((file) => file.size > ATTACHMENT_LIMITS.maxFileSize)
-  if (large) return t('admin.messages.fileTooLarge', { name: large.name })
-  const total = files.reduce((sum, file) => sum + file.size, 0)
-  if (total > ATTACHMENT_LIMITS.maxTotalSize) return t('admin.messages.filesTooLarge')
-  return undefined
-}
 
 export default function MessagesPage() {
   const { t } = useTranslation()
@@ -42,7 +30,6 @@ export default function MessagesPage() {
   const [subject, setSubject] = useState(searchParams.get('subject') ?? '')
   const [text, setText] = useState('')
   const [files, setFiles] = useState<File[]>([])
-  const fileInput = useRef<HTMLInputElement>(null)
   const [touched, setTouched] = useState(false)
   const [result, setResult] = useState<MessageResult | null>(null)
 
@@ -162,49 +149,7 @@ export default function MessagesPage() {
                 />
               )}
             </Field>
-            <div className={styles.attachments}>
-              <input
-                ref={fileInput}
-                type="file"
-                multiple
-                hidden
-                accept={ATTACHMENT_LIMITS.accept}
-                onChange={(event) => {
-                  const added = Array.from(event.target.files ?? [])
-                  setFiles((current) => [...current, ...added])
-                  event.target.value = ''
-                }}
-              />
-              {files.length > 0 && (
-                <ul className={styles.files}>
-                  {files.map((file, index) => (
-                    <li key={`${file.name}-${index}`}>
-                      <span className={styles.fileName}>{file.name}</span>
-                      <span className={styles.meta}>{formatFileSize(file.size)}</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}
-                      >
-                        {t('admin.form.remove')}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={files.length >= ATTACHMENT_LIMITS.maxFiles}
-                  onClick={() => fileInput.current?.click()}
-                >
-                  {t('admin.messages.attach')}
-                </Button>
-                <p className={styles.hint}>{t('admin.messages.attachHint')}</p>
-              </div>
-              {errors.files && <p className={styles.error}>{errors.files}</p>}
-            </div>
+            <AttachmentPicker files={files} onChange={setFiles} error={errors.files} />
             {send.isError && (
               <p className={styles.error} role="alert">
                 {send.error.message}
@@ -218,8 +163,6 @@ export default function MessagesPage() {
           </div>
         </Panel>
       </form>
-
-      {isSuperadmin && <SupportSettingsPanel />}
     </>
   )
 }

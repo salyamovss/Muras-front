@@ -84,6 +84,14 @@ export const router = createBrowserRouter([
         lazy: page(() => import('@/pages/admin/notifications/NotificationsPage')),
       },
       { path: 'messages', lazy: page(() => import('@/pages/admin/messages/MessagesPage')) },
+      {
+        path: 'support-requests',
+        lazy: page(() => import('@/pages/admin/support/SupportRequestsPage')),
+      },
+      {
+        path: 'support-requests/:id',
+        lazy: page(() => import('@/pages/admin/support/SupportRequestPage')),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
