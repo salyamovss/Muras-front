@@ -48,53 +48,19 @@
   color: var(--color-muted);
 }
 
-.categories,
+.block,
 .access {
   margin: var(--space-5) 0 0;
   padding: 0;
   border: 0;
 }
 
-.categories legend,
+.legend,
 .access legend {
   margin-bottom: var(--space-3);
   padding: 0;
   font-size: var(--text-xs);
   font-weight: 600;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-pill);
-  background: #fff;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.chip:has(input:checked) {
-  border-color: var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-.chip:has(input:focus-visible) {
-  box-shadow: var(--focus-ring);
-}
-
-.chip input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
 }
 
 .access {

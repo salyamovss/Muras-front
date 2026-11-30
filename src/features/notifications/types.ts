@@ -4,6 +4,7 @@ export type NotificationType =
   | 'RETURNED'
   | 'DELETION_APPROVED'
   | 'DELETION_REJECTED'
+  | 'UNPUBLISHED'
   | 'REVIEW_REQUESTED'
   | 'DELETION_REQUESTED'
 

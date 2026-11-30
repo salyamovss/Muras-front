@@ -33,6 +33,8 @@ export interface PublicMaterial {
   source: string | null
   rightsHolder: string | null
   yearOrPeriod: string | null
+  placeLatitude?: number | null
+  placeLongitude?: number | null
   categoryIds: string[]
   originalLanguageCode: string | null
   originalTitle: string | null

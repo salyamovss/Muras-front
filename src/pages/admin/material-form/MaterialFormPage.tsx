@@ -10,10 +10,11 @@ import {
 import type { AdminMaterial } from '@/features/admin-materials/types'
 import type { User } from '@/features/auth/types'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
-import { useCategories, useCategoryName } from '@/features/categories/queries'
+import { useCategories } from '@/features/categories/queries'
 import { useCountries, useCountryName } from '@/features/countries/queries'
 import { useOriginalLanguages } from '@/features/languages/queries'
 import type { AccessType } from '@/features/materials/types'
+import type { PlacePoint } from '@/features/places/geocode'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { cx } from '@/shared/lib/cx'
@@ -23,6 +24,8 @@ import { Button, ErrorState, Field, Panel, Select, TextArea, TextInput } from '@
 import { AdminPageHeader } from '../AdminPageHeader'
 import { RemarksPanel } from '../material-detail/RemarksPanel'
 import { FilesSection } from './components/FilesSection'
+import { CategoryPicker } from './components/CategoryPicker'
+import { PlacePicker } from './components/PlacePicker'
 import { VersionCards } from './components/VersionCards'
 import {
   CONTENT_LANGUAGES,
@@ -87,7 +90,6 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   const { data: countries } = useCountries()
   const countryName = useCountryName()
   const { data: categories } = useCategories()
-  const categoryName = useCategoryName()
   const { data: originalLanguages } = useOriginalLanguages()
 
   const title = material ? t('admin.form.editTitle') : t('admin.form.createTitle')
@@ -123,13 +125,23 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     disabled: !editable,
   })
 
-  const toggleCategory = (categoryId: string) =>
-    set(
-      'categoryIds',
-      values.categoryIds.includes(categoryId)
-        ? values.categoryIds.filter((c) => c !== categoryId)
-        : [...values.categoryIds, categoryId],
-    )
+  const setPlace = (
+    point: PlacePoint | null,
+    names: Partial<Record<(typeof CONTENT_LANGUAGES)[number], string>>,
+  ) =>
+    setValues((current) => {
+      const translations = { ...current.translations }
+      for (const code of CONTENT_LANGUAGES) {
+        const name = names[code]
+        if (name) translations[code] = { ...translations[code], placeOfOrigin: name }
+      }
+      return {
+        ...current,
+        placeLatitude: point?.lat ?? null,
+        placeLongitude: point?.lng ?? null,
+        translations,
+      }
+    })
 
   const persist = async () => {
     const request = toSaveRequest(values)
@@ -235,10 +247,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
         {tab === 'original' ? (
           <Panel tone="warm" title={t('admin.form.original')}>
             <div className={styles.grid}>
-              <Field
-                label={t('admin.form.originalLanguage')}
-                hint={t('admin.form.originalLanguageHint')}
-              >
+              <Field label={t('admin.form.originalLanguage')}>
                 {(fieldId) => (
                   <Select
                     id={fieldId}
@@ -305,21 +314,27 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
               {(fieldId) => <TextInput id={fieldId} {...bind('yearOrPeriod')} />}
             </Field>
           </div>
-          <fieldset className={styles.categories} disabled={!editable}>
-            <legend>{t('admin.form.categories')}</legend>
-            <div className={styles.chips}>
-              {categories?.map((category) => (
-                <label key={category.id} className={styles.chip}>
-                  <input
-                    type="checkbox"
-                    checked={values.categoryIds.includes(category.id)}
-                    onChange={() => toggleCategory(category.id)}
-                  />
-                  {categoryName(category)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <div className={styles.block}>
+            <p className={styles.legend}>{t('admin.place.label')}</p>
+            <PlacePicker
+              value={
+                values.placeLatitude != null && values.placeLongitude != null
+                  ? { lat: values.placeLatitude, lng: values.placeLongitude }
+                  : null
+              }
+              disabled={!editable}
+              onChange={setPlace}
+            />
+          </div>
+          <div className={styles.block}>
+            <p className={styles.legend}>{t('admin.form.categories')}</p>
+            <CategoryPicker
+              categories={categories ?? []}
+              value={values.categoryIds}
+              disabled={!editable}
+              onChange={(ids) => set('categoryIds', ids)}
+            />
+          </div>
         </Panel>
 
         <Panel tone="warm" title={t('admin.form.files')}>
@@ -351,18 +366,9 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
                   checked={values.accessType === access}
                   onChange={() => set('accessType', access)}
                 />
-                <span>
-                  <strong>
-                    {access === 'OPEN_ACCESS'
-                      ? t('admin.form.openAccess')
-                      : t('admin.form.readOnly')}
-                  </strong>
-                  <small>
-                    {access === 'OPEN_ACCESS'
-                      ? t('admin.form.openAccessHint')
-                      : t('admin.form.readOnlyHint')}
-                  </small>
-                </span>
+                <strong>
+                  {access === 'OPEN_ACCESS' ? t('admin.form.openAccess') : t('admin.form.readOnly')}
+                </strong>
               </label>
             ))}
           </fieldset>

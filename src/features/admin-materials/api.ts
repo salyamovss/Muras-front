@@ -62,6 +62,18 @@ export const requestDeletion = (id: string, reason: string) =>
 export const approveDeletion = (id: string) =>
   request<AdminMaterial>(`${BASE}/${id}/deletion-request/approve`, { method: 'POST' })
 
+export const unpublishMaterial = (id: string, reason: string) =>
+  request<AdminMaterial>(`${BASE}/${id}/unpublish`, {
+    method: 'POST',
+    body: { reason: reason || null },
+  })
+
+export const restoreMaterial = (id: string) =>
+  request<AdminMaterial>(`${BASE}/${id}/restore`, { method: 'POST' })
+
+export const returnToAuthor = (id: string) =>
+  request<AdminMaterial>(`${BASE}/${id}/return-to-author`, { method: 'POST' })
+
 export const rejectDeletion = (id: string, reason: string) =>
   request<AdminMaterial>(`${BASE}/${id}/deletion-request/reject`, {
     method: 'POST',

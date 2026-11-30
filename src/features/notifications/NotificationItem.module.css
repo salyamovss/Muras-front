@@ -25,23 +25,30 @@
   width: 8px;
   height: 8px;
   margin-top: 0.45em;
+  border: 1.5px solid currentColor;
   border-radius: 50%;
+  background: currentColor;
+}
+
+.dotRead {
+  background: transparent;
+  opacity: 0.6;
 }
 
 .accent {
-  background: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .ok {
-  background: #2c6b43;
+  color: #2c6b43;
 }
 
 .error {
-  background: var(--color-error);
+  color: var(--color-error);
 }
 
 .info {
-  background: #3b5bab;
+  color: #3b5bab;
 }
 
 .body {

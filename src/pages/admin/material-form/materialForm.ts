@@ -21,6 +21,8 @@ export interface MaterialFormValues {
   originalDescription: string
   countryId: string
   yearOrPeriod: string
+  placeLatitude: number | null
+  placeLongitude: number | null
   source: string
   rightsHolder: string
   accessType: AccessType
@@ -43,6 +45,8 @@ export function emptyForm(countryId = ''): MaterialFormValues {
     originalDescription: '',
     countryId,
     yearOrPeriod: '',
+    placeLatitude: null,
+    placeLongitude: null,
     source: '',
     rightsHolder: '',
     accessType: 'OPEN_ACCESS',
@@ -67,6 +71,8 @@ export function formFromMaterial(material: AdminMaterial): MaterialFormValues {
     originalTitle: material.originalTitle ?? '',
     originalDescription: material.originalDescription ?? '',
     yearOrPeriod: material.yearOrPeriod ?? '',
+    placeLatitude: material.placeLatitude ?? null,
+    placeLongitude: material.placeLongitude ?? null,
     source: material.source ?? '',
     rightsHolder: material.rightsHolder ?? '',
     accessType: material.accessType,
@@ -89,6 +95,8 @@ export function toSaveRequest(values: MaterialFormValues): MaterialSaveRequest {
     source: orNull(values.source),
     rightsHolder: orNull(values.rightsHolder),
     yearOrPeriod: orNull(values.yearOrPeriod),
+    placeLatitude: values.placeLatitude,
+    placeLongitude: values.placeLongitude,
     categoryIds: values.categoryIds,
     // The backend rejects a translation without a title, so half-started ones stay local
     translations: CONTENT_LANGUAGES.filter((code) => values.translations[code].title.trim()).map(

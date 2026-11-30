@@ -69,6 +69,7 @@ export const router = createBrowserRouter([
         path: 'published',
         lazy: async () => ({ Component: (await lists()).PublishedMaterialsPage }),
       },
+      { path: 'archive', lazy: async () => ({ Component: (await lists()).ArchivePage }) },
       { path: 'users', lazy: page(() => import('@/pages/admin/users/UsersPage')) },
       {
         path: 'dictionaries',

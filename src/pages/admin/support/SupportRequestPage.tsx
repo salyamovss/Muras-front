@@ -216,11 +216,7 @@ function ReplyForm({ request }: { request: SupportRequest }) {
             />
           )}
         </Field>
-        <Field
-          label={t('admin.messages.text')}
-          error={show(errors.text)}
-          hint={t('admin.support.quoteHint')}
-        >
+        <Field label={t('admin.messages.text')} error={show(errors.text)}>
           {(id) => (
             <TextArea
               id={id}
