@@ -4,7 +4,9 @@
     "description": "An open archive of the cultural, historical and scientific heritage of Central Asia"
   },
   "nav": {
+    "home": "Home",
     "catalog": "Catalogue",
+    "authors": "Authors",
     "countries": "Countries",
     "about": "About",
     "contacts": "Contacts",
@@ -57,9 +59,8 @@
     "title": "Culture and traditional knowledge of Central Asia",
     "lead": "Muras brings together the cultural, historical and scientific heritage of Kyrgyzstan, Kazakhstan, Uzbekistan, Tajikistan and Turkmenistan. Every item is described in Kyrgyz, Russian and English.",
     "searchHint": "For example: “Manas”, “felt”, “Namangan”",
-    "countriesTitle": "Countries of the region",
-    "countriesLead": "Each country’s heritage is collected on its own page, and the catalogue shows them all together.",
-    "latestTitle": "Recently added",
+    "countriesTitle": "Countries",
+    "latestTitle": "Recommended materials",
     "latestEmpty": "Nothing here yet. New items appear once they are reviewed.",
     "allMaterials": "Open the catalogue",
     "formatsTitle": "What the archive holds",
@@ -75,7 +76,6 @@
       "formats": "formats"
     },
     "formatsEyebrow": "Archive sections",
-    "formatsLead": "Every item is reviewed and described in Kyrgyz, Russian and English.",
     "formatDescriptions": {
       "PDF": "Books, manuscripts, articles and studies you can read right on the site.",
       "IMAGE": "Digitised photographs, portraits, household objects and ornaments.",
@@ -83,10 +83,13 @@
       "VIDEO": "Documentary footage of rituals, crafts and celebrations."
     },
     "countriesEyebrow": "Geography of heritage",
-    "latestLead": "The archive keeps growing: new books, photographs and recordings appear once reviewed.",
     "aboutEyebrow": "About Muras",
     "aboutCaption": "Keeping the past for future generations",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "themesEyebrow": "Archive themes",
+    "themesTitle": "Explore by theme",
+    "themesPrev": "Previous theme",
+    "themesNext": "Next theme"
   },
   "footer": {
     "about": "A digital archive of Central Asian heritage.",
@@ -203,5 +206,14 @@
     "tooShort": "Please write at least {{count}} characters",
     "tooMany": "Too many messages. Please try again in an hour.",
     "failed": "The message could not be sent. Please try again later."
+  },
+  "authors": {
+    "eyebrow": "People and voices of the archive",
+    "title": "Authors and keepers of knowledge",
+    "searchPlaceholder": "Find an author, master or organisation…",
+    "alphabet": "First letter of the name",
+    "all": "All",
+    "emptyTitle": "No authors found",
+    "emptyText": "Try another spelling of the name or pick a different letter."
   }
 }

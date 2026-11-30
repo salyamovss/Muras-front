@@ -49,7 +49,7 @@ export function useMaterialTypeCounts() {
     queries: MATERIAL_TYPES.map((type) => ({
       queryKey: [...materialKeys.all, 'count', 'type', type],
       queryFn: ({ signal }: { signal: AbortSignal }) =>
-        fetchPublicMaterials({ materialTypeCode: type }, 0, 1, signal),
+        fetchPublicMaterials({ materialTypeCode: [type] }, 0, 1, signal),
       select: (page: { totalItems: number }) => page.totalItems,
       staleTime: 5 * 60 * 1000,
     })),

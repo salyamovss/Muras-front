@@ -13,6 +13,7 @@ import { AdminPageHeader } from '../AdminPageHeader'
 import table from '../adminTable.module.css'
 import { PasswordModal } from './PasswordModal'
 import { PERMISSIONS } from './permissions'
+import { TemplatesPanel } from './TemplatesPanel'
 import { UserModal } from './UserModal'
 import styles from './UsersPage.module.css'
 
@@ -169,10 +170,13 @@ function UsersList({ me }: { me: User }) {
         )}
       </Panel>
 
+      {me.role === 'SUPERADMIN' && <TemplatesPanel onNotice={setNotice} />}
+
       {(dialog?.type === 'create' || dialog?.type === 'edit') && (
         <UserModal
           user={dialog.type === 'edit' ? dialog.user : undefined}
           isSelf={dialog.type === 'edit' && dialog.user.id === me.id}
+          managerIsSuperadmin={me.role === 'SUPERADMIN'}
           onClose={close}
           onDone={done}
         />

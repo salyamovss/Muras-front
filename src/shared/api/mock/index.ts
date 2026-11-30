@@ -1,4 +1,4 @@
-import type { MaterialFilters, PublicMaterial } from '@/features/materials/types'
+import type { PublicMaterial } from '@/features/materials/types'
 import { ApiError, type Query } from '../http'
 import { handleAdminRequest, publishedMaterials } from './admin'
 import {
@@ -32,17 +32,26 @@ function matchesSearch(material: PublicMaterial, search: string) {
   )
 }
 
+const asList = (value: unknown) =>
+  value === undefined ? [] : ([] as string[]).concat(value as string)
+
 function listMaterials(query: Query = {}) {
-  const filters = query as MaterialFilters
+  const filters = {
+    search: query.search as string | undefined,
+    materialTypeCode: asList(query.materialTypeCode),
+    countryId: asList(query.countryId),
+    categoryId: asList(query.categoryId),
+  }
   const page = Number(query.page ?? 0)
   const size = Number(query.size ?? 12)
 
   let result = publishedMaterials().filter(
     (m) =>
       (!filters.search || matchesSearch(m, filters.search)) &&
-      (!filters.materialTypeCode || m.materialTypeCode === filters.materialTypeCode) &&
-      (!filters.countryId || m.countryId === filters.countryId) &&
-      (!filters.categoryId || m.categoryIds.includes(filters.categoryId)),
+      (!filters.materialTypeCode.length ||
+        filters.materialTypeCode.includes(m.materialTypeCode ?? '')) &&
+      (!filters.countryId.length || filters.countryId.includes(m.countryId ?? '')) &&
+      (!filters.categoryId.length || m.categoryIds.some((id) => filters.categoryId.includes(id))),
   )
 
   result = [...result].sort((a, b) => {
@@ -58,6 +67,38 @@ function listMaterials(query: Query = {}) {
   })
 
   return springPage(result, page, size)
+}
+
+function authorRows(lang: string) {
+  const byName = new Map<
+    string,
+    { name: string; materialsCount: number; countryCode: string | null }
+  >()
+  for (const material of publishedMaterials()) {
+    const name = material.translations.find((t) => t.languageCode === lang)?.authorName?.trim()
+    if (!name) continue
+    const code = publicCountries().find((c) => c.id === material.countryId)?.code ?? null
+    const row = byName.get(name) ?? { name, materialsCount: 0, countryCode: code }
+    row.materialsCount += 1
+    byName.set(name, row)
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, lang))
+}
+
+function listAuthors(query: Query = {}) {
+  const lang = String(query.lang ?? 'ru')
+  const search = String(query.search ?? '').toLocaleLowerCase()
+  const letter = String(query.letter ?? '').toLocaleUpperCase()
+  const rows = authorRows(lang).filter(
+    (a) =>
+      (!search || a.name.toLocaleLowerCase().includes(search)) &&
+      (!letter || a.name.charAt(0).toLocaleUpperCase() === letter),
+  )
+  return springPage(rows, Number(query.page ?? 0), Number(query.size ?? 24))
+}
+
+function authorLetters(lang: string) {
+  return [...new Set(authorRows(lang).map((a) => a.name.charAt(0).toLocaleUpperCase()))].sort()
 }
 
 function suggest(q: string, lang: string) {
@@ -115,6 +156,14 @@ export async function handleMockRequest<T>(
 
   if (method === 'GET' && path === '/api/v1/public/search/suggestions') {
     return suggest(String(query?.q ?? ''), String(query?.lang ?? 'ru')) as T
+  }
+
+  if (method === 'GET' && path === '/api/v1/public/authors') {
+    return listAuthors(query) as T
+  }
+
+  if (method === 'GET' && path === '/api/v1/public/authors/letters') {
+    return authorLetters(String(query?.lang ?? 'ru')) as T
   }
 
   const slugMatch = path.match(/^\/api\/v1\/public\/materials\/(.+)$/)

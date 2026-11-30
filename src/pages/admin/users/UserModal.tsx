@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { defaultPermissions, hasPermission } from '@/features/auth/permissions'
+import {
+  defaultPermissions,
+  ELEVATED_PERMISSIONS,
+  hasPermission,
+} from '@/features/auth/permissions'
 import type { Permission, Role, User } from '@/features/auth/types'
+import { usePermissionTemplates } from '@/features/permission-templates/queries'
 import { useCreateUser, useSaveUser } from '@/features/users/queries'
 import { Button, Field, Modal, Select, TextInput } from '@/shared/ui'
 import { PermissionList } from './PermissionList'
@@ -14,12 +19,15 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 interface UserModalProps {
   user?: User
   isSelf: boolean
+  managerIsSuperadmin: boolean
   onClose: () => void
   onDone: (notice: string) => void
 }
 
-export function UserModal({ user, isSelf, onClose, onDone }: UserModalProps) {
+export function UserModal({ user, isSelf, managerIsSuperadmin, onClose, onDone }: UserModalProps) {
   const { t } = useTranslation()
+  const templates = usePermissionTemplates()
+  const [templateId, setTemplateId] = useState('')
   const create = useCreateUser()
   const save = useSaveUser()
   const mutation = user ? save : create
@@ -45,9 +53,30 @@ export function UserModal({ user, isSelf, onClose, onDone }: UserModalProps) {
   const valid = Object.values(errors).every((error) => !error)
   const show = (error?: string) => (touched ? error : undefined)
 
+  // Superadmin sections stay as they are when an admin manager edits someone
+  const keepElevated = (next: Permission[]) =>
+    managerIsSuperadmin
+      ? next
+      : [
+          ...next.filter((p) => !ELEVATED_PERMISSIONS.includes(p)),
+          ...permissions.filter((p) => ELEVATED_PERMISSIONS.includes(p)),
+        ]
+
   const changeRole = (next: Role) => {
     setRole(next)
-    setPermissions(defaultPermissions(next))
+    setTemplateId('')
+    setPermissions(keepElevated(defaultPermissions(next)))
+  }
+
+  const applyTemplate = (id: string) => {
+    setTemplateId(id)
+    const template = templates.data?.find((item) => item.id === id)
+    if (template) setPermissions(keepElevated(template.permissions))
+  }
+
+  const changePermissions = (next: Permission[]) => {
+    setTemplateId('')
+    setPermissions(next)
   }
 
   const submit = (event: FormEvent) => {
@@ -174,11 +203,31 @@ export function UserModal({ user, isSelf, onClose, onDone }: UserModalProps) {
           )}
         </Field>
 
+        {!isSelf && templates.data && templates.data.length > 0 && (
+          <Field label={t('admin.templates.apply')} hint={t('admin.templates.applyHint')}>
+            {(id) => (
+              <Select
+                id={id}
+                value={templateId}
+                onChange={(event) => applyTemplate(event.target.value)}
+              >
+                <option value="">{t('admin.templates.choose')}</option>
+                {templates.data.map((template) => (
+                  <option key={template.id} value={template.id}>
+                    {template.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        )}
+
         <PermissionList
           value={permissions}
           disabled={isSelf}
+          lockElevated={!managerIsSuperadmin}
           hint={isSelf ? t('admin.users.selfNote') : t('admin.users.permissionsHint')}
-          onChange={setPermissions}
+          onChange={changePermissions}
         />
 
         {mutation.isError && <p className={styles.error}>{mutation.error.message}</p>}

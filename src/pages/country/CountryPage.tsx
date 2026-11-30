@@ -121,7 +121,11 @@ export default function CountryPage() {
             {t('countryPage.materials')}
           </h2>
           {country && (
-            <MaterialBrowser key={country.id} fixed={{ countryId: country.id }} hideCountryFilter />
+            <MaterialBrowser
+              key={country.id}
+              fixed={{ countryId: [country.id] }}
+              hideCountryFilter
+            />
           )}
         </section>
       </Container>

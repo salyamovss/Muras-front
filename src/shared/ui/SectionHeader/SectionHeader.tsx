@@ -10,6 +10,7 @@ interface SectionHeaderProps {
   action?: ReactNode
   as?: 'h1' | 'h2'
   tone?: 'light' | 'dark'
+  align?: 'start' | 'center'
 }
 
 export function SectionHeader({
@@ -20,9 +21,16 @@ export function SectionHeader({
   action,
   as: Heading = 'h2',
   tone = 'light',
+  align = 'start',
 }: SectionHeaderProps) {
   return (
-    <div className={cx(styles.header, tone === 'dark' && styles.dark)}>
+    <div
+      className={cx(
+        styles.header,
+        tone === 'dark' && styles.dark,
+        align === 'center' && styles.center,
+      )}
+    >
       <div>
         {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
         <Heading id={id} className={cx(styles.title, Heading === 'h1' && styles.pageTitle)}>

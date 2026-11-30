@@ -25,6 +25,7 @@ export function Footer() {
           <nav className={styles.column} aria-label={t('footer.resources')}>
             <h2>{t('footer.resources')}</h2>
             <Link to={routes.catalog}>{t('nav.catalog')}</Link>
+            <Link to={routes.authors}>{t('nav.authors')}</Link>
             <Link to={routes.countries}>{t('nav.countries')}</Link>
           </nav>
 

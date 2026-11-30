@@ -16,10 +16,10 @@ export function FormatsSection() {
     <section className={styles.section} aria-labelledby="formats-title">
       <Container>
         <SectionHeader
+          align="center"
           id="formats-title"
           eyebrow={t('home.formatsEyebrow')}
           title={t('home.formatsTitle')}
-          lead={t('home.formatsLead')}
         />
         <ul className={styles.list}>
           {MATERIAL_TYPES.map((type) => (

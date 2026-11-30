@@ -1,3 +1,4 @@
+import type { PermissionTemplate } from '@/features/permission-templates/types'
 import type {
   AdminMaterial,
   MaterialSaveRequest,
@@ -56,7 +57,15 @@ export const users: User[] = [
     fullName: 'Айдана Исмаилова',
     email: 'a.ismailova@example.org',
     role: 'SUPERADMIN',
-    permissions: ['MATERIAL_EDIT', 'MATERIAL_SUBMIT', 'REQUEST_HISTORY_VIEW', 'USER_MANAGE'],
+    permissions: [
+      'MATERIAL_EDIT',
+      'MATERIAL_SUBMIT',
+      'REQUEST_HISTORY_VIEW',
+      'USER_MANAGE',
+      'DICTIONARY_MANAGE',
+      'RECOMMENDATION_MANAGE',
+      'STORAGE_VIEW',
+    ],
     enabled: true,
     createdAt: '2026-09-01T09:00:00Z',
   },
@@ -412,7 +421,9 @@ export function handleAdminRequest(
         })),
       )
     }
-    const { recipientIds } = body as { recipientIds: string[] }
+    // the multipart body carries the message as a Blob, which can't be read synchronously here
+    const recipientIds =
+      body instanceof FormData ? [] : (body as { recipientIds: string[] }).recipientIds
     const chosen = recipientIds.length
       ? recipients.filter((u) => recipientIds.includes(u.id))
       : recipients
@@ -447,8 +458,48 @@ export function handleAdminRequest(
     return ok(page(items, query))
   }
 
+  if (path === '/api/v1/public/recommendations' && method === 'GET') {
+    const published = publishedMaterials()
+    const chosen = recommendedIds
+      .map((id) => published.find((m) => m.id === id))
+      .filter((m) => m !== undefined)
+    const list = chosen.length
+      ? chosen
+      : [...published].sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
+    return ok(list.slice(0, Number(query.limit ?? 8)))
+  }
+
+  if (path.startsWith('/api/v1/permission-templates')) {
+    requireUser()
+    const id = path.split('/')[4]
+    if (method === 'GET') return ok(templates)
+    if (method === 'DELETE') {
+      templates = templates.filter((item) => item.id !== id)
+      return ok()
+    }
+    const saved = {
+      ...(body as Omit<PermissionTemplate, 'id' | 'updatedAt'>),
+      id: id ?? crypto.randomUUID(),
+      updatedAt: new Date().toISOString(),
+    }
+    templates = id
+      ? templates.map((item) => (item.id === id ? saved : item))
+      : [...templates, saved]
+    return ok(saved)
+  }
+
+  if (path === '/api/v1/recommendations') {
+    if (!requireUser().permissions?.includes('RECOMMENDATION_MANAGE')) {
+      throw new ApiError(403, { message: 'Access denied' })
+    }
+    if (method === 'PUT') recommendedIds = [...(body as { materialIds: string[] }).materialIds]
+    return ok(recommendedIds.map((id) => store.find((m) => m.id === id)).filter(Boolean))
+  }
+
   if (method === 'GET' && path === '/api/v1/storage') {
-    if (requireUser().role !== 'SUPERADMIN') throw new ApiError(403, { message: 'Access denied' })
+    if (!requireUser().permissions?.includes('STORAGE_VIEW')) {
+      throw new ApiError(403, { message: 'Access denied' })
+    }
     return ok(storageUsage())
   }
 
@@ -621,6 +672,18 @@ export function handleAdminRequest(
 
   return { handled: false }
 }
+
+let recommendedIds: string[] = []
+
+let templates: PermissionTemplate[] = [
+  {
+    id: 'template-admin',
+    name: 'Администратор',
+    description: 'Создаёт материалы и отправляет их на проверку',
+    permissions: ['MATERIAL_EDIT', 'MATERIAL_SUBMIT', 'REQUEST_HISTORY_VIEW'],
+    updatedAt: '2026-11-30T09:00:00Z',
+  },
+]
 
 export function publishedMaterials(): PublicMaterial[] {
   return store

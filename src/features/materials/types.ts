@@ -46,9 +46,9 @@ export type MaterialSort = 'relevance' | 'newest' | 'oldest' | 'title'
 
 export interface MaterialFilters {
   search?: string
-  materialTypeCode?: MaterialTypeCode
-  countryId?: string
-  categoryId?: string
+  materialTypeCode?: MaterialTypeCode[]
+  countryId?: string[]
+  categoryId?: string[]
   sort?: MaterialSort
 }
 
