@@ -248,5 +248,5 @@ function Stat({ label, value, hint }: { label: string; value?: string | null; hi
 }
 
 export default function StoragePage() {
-  return <RequireAuth roles={['SUPERADMIN']}>{() => <Storage />}</RequireAuth>
+  return <RequireAuth permission="STORAGE_VIEW">{() => <Storage />}</RequireAuth>
 }
