@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
+import { ApiError } from '@/shared/api/http'
 import { fetchCurrentUser, login, logout } from './api'
 import { tokenStorage } from './tokenStorage'
 import './session'
@@ -17,9 +18,19 @@ export function useCurrentUser() {
 
   return useQuery({
     queryKey: meKey,
-    queryFn: ({ signal }) => fetchCurrentUser(signal),
-    enabled: Boolean(tokenStorage.get()),
+    queryFn: async ({ signal }) => {
+      try {
+        return await fetchCurrentUser(signal)
+      } catch (error) {
+        // a token the server no longer accepts would bounce between the panel and the login page
+        if (error instanceof ApiError && error.status === 401) tokenStorage.set(null)
+        throw error
+      }
+    },
+    enabled: useSignedIn(),
     staleTime: 5 * 60 * 1000,
+    retry: (failures, error) =>
+      !(error instanceof ApiError && error.status === 401) && failures < 2,
   })
 }
 
@@ -47,4 +58,8 @@ export function useLogout() {
 
 export function isSignedIn() {
   return Boolean(tokenStorage.get())
+}
+
+export function useSignedIn() {
+  return useSyncExternalStore(tokenStorage.subscribe, isSignedIn)
 }

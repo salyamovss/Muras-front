@@ -4,7 +4,7 @@ import { Navigate, useLocation } from 'react-router'
 import { ApiError } from '@/shared/api/http'
 import { ErrorState } from '@/shared/ui'
 import { hasPermission } from '../permissions'
-import { isSignedIn, useCurrentUser } from '../queries'
+import { useCurrentUser, useSignedIn } from '../queries'
 import type { Permission, Role, User } from '../types'
 import styles from './RequireAuth.module.css'
 
@@ -17,6 +17,7 @@ interface RequireAuthProps {
 export function RequireAuth({ roles, permission, children }: RequireAuthProps) {
   const { t } = useTranslation()
   const location = useLocation()
+  const signedIn = useSignedIn()
   const { data: user, isPending, isError, error, refetch } = useCurrentUser()
 
   const toLogin = (
@@ -26,7 +27,7 @@ export function RequireAuth({ roles, permission, children }: RequireAuthProps) {
     />
   )
 
-  if (!isSignedIn()) return toLogin
+  if (!signedIn) return toLogin
   if (isError) {
     if (error instanceof ApiError && error.status === 401) return toLogin
     return <ErrorState onRetry={() => void refetch()} />
