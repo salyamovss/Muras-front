@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useFromHere } from '@/features/admin-materials/backLink'
 import type { RequestScope } from '@/features/admin-materials/api'
 import { useReviewRequests } from '@/features/admin-materials/queries'
 import type {
@@ -167,6 +168,7 @@ function RequestsTable({
   showRequester: boolean
 }) {
   const { t } = useTranslation()
+  const fromHere = useFromHere()
   const language = useUiLanguage()
 
   return (
@@ -187,7 +189,11 @@ function RequestsTable({
             return (
               <tr key={item.id}>
                 <td className={table.titleCell}>
-                  <Link to={adminPaths.material(item.materialId)} className={table.title}>
+                  <Link
+                    to={adminPaths.material(item.materialId)}
+                    state={fromHere}
+                    className={table.title}
+                  >
                     {pickName(item.materialTitles, language) || t('admin.materials.untitled')}
                   </Link>
                   {item.materialTypeCode && (

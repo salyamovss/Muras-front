@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useOutletContext, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router'
 import { canOwnerEdit, canSuperadminEdit } from '@/features/admin-materials/lib'
 import {
   useAdminMaterial,
@@ -79,6 +79,7 @@ interface MaterialFormProps {
 function MaterialForm({ material, initial }: MaterialFormProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
   const user = useOutletContext<User>()
   const language = useUiLanguage()
   const [values, setValues] = useState(initial)
@@ -162,7 +163,8 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     const saved = await persist()
     if (!saved) return
     setNotice({ kind: 'ok', text: t('admin.form.saved') })
-    if (!material) navigate(adminPaths.editMaterial(saved.id), { replace: true })
+    if (!material)
+      navigate(adminPaths.editMaterial(saved.id), { replace: true, state: location.state })
   }
 
   const missingLabels = (keys: string[]) =>
@@ -190,7 +192,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     if (!saved) return
     try {
       await action.mutateAsync({ type: 'submit', id: saved.id })
-      navigate(adminPaths.material(saved.id))
+      navigate(adminPaths.material(saved.id), { state: location.state })
     } catch (error) {
       setNotice({ kind: 'error', text: (error as Error).message || t('admin.common.error') })
     }
@@ -225,7 +227,9 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
           {material && (
             <>
               <span aria-hidden="true">/</span>
-              <Link to={adminPaths.material(material.id)}>{t('admin.materials.view')}</Link>
+              <Link to={adminPaths.material(material.id)} state={location.state}>
+                {t('admin.materials.view')}
+              </Link>
             </>
           )}
         </nav>

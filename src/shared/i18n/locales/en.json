@@ -359,7 +359,10 @@
       "requestDeletion": "Removal request sent",
       "approveDeletion": "Material removed from the site",
       "rejectDeletion": "Material stays published",
-      "delete": "Material deleted"
+      "delete": "Material deleted",
+      "unpublish": "Material removed from the site and moved to the archive",
+      "restore": "Material published again",
+      "returnToAuthor": "Material returned to the author"
     },
     "common": {
       "confirm": "Confirm",

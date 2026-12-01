@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useFromHere } from '@/features/admin-materials/backLink'
 import type { AdminMaterial } from '@/features/admin-materials/types'
 import { usePublicMaterials } from '@/features/materials/queries'
 import type { MaterialTypeCode, PublicMaterial } from '@/features/materials/types'
@@ -38,6 +39,7 @@ const fromPublic = (material: PublicMaterial): Item => ({ ...material, isPublic:
 
 function Recommendations() {
   const { t } = useTranslation()
+  const fromHere = useFromHere()
   const language = useUiLanguage()
   useDocumentTitle(t('admin.recommendations.title'))
 
@@ -108,7 +110,11 @@ function Recommendations() {
                 <li key={material.id} className={styles.item}>
                   <span className={styles.position}>{index + 1}</span>
                   <span className={styles.info}>
-                    <Link to={adminPaths.material(material.id)} className={styles.title}>
+                    <Link
+                      to={adminPaths.material(material.id)}
+                      state={fromHere}
+                      className={styles.title}
+                    >
                       {title(material)}
                     </Link>
                     <span className={styles.meta}>
