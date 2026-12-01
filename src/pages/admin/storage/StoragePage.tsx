@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useFromHere } from '@/features/admin-materials/backLink'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { canSuperadminEdit } from '@/features/admin-materials/lib'
 import { usePurge, useStorageUsage } from '@/features/storage/queries'
@@ -260,6 +261,7 @@ interface LargestFilesProps {
 
 function LargestFiles({ files, canManage, onDelete }: LargestFilesProps) {
   const { t } = useTranslation()
+  const fromHere = useFromHere()
   const language = useUiLanguage()
 
   return (
@@ -285,7 +287,11 @@ function LargestFiles({ files, canManage, onDelete }: LargestFilesProps) {
                   {file.materialDeleted ? (
                     <span className={table.title}>{title}</span>
                   ) : (
-                    <Link to={adminPaths.material(file.materialId)} className={table.title}>
+                    <Link
+                      to={adminPaths.material(file.materialId)}
+                      state={fromHere}
+                      className={table.title}
+                    >
                       {title}
                     </Link>
                   )}

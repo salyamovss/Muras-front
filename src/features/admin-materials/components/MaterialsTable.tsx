@@ -5,6 +5,7 @@ import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { formatDate } from '@/shared/lib/format'
 import { Icon } from '@/shared/ui'
+import { useFromHere } from '../backLink'
 import { adminMaterialTitle } from '../lib'
 import type { AdminMaterial } from '../types'
 import { StatusBadge } from './StatusBadge'
@@ -33,6 +34,7 @@ export function MaterialsTable({
   selection,
 }: MaterialsTableProps) {
   const { t } = useTranslation()
+  const fromHere = useFromHere()
   const language = useUiLanguage()
   const selectable = selection ? materials.filter(selection.canSelect).map((m) => m.id) : []
   const allSelected =
@@ -85,7 +87,7 @@ export function MaterialsTable({
                 </td>
               )}
               <td className={styles.titleCell}>
-                <Link to={linkTo(material)} className={styles.title}>
+                <Link to={linkTo(material)} state={fromHere} className={styles.title}>
                   {adminMaterialTitle(material, language) || t('admin.materials.untitled')}
                 </Link>
                 {material.slug && isOnSite(material) && (

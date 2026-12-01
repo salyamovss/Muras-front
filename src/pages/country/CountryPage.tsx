@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { useCategories, useCategoryName } from '@/features/categories/queries'
 import {
   countrySlug,
@@ -33,11 +33,6 @@ export default function CountryPage() {
         <ErrorState onRetry={() => void refetch()} />
       </Container>
     )
-  }
-
-  if (!slug && countries) {
-    const fallback = countries.find((c) => c.defaultCountry) ?? countries[0]
-    return fallback ? <Navigate to={routes.country(countrySlug(fallback))} replace /> : null
   }
 
   if (!isPending && !country) {

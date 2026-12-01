@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useOutletContext, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router'
 import { openAdminFile } from '@/features/admin-materials/api'
+import { useBackPath } from '@/features/admin-materials/backLink'
 import { StatusBadge } from '@/features/admin-materials/components/StatusBadge'
 import { adminMaterialTitle, canOwnerEdit, canSuperadminEdit } from '@/features/admin-materials/lib'
 import {
@@ -55,6 +56,7 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
   const { t } = useTranslation()
   const user = useOutletContext<User>()
   const navigate = useNavigate()
+  const location = useLocation()
   const language = useUiLanguage()
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [done, setDone] = useState<string | null>(null)
@@ -84,7 +86,7 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
       },
     })
 
-  const backPath = isSuperadmin ? adminPaths.review : adminPaths.myMaterials
+  const backPath = useBackPath(isSuperadmin ? adminPaths.review : adminPaths.myMaterials)
   const siteSlug = status === 'PUBLISHED' || status === 'DELETE_REQUESTED' ? material.slug : null
 
   return (
@@ -167,7 +169,11 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
         <span className={styles.spacer} />
 
         {isSuperadmin && canSuperadminEdit(material) && (
-          <ButtonLink to={adminPaths.editMaterial(material.id)} variant="secondary">
+          <ButtonLink
+            to={adminPaths.editMaterial(material.id)}
+            state={location.state}
+            variant="secondary"
+          >
             {t('admin.materials.edit')}
           </ButtonLink>
         )}
@@ -177,7 +183,11 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
             <Button variant="ghost" onClick={() => setDialog('delete')}>
               {t('admin.detail.delete')}
             </Button>
-            <ButtonLink to={adminPaths.editMaterial(material.id)} variant="secondary">
+            <ButtonLink
+              to={adminPaths.editMaterial(material.id)}
+              state={location.state}
+              variant="secondary"
+            >
               {t('admin.materials.edit')}
             </ButtonLink>
             <Button

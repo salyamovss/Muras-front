@@ -128,7 +128,6 @@ export function ThemesSection() {
                           src={cover}
                           alt=""
                           draggable={false}
-                          loading="lazy"
                           onError={() => setBrokenCovers((ids) => [...ids, category.id])}
                         />
                       ) : (

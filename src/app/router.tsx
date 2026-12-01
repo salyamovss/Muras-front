@@ -4,6 +4,7 @@ import { PublicLayout } from '@/layouts/PublicLayout/PublicLayout'
 import CatalogPage from '@/pages/catalog/CatalogPage'
 import AuthorPage from '@/pages/author/AuthorPage'
 import AuthorsPage from '@/pages/authors/AuthorsPage'
+import CountriesPage from '@/pages/countries/CountriesPage'
 import CountryPage from '@/pages/country/CountryPage'
 import HomePage from '@/pages/home/HomePage'
 import { AboutPage, ContactsPage, TermsPage } from '@/pages/info/InfoPage'
@@ -24,13 +25,17 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'catalog', element: <CatalogPage /> },
       { path: 'materials/:slug', element: <MaterialPage /> },
-      { path: 'countries', element: <CountryPage /> },
+      { path: 'countries', element: <CountriesPage /> },
       { path: 'countries/:slug', element: <CountryPage /> },
       { path: 'authors', element: <AuthorsPage /> },
       { path: 'authors/:name', element: <AuthorPage /> },
       { path: 'about', element: <AboutPage /> },
       { path: 'contacts', element: <ContactsPage /> },
-      { path: 'support', lazy: page(() => import('@/pages/info/SupportPage')) },
+      {
+        path: 'support',
+        hydrateFallbackElement: <></>,
+        lazy: page(() => import('@/pages/info/SupportPage')),
+      },
       { path: 'terms', element: <TermsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

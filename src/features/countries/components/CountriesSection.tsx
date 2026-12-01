@@ -1,18 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import {
-  countrySlug,
-  useCountries,
-  useCountryMaterialCounts,
-  useCountryName,
-} from '@/features/countries/queries'
 import { routes } from '@/shared/config/routes'
 import { Container, Ornament, SectionHeader, Skeleton } from '@/shared/ui'
+import { countrySlug, useCountries, useCountryMaterialCounts, useCountryName } from '../queries'
 import styles from './CountriesSection.module.css'
 
 const TONES = ['ink', 'moss', 'clay', 'sand', 'dusk'] as const
 
-export function CountriesSection() {
+// On the home page it is one of the sections, on /countries it is the whole page
+export function CountriesSection({ asPage = false }: { asPage?: boolean }) {
   const { t } = useTranslation()
   const { data: countries } = useCountries()
   const counts = useCountryMaterialCounts(countries)
@@ -23,7 +19,12 @@ export function CountriesSection() {
   return (
     <section className={styles.section} aria-labelledby="countries-title">
       <Container>
-        <SectionHeader align="center" id="countries-title" title={t('home.countriesTitle')} />
+        <SectionHeader
+          as={asPage ? 'h1' : 'h2'}
+          align="center"
+          id="countries-title"
+          title={t(asPage ? 'countryPage.title' : 'home.countriesTitle')}
+        />
         <ul className={styles.list}>
           {countries
             ? countries.map((country, index) => {

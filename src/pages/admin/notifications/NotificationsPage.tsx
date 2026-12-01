@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { useFromHere } from '@/features/admin-materials/backLink'
 import { NotificationItem } from '@/features/notifications/NotificationItem'
 import { useMarkAllRead, useMarkRead, useNotifications } from '@/features/notifications/queries'
 import type { AdminNotification } from '@/features/notifications/types'
@@ -14,6 +15,7 @@ const PAGE_SIZE = 20
 
 export default function NotificationsPage() {
   const { t } = useTranslation()
+  const fromHere = useFromHere()
   const navigate = useNavigate()
   const [page, setPage] = useState(1)
   const { data, isError, refetch } = useNotifications(page - 1, PAGE_SIZE)
@@ -23,7 +25,8 @@ export default function NotificationsPage() {
 
   const open = (notification: AdminNotification) => {
     if (!notification.read) markRead.mutate(notification.id)
-    if (notification.materialId) navigate(adminPaths.material(notification.materialId))
+    if (notification.materialId)
+      navigate(adminPaths.material(notification.materialId), { state: fromHere })
   }
 
   return (
