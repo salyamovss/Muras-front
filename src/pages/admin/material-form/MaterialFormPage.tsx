@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react'
+import { useState, type ChangeEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router'
 import { canOwnerEdit, canSuperadminEdit } from '@/features/admin-materials/lib'
@@ -15,6 +15,7 @@ import { useCountries, useCountryName } from '@/features/countries/queries'
 import { useOriginalLanguages } from '@/features/languages/queries'
 import type { AccessType } from '@/features/materials/types'
 import type { PlacePoint } from '@/features/places/geocode'
+import { useTranslateTexts, useTranslationEnabled } from '@/features/translation/queries'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { cx } from '@/shared/lib/cx'
@@ -26,17 +27,22 @@ import { RemarksPanel } from '../material-detail/RemarksPanel'
 import { FilesSection } from './components/FilesSection'
 import { CategoryPicker } from './components/CategoryPicker'
 import { PlacePicker } from './components/PlacePicker'
+import { TranslateBar, type TranslateState } from './components/TranslateBar'
 import { VersionCards } from './components/VersionCards'
 import {
+  applyTranslations,
   CONTENT_LANGUAGES,
   emptyForm,
   formFromMaterial,
+  hasTextToTranslate,
   isMainLanguage,
   isOriginalComplete,
   isTranslationComplete,
   missingForSubmit,
   toSaveRequest,
+  translationPlan,
   type MaterialFormValues,
+  type TranslationSource,
   type TranslationValues,
 } from './materialForm'
 import styles from './MaterialFormPage.module.css'
@@ -86,6 +92,10 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   const [tab, setTab] = useState<string>(CONTENT_LANGUAGES.includes(language) ? language : 'ru')
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
 
+  const translationEnabled = useTranslationEnabled()
+  const translate = useTranslateTexts()
+  const [translateState, setTranslateState] = useState<TranslateState>({ kind: 'idle' })
+
   const save = useSaveMaterial()
   const action = useMaterialAction()
   const { data: countries } = useCountries()
@@ -101,7 +111,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   )
   const editable = !material || canOwnerEdit(material) || reviewerEdit
   const files = material?.files ?? []
-  const busy = save.isPending || action.isPending
+  const busy = save.isPending || action.isPending || translate.isPending
 
   const set = <K extends keyof MaterialFormValues>(key: K, value: MaterialFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }))
@@ -143,6 +153,41 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
         translations,
       }
     })
+
+  const runTranslation = async (from: TranslationSource, overwrite: boolean) => {
+    if (!hasTextToTranslate(values, from)) {
+      setTranslateState({ kind: 'empty' })
+      return
+    }
+    const plan = translationPlan(values, from, overwrite)
+    if (plan.targetLanguages.length === 0) {
+      setTranslateState({ kind: 'confirm' })
+      return
+    }
+    try {
+      const result = await translate.mutateAsync(plan)
+      setValues((current) => applyTranslations(current, result.translations, overwrite))
+      setTranslateState({ kind: 'done', languages: plan.targetLanguages })
+    } catch {
+      setTranslateState({ kind: 'error', message: t('admin.translate.failed') })
+    }
+  }
+
+  const translateBar = (from: TranslationSource) =>
+    translationEnabled && editable ? (
+      <TranslateBar
+        targets={CONTENT_LANGUAGES.filter((code) => code !== from)}
+        state={translateState}
+        busy={translate.isPending}
+        onTranslate={(overwrite) => void runTranslation(from, overwrite)}
+        onCancel={() => setTranslateState({ kind: 'idle' })}
+      />
+    ) : null
+
+  const selectTab = (next: string) => {
+    setTab(next)
+    setTranslateState({ kind: 'idle' })
+  }
 
   const persist = async () => {
     const request = toSaveRequest(values)
@@ -245,7 +290,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
         <RemarksPanel material={material} editable={false} />
       )}
 
-      <VersionCards cards={cards} current={tab} onSelect={setTab} />
+      <VersionCards cards={cards} current={tab} onSelect={selectTab} />
 
       <div className={styles.sections}>
         {tab === 'original' ? (
@@ -275,7 +320,8 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
                 })}
               </p>
             ) : (
-              <div className={styles.stack}>
+              <div className={cx(styles.stack, styles.spaced)}>
+                {translateBar('original')}
                 <Field label={t('admin.form.title')}>
                   {(fieldId) => <TextInput id={fieldId} {...bind('originalTitle')} />}
                 </Field>
@@ -292,6 +338,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
             values={values.translations[tab as (typeof CONTENT_LANGUAGES)[number]]}
             onChange={setTranslation}
             disabled={!editable}
+            toolbar={translateBar(tab as (typeof CONTENT_LANGUAGES)[number])}
           />
         )}
 
@@ -417,16 +464,18 @@ interface TranslationPanelProps {
   code: (typeof CONTENT_LANGUAGES)[number]
   values: TranslationValues
   disabled: boolean
+  toolbar?: ReactNode
   onChange: (
     code: (typeof CONTENT_LANGUAGES)[number],
     field: keyof TranslationValues,
   ) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
 }
 
-function TranslationPanel({ code, values, disabled, onChange }: TranslationPanelProps) {
+function TranslationPanel({ code, values, disabled, toolbar, onChange }: TranslationPanelProps) {
   const { t } = useTranslation()
   return (
     <Panel tone="warm" title={t('admin.form.version', { language: t(`languages.${code}`) })}>
+      {toolbar}
       <div className={styles.stack} lang={code}>
         <Field label={t('admin.form.title')}>
           {(id) => (
