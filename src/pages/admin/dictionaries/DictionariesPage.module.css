@@ -75,18 +75,28 @@
 }
 
 .coverPreview,
-.coverEmpty {
+.coverEmpty,
+.coverPreviewWide,
+.coverEmptyWide {
   width: 120px;
   height: 132px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
 
-.coverPreview {
+.coverPreviewWide,
+.coverEmptyWide {
+  width: 176px;
+  height: 132px;
+}
+
+.coverPreview,
+.coverPreviewWide {
   object-fit: cover;
 }
 
-.coverEmpty {
+.coverEmpty,
+.coverEmptyWide {
   display: grid;
   place-items: center;
   padding: var(--space-2);

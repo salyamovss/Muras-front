@@ -28,6 +28,7 @@ export async function fetchDictionary(
       visible: item.visible,
       materialsCount: item.materialsCount,
       isDefault: item.defaultCountry,
+      coverVersion: item.coverVersion,
     }))
   }
   if (kind === 'categories') {
@@ -80,14 +81,21 @@ export function makeDefaultCountry(id: string) {
   return request(`${bases.countries}/${id}/default`, { method: 'PUT' })
 }
 
-export function uploadCategoryCover(id: string, file: File) {
+export type CoverKind = 'countries' | 'categories'
+
+export function uploadCover(kind: CoverKind, id: string, file: File) {
   const body = new FormData()
   body.append('file', file)
-  return request<DictionaryCategory>(`${bases.categories}/${id}/cover`, { method: 'PUT', body })
+  return request<{ coverVersion: number | null }>(`${bases[kind]}/${id}/cover`, {
+    method: 'PUT',
+    body,
+  })
 }
 
-export function deleteCategoryCover(id: string) {
-  return request<DictionaryCategory>(`${bases.categories}/${id}/cover`, { method: 'DELETE' })
+export function deleteCover(kind: CoverKind, id: string) {
+  return request<{ coverVersion: number | null }>(`${bases[kind]}/${id}/cover`, {
+    method: 'DELETE',
+  })
 }
 
 export function fetchMaterialTypes(signal?: AbortSignal) {

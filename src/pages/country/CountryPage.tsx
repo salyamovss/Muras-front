@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useCategories, useCategoryName } from '@/features/categories/queries'
+import { countryCoverUrl } from '@/features/countries/api'
 import {
   countrySlug,
   useCountries,
@@ -23,6 +25,7 @@ export default function CountryPage() {
   const countryName = useCountryName()
   const { data: categories } = useCategories()
   const categoryName = useCategoryName()
+  const [brokenCover, setBrokenCover] = useState<string | null>(null)
 
   const country = countries?.find((c) => countrySlug(c) === slug)
   useDocumentTitle(country ? countryName(country) : t('nav.countries'))
@@ -46,6 +49,10 @@ export default function CountryPage() {
 
   const count = country ? counts[country.id] : undefined
   const activeCategory = params.get('category')
+  const cover =
+    country?.coverVersion && brokenCover !== country.id
+      ? countryCoverUrl(country.id, country.coverVersion)
+      : null
 
   return (
     <div className={styles.page}>
@@ -71,8 +78,21 @@ export default function CountryPage() {
           </nav>
         )}
 
-        <section className={styles.hero} aria-labelledby="country-title">
-          <Ornament className={styles.pattern} />
+        <section
+          className={cx(styles.hero, cover && styles.withPhoto)}
+          aria-labelledby="country-title"
+        >
+          {cover ? (
+            <img
+              key={cover}
+              className={styles.photo}
+              src={cover}
+              alt=""
+              onError={() => setBrokenCover(country?.id ?? null)}
+            />
+          ) : (
+            <Ornament className={styles.pattern} />
+          )}
           <div className={styles.heroContent}>
             {country ? (
               <h2 id="country-title" className={styles.title}>

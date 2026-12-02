@@ -5,4 +5,5 @@ export interface Country {
   code: string
   names: LocalizedNames
   defaultCountry: boolean
+  coverVersion?: number | null
 }

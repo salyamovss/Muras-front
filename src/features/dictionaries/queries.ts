@@ -23,15 +23,15 @@ export function useMaterialTypes() {
   })
 }
 
-export function useCategoryCover() {
+export function useCover(kind: api.CoverKind) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, file }: { id: string; file: File | null }) =>
-      file ? api.uploadCategoryCover(id, file) : api.deleteCategoryCover(id),
+      file ? api.uploadCover(kind, id, file) : api.deleteCover(kind, id),
     onSuccess: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['dictionaries', 'categories'] }),
-        queryClient.invalidateQueries({ queryKey: ['categories'] }),
+        queryClient.invalidateQueries({ queryKey: ['dictionaries', kind] }),
+        queryClient.invalidateQueries({ queryKey: [publicKeys[kind]] }),
       ]),
   })
 }
