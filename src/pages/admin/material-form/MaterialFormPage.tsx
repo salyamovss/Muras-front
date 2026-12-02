@@ -15,7 +15,8 @@ import { useCountries, useCountryName } from '@/features/countries/queries'
 import { useOriginalLanguages } from '@/features/languages/queries'
 import type { AccessType } from '@/features/materials/types'
 import type { PlacePoint } from '@/features/places/geocode'
-import { useTranslateTexts, useTranslationEnabled } from '@/features/translation/queries'
+import { useTranslateTexts, useTranslationAvailability } from '@/features/translation/queries'
+import { ApiError } from '@/shared/api/http'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { cx } from '@/shared/lib/cx'
@@ -92,7 +93,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   const [tab, setTab] = useState<string>(CONTENT_LANGUAGES.includes(language) ? language : 'ru')
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
 
-  const translationEnabled = useTranslationEnabled()
+  const translationAvailability = useTranslationAvailability()
   const translate = useTranslateTexts()
   const [translateState, setTranslateState] = useState<TranslateState>({ kind: 'idle' })
 
@@ -168,16 +169,32 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
       const result = await translate.mutateAsync(plan)
       setValues((current) => applyTranslations(current, result.translations, overwrite))
       setTranslateState({ kind: 'done', languages: plan.targetLanguages })
-    } catch {
-      setTranslateState({ kind: 'error', message: t('admin.translate.failed') })
+    } catch (error) {
+      setTranslateState({ kind: 'error', message: translationError(error) })
     }
   }
 
+  const translationError = (error: unknown) => {
+    const body = error instanceof ApiError ? (error.body as { reason?: string } | null) : null
+    if (body?.reason === 'NOT_CONFIGURED') return t('admin.translate.notConfigured')
+    if (body?.reason) return t('admin.translate.failedWith', { reason: (error as Error).message })
+    if (error instanceof ApiError && error.status === 404) return t('admin.translate.noBackend')
+    return t('admin.translate.failed')
+  }
+
+  const unavailable =
+    translationAvailability === 'notConfigured' || translationAvailability === 'noBackend'
+
   const translateBar = (from: TranslationSource) =>
-    translationEnabled && editable ? (
+    editable && translationAvailability !== 'loading' ? (
       <TranslateBar
         targets={CONTENT_LANGUAGES.filter((code) => code !== from)}
-        state={translateState}
+        state={
+          unavailable
+            ? { kind: 'error', message: t(`admin.translate.${translationAvailability}`) }
+            : translateState
+        }
+        disabled={unavailable}
         busy={translate.isPending}
         onTranslate={(overwrite) => void runTranslation(from, overwrite)}
         onCancel={() => setTranslateState({ kind: 'idle' })}
