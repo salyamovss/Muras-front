@@ -368,6 +368,23 @@ export function handleAdminRequest(
   if (path === '/auth/refresh' || path === '/auth/logout') return ok(tokenStorage.get())
   if (path === '/auth/me') return ok(requireUser())
 
+  if (path === '/api/v1/catalog/translations/status') return ok({ enabled: true })
+  if (path === '/api/v1/catalog/translations' && method === 'POST') {
+    const { targetLanguages, texts } = body as {
+      targetLanguages: string[]
+      texts: Record<string, string>
+    }
+    const translations = Object.fromEntries(
+      targetLanguages.map((code) => [
+        code,
+        Object.fromEntries(
+          Object.entries(texts).map(([field, text]) => [field, `[${code}] ${text}`]),
+        ),
+      ]),
+    )
+    return ok({ translations })
+  }
+
   if (path === '/auth/register' && method === 'POST') {
     const request = body as CreateUserRequest
     if (users.some((u) => u.username === request.username)) {

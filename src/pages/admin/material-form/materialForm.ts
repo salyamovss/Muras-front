@@ -141,3 +141,60 @@ export function missingForSubmit(values: MaterialFormValues, hasPrimaryFile: boo
   if (!hasPrimaryFile) missing.push('mainFile')
   return missing
 }
+
+export type TranslationSource = ContentLanguage | 'original'
+
+const ORIGINAL_FIELDS = ['title', 'description'] as const
+
+function sourceTexts(values: MaterialFormValues, from: TranslationSource) {
+  const texts: Partial<Record<TranslationField, string>> =
+    from === 'original'
+      ? { title: values.originalTitle, description: values.originalDescription }
+      : values.translations[from]
+  const fields = from === 'original' ? ORIGINAL_FIELDS : TRANSLATION_FIELDS
+  return fields
+    .filter((field) => texts[field]?.trim())
+    .map((field) => [field, texts[field]!.trim()] as const)
+}
+
+export const hasTextToTranslate = (values: MaterialFormValues, from: TranslationSource) =>
+  sourceTexts(values, from).length > 0
+
+// What to send for a translation from `from`. Without overwrite only empty target fields
+// are requested, so text the admin already corrected stays as is.
+export function translationPlan(
+  values: MaterialFormValues,
+  from: TranslationSource,
+  overwrite: boolean,
+) {
+  const texts = sourceTexts(values, from)
+  const targets = CONTENT_LANGUAGES.filter((code) => code !== from)
+  const needed = (code: ContentLanguage, field: TranslationField) =>
+    overwrite || !values.translations[code][field].trim()
+
+  const fields = texts.filter(([field]) => targets.some((code) => needed(code, field)))
+  return {
+    sourceLanguage: from === 'original' ? values.originalLanguageCode : from,
+    targetLanguages: targets.filter((code) => fields.some(([field]) => needed(code, field))),
+    texts: Object.fromEntries(fields) as Record<string, string>,
+  }
+}
+
+export function applyTranslations(
+  values: MaterialFormValues,
+  result: Partial<Record<ContentLanguage, Record<string, string>>>,
+  overwrite: boolean,
+): MaterialFormValues {
+  const translations = { ...values.translations }
+  for (const code of CONTENT_LANGUAGES) {
+    const translated = result[code]
+    if (!translated) continue
+    const next = { ...translations[code] }
+    for (const field of TRANSLATION_FIELDS) {
+      const text = translated[field]
+      if (text && (overwrite || !next[field].trim())) next[field] = text
+    }
+    translations[code] = next
+  }
+  return { ...values, translations }
+}

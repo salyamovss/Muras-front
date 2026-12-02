@@ -321,6 +321,16 @@
       "categoriesPlaceholder": "Start typing a topic name",
       "categoriesEmpty": "No topics found"
     },
+    "translate": {
+      "button": "Translate to other languages",
+      "running": "Translating…",
+      "replace": "Replace",
+      "hint": "Fill in this version and {{languages}} can be translated automatically. You can edit the translation afterwards.",
+      "empty": "Fill in at least the title in this version first.",
+      "confirm": "The other languages are already filled in. Replace them with a new translation?",
+      "done": "Done: the translation was added to {{languages}}. Check them before sending for review.",
+      "failed": "Translation failed. Try again or fill it in manually."
+    },
     "detail": {
       "back": "Back to list",
       "details": "Details",
