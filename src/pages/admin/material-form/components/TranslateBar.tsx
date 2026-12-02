@@ -14,11 +14,19 @@ interface TranslateBarProps {
   targets: ContentLanguage[]
   state: TranslateState
   busy: boolean
+  disabled?: boolean
   onTranslate: (overwrite: boolean) => void
   onCancel: () => void
 }
 
-export function TranslateBar({ targets, state, busy, onTranslate, onCancel }: TranslateBarProps) {
+export function TranslateBar({
+  targets,
+  state,
+  busy,
+  disabled = false,
+  onTranslate,
+  onCancel,
+}: TranslateBarProps) {
   const { t } = useTranslation()
   const names = (codes: ContentLanguage[]) => codes.map((code) => t(`languages.${code}`)).join(', ')
 
@@ -48,7 +56,12 @@ export function TranslateBar({ targets, state, busy, onTranslate, onCancel }: Tr
             </Button>
           </>
         ) : (
-          <Button size="sm" variant="secondary" disabled={busy} onClick={() => onTranslate(false)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={busy || disabled}
+            onClick={() => onTranslate(false)}
+          >
             {busy ? t('admin.translate.running') : t('admin.translate.button')}
           </Button>
         )}

@@ -1,13 +1,19 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import * as api from './api'
 
-export function useTranslationEnabled() {
+export type TranslationAvailability = 'loading' | 'enabled' | 'notConfigured' | 'noBackend'
+
+export function useTranslationAvailability(): TranslationAvailability {
   const status = useQuery({
     queryKey: ['translation-status'],
     queryFn: ({ signal }) => api.fetchTranslationStatus(signal),
-    staleTime: Infinity,
+    staleTime: 60_000,
+    retry: false,
   })
-  return status.data?.enabled ?? false
+  if (status.isPending) return 'loading'
+  // An old backend without the endpoint answers 404
+  if (status.isError) return 'noBackend'
+  return status.data.enabled ? 'enabled' : 'notConfigured'
 }
 
 export function useTranslateTexts() {

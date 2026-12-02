@@ -329,7 +329,10 @@
       "empty": "Fill in at least the title in this version first.",
       "confirm": "The other languages are already filled in. Replace them with a new translation?",
       "done": "Done: the translation was added to {{languages}}. Check them before sending for review.",
-      "failed": "Translation failed. Try again or fill it in manually."
+      "failed": "Translation failed. Try again or fill it in manually.",
+      "notConfigured": "Automatic translation is not connected: TRANSLATION_API_KEY is not set on the server. Fill the languages manually for now.",
+      "noBackend": "The server cannot translate yet: update and restart the backend.",
+      "failedWith": "Translation failed: {{reason}}"
     },
     "detail": {
       "back": "Back to list",
