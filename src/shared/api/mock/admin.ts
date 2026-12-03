@@ -112,8 +112,7 @@ store.unshift(
     slug: null,
     materialTypeCode: null,
     files: [],
-    translations: [publicFixtures[0].translations[1]],
-    source: null,
+    translations: [{ ...publicFixtures[0].translations[1], source: null }],
     updatedAt: '2026-11-23T12:40:00Z',
   },
 )

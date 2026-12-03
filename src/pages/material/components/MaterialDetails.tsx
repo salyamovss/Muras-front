@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { useCategories, useCategoryName } from '@/features/categories/queries'
 import { countrySlug, useCountryById, useCountryName } from '@/features/countries/queries'
 import { useOriginalLanguageName } from '@/features/languages/queries'
+import { getMaterialText } from '@/features/materials/lib/getMaterialText'
 import type { PublicMaterial } from '@/features/materials/types'
 import { mapLink } from '@/features/places/geocode'
 import { routes } from '@/shared/config/routes'
@@ -32,6 +33,7 @@ export function MaterialDetails({
   const categoryName = useCategoryName()
   const originalLanguage = useOriginalLanguageName(material.originalLanguageCode)
 
+  const text = getMaterialText(material, language)
   const materialCategories = categories?.filter((c) => material.categoryIds.includes(c.id)) ?? []
 
   const main: [string, ReactNode][] = [
@@ -72,8 +74,8 @@ export function MaterialDetails({
 
   const extra: [string, ReactNode][] = [
     [t('material.keywords'), keywords],
-    [t('material.source'), material.source],
-    [t('material.rightsHolder'), material.rightsHolder],
+    [t('material.source'), text.source],
+    [t('material.rightsHolder'), text.rightsHolder],
     [
       t('material.access'),
       material.accessType === 'OPEN_ACCESS'

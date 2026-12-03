@@ -16,6 +16,8 @@ export interface AdminTranslation {
   keywords: string | null
   authorName: string | null
   placeOfOrigin: string | null
+  source: string | null
+  rightsHolder: string | null
 }
 
 export interface AdminMaterial {
@@ -28,8 +30,6 @@ export interface AdminMaterial {
   originalTitle: string | null
   originalDescription: string | null
   countryId: string | null
-  source: string | null
-  rightsHolder: string | null
   yearOrPeriod: string | null
   placeLatitude?: number | null
   placeLongitude?: number | null
@@ -49,8 +49,6 @@ export interface MaterialSaveRequest {
   originalTitle: string | null
   originalDescription: string | null
   countryId: string | null
-  source: string | null
-  rightsHolder: string | null
   yearOrPeriod: string | null
   placeLatitude: number | null
   placeLongitude: number | null

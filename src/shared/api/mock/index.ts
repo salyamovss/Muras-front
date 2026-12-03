@@ -32,8 +32,8 @@ function matchedFields(material: PublicMaterial, search: string) {
     author: material.translations.some((t) => has(t.authorName)),
     keywords: material.translations.some((t) => has(t.keywords)),
     description: material.translations.some((t) => has(t.description)),
-    source: has(material.source),
-    rightsHolder: has(material.rightsHolder),
+    source: material.translations.some((t) => has(t.source)),
+    rightsHolder: material.translations.some((t) => has(t.rightsHolder)),
     place: material.translations.some((t) => has(t.placeOfOrigin)),
     period: has(material.yearOrPeriod),
     category: false,
@@ -104,7 +104,10 @@ function listMaterials(query: Query = {}) {
       const fields = matchedFields(m, search)
       return {
         ...m,
-        searchMatch: { fields, snippet: fields.includes('description') ? snippetOf(m, search) : null },
+        searchMatch: {
+          fields,
+          snippet: fields.includes('description') ? snippetOf(m, search) : null,
+        },
       }
     })
   }

@@ -43,6 +43,8 @@ export function MaterialCard({ material, search }: MaterialCardProps) {
             search={search}
             keywords={text.keywords}
             placeOfOrigin={text.placeOfOrigin}
+            source={text.source}
+            rightsHolder={text.rightsHolder}
           />
         )}
         {meta.length > 0 && <p className={styles.meta}>{meta.join(' · ')}</p>}
