@@ -198,3 +198,22 @@ export function applyTranslations(
   }
   return { ...values, translations }
 }
+
+// The version to translate from when the admin did not pick one: the fullest ky/ru/en version,
+// or the original when only it is filled in
+export function bestTranslationSource(values: MaterialFormValues): TranslationSource | null {
+  let best: ContentLanguage | null = null
+  let bestCount = 0
+  for (const code of CONTENT_LANGUAGES) {
+    const count = sourceTexts(values, code).length
+    if (count > bestCount) {
+      best = code
+      bestCount = count
+    }
+  }
+  if (best) return best
+  if (!isMainLanguage(values.originalLanguageCode) && hasTextToTranslate(values, 'original')) {
+    return 'original'
+  }
+  return null
+}
