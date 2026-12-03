@@ -135,5 +135,5 @@ export interface MaterialStats {
 
 export interface BulkSubmitResult {
   submitted: string[]
-  failed: { materialId: string; message: string }[]
+  failed: { materialId: string; code?: string; message: string; params?: Record<string, unknown> }[]
 }

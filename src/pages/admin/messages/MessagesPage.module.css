@@ -103,6 +103,15 @@
   color: #8a5a12;
 }
 
+.noEmailWarning {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: #fbf1df;
+  color: #8a5a12;
+  font-size: var(--text-sm);
+}
+
 .muted {
   margin-bottom: var(--space-3);
   color: var(--color-muted);

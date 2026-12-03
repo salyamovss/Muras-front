@@ -185,11 +185,12 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   }
 
   const translationError = (error: unknown) => {
-    const body = error instanceof ApiError ? (error.body as { reason?: string } | null) : null
-    if (body?.reason === 'NOT_CONFIGURED') return t('admin.translate.notConfigured')
-    if (body?.reason) return t('admin.translate.failedWith', { reason: (error as Error).message })
-    if (error instanceof ApiError && error.status === 404) return t('admin.translate.noBackend')
-    return t('admin.translate.failed')
+    if (!(error instanceof ApiError)) return t('admin.translate.failed')
+    if (error.code !== 'TRANSLATION_UNAVAILABLE') {
+      return error.status === 404 ? t('admin.translate.noBackend') : error.message
+    }
+    if (error.params.reason === 'NOT_CONFIGURED') return t('admin.translate.notConfigured')
+    return t('admin.translate.failedWith', { reason: error.serverMessage ?? error.message })
   }
 
   const unavailable =
