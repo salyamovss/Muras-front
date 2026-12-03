@@ -1,4 +1,4 @@
-import type { PublicMaterial } from '@/features/materials/types'
+import type { PublicMaterial, SearchMatchField } from '@/features/materials/types'
 import { ApiError, type Query } from '../http'
 import { handleAdminRequest, publishedMaterials } from './admin'
 import {
@@ -23,13 +23,45 @@ function springPage<T>(items: T[], page: number, size: number) {
   }
 }
 
-function matchesSearch(material: PublicMaterial, search: string) {
+function matchedFields(material: PublicMaterial, search: string) {
   const needle = search.toLocaleLowerCase()
-  return material.translations.some((t) =>
-    [t.title, t.description, t.authorName, t.placeOfOrigin, t.keywords]
-      .filter(Boolean)
-      .some((value) => value!.toLocaleLowerCase().includes(needle)),
+  const has = (...values: (string | null | undefined)[]) =>
+    values.some((value) => value?.toLocaleLowerCase().includes(needle))
+  const fields: Record<SearchMatchField, boolean> = {
+    title: material.translations.some((t) => has(t.title)) || has(material.originalTitle),
+    author: material.translations.some((t) => has(t.authorName)),
+    keywords: material.translations.some((t) => has(t.keywords)),
+    description: material.translations.some((t) => has(t.description)),
+    source: has(material.source),
+    rightsHolder: has(material.rightsHolder),
+    place: material.translations.some((t) => has(t.placeOfOrigin)),
+    period: has(material.yearOrPeriod),
+    category: false,
+    country: false,
+    type: false,
+    language: false,
+  }
+  return (Object.keys(fields) as SearchMatchField[]).filter((field) => fields[field])
+}
+
+function snippetOf(material: PublicMaterial, search: string) {
+  const description = material.translations.find((t) =>
+    t.description?.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
+  )?.description
+  if (!description) return null
+  const at = description.toLocaleLowerCase().indexOf(search.toLocaleLowerCase())
+  const start = Math.max(0, at - 60)
+  return (
+    description.slice(start, at) +
+    '⟦' +
+    description.slice(at, at + search.length) +
+    '⟧' +
+    description.slice(at + search.length, at + search.length + 80)
   )
+}
+
+function matchesSearch(material: PublicMaterial, search: string) {
+  return matchedFields(material, search).length > 0
 }
 
 const asList = (value: unknown) =>
@@ -65,6 +97,17 @@ function listMaterials(query: Query = {}) {
     const diff = (a.publishedAt ?? '').localeCompare(b.publishedAt ?? '')
     return sort === 'OLDEST' ? diff : -diff
   })
+
+  if (filters.search) {
+    const search = filters.search
+    result = result.map((m) => {
+      const fields = matchedFields(m, search)
+      return {
+        ...m,
+        searchMatch: { fields, snippet: fields.includes('description') ? snippetOf(m, search) : null },
+      }
+    })
+  }
 
   return springPage(result, page, size)
 }

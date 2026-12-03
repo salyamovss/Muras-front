@@ -49,6 +49,17 @@
     "submit": "Найти",
     "label": "Поиск по архиву"
   },
+  "searchMatch": {
+    "foundIn": "Найдено",
+    "keywords": "Ключевые слова",
+    "source": "Источник",
+    "rightsHolder": "Правообладатель",
+    "place": "Место",
+    "category": "тема",
+    "country": "страна",
+    "type": "формат",
+    "language": "язык оригинала"
+  },
   "headerSearch": {
     "materials": "Материалы",
     "categories": "Категории",

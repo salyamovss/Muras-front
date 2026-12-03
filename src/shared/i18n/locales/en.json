@@ -47,6 +47,17 @@
     "submit": "Search",
     "label": "Search the archive"
   },
+  "searchMatch": {
+    "foundIn": "Found in",
+    "keywords": "Keywords",
+    "source": "Source",
+    "rightsHolder": "Rights holder",
+    "place": "Place",
+    "category": "topic",
+    "country": "country",
+    "type": "format",
+    "language": "original language"
+  },
   "headerSearch": {
     "materials": "Materials",
     "categories": "Categories",

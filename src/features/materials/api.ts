@@ -21,7 +21,7 @@ export async function fetchPublicMaterials(
     query: {
       ...filters,
       sort: filters.sort && SORT_PARAM[filters.sort],
-      lang: filters.sort === 'title' ? i18n.resolvedLanguage : undefined,
+      lang: filters.sort === 'title' || filters.search ? i18n.resolvedLanguage : undefined,
       page,
       size,
     },
