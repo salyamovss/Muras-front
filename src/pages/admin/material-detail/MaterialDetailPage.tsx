@@ -354,6 +354,8 @@ function Versions({ material }: { material: AdminMaterial }) {
             <Row label={t('admin.form.keywords')} value={translation.keywords} />
             <Row label={t('admin.form.author')} value={translation.authorName} />
             <Row label={t('admin.form.place')} value={translation.placeOfOrigin} />
+            <Row label={t('admin.form.source')} value={translation.source} />
+            <Row label={t('admin.form.rightsHolder')} value={translation.rightsHolder} />
           </dl>
         </Panel>
       ))}
@@ -422,8 +424,6 @@ function Details({ material }: { material: AdminMaterial }) {
         <Row label={t('admin.form.period')} value={material.yearOrPeriod} />
         <Row label={t('admin.form.categories')} value={names} />
         <Row label={t('admin.form.originalLanguage')} value={originalName} />
-        <Row label={t('admin.form.source')} value={material.source} />
-        <Row label={t('admin.form.rightsHolder')} value={material.rightsHolder} />
         <Row
           label={t('admin.form.access')}
           value={

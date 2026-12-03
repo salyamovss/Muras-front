@@ -9,6 +9,8 @@ export function getMaterialText(material: PublicMaterial, language: string) {
     authorName: translation?.authorName ?? null,
     placeOfOrigin: translation?.placeOfOrigin ?? null,
     keywords: translation?.keywords ?? null,
+    source: translation?.source ?? null,
+    rightsHolder: translation?.rightsHolder ?? null,
     isFallback: translation?.languageCode !== language,
   }
 }

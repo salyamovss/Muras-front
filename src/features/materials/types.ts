@@ -11,6 +11,8 @@ export interface MaterialTranslation {
   keywords: string | null
   authorName: string | null
   placeOfOrigin: string | null
+  source: string | null
+  rightsHolder: string | null
 }
 
 export type FileRole = 'PRIMARY' | 'COVER' | 'SUPPLEMENTARY'
@@ -30,8 +32,6 @@ export interface PublicMaterial {
   materialTypeCode: MaterialTypeCode
   accessType: AccessType
   countryId: string | null
-  source: string | null
-  rightsHolder: string | null
   yearOrPeriod: string | null
   placeLatitude?: number | null
   placeLongitude?: number | null

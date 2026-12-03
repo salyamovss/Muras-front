@@ -56,6 +56,8 @@ const FIELD_LABELS = {
   keywords: 'keywords',
   authorName: 'author',
   placeOfOrigin: 'place',
+  source: 'source',
+  rightsHolder: 'rightsHolder',
 } as const
 
 export default function MaterialFormPage() {
@@ -138,9 +140,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
         },
       }))
 
-  const bind = (
-    key: 'originalTitle' | 'originalDescription' | 'yearOrPeriod' | 'source' | 'rightsHolder',
-  ) => ({
+  const bind = (key: 'originalTitle' | 'originalDescription' | 'yearOrPeriod') => ({
     value: values[key],
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       set(key, event.target.value),
@@ -475,14 +475,6 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
           ) : (
             <p className={styles.muted}>{t('admin.form.filesSaveFirst')}</p>
           )}
-          <div className={cx(styles.grid, styles.spaced)}>
-            <Field label={t('admin.form.source')}>
-              {(fieldId) => <TextInput id={fieldId} {...bind('source')} />}
-            </Field>
-            <Field label={t('admin.form.rightsHolder')}>
-              {(fieldId) => <TextInput id={fieldId} {...bind('rightsHolder')} />}
-            </Field>
-          </div>
           <fieldset className={styles.access} disabled={!editable}>
             <legend>{t('admin.form.access')}</legend>
             {(['OPEN_ACCESS', 'READ_ONLY'] as AccessType[]).map((access) => (
@@ -601,6 +593,26 @@ function TranslationPanel({ code, values, disabled, toolbar, onChange }: Transla
                 id={id}
                 value={values.placeOfOrigin}
                 onChange={onChange(code, 'placeOfOrigin')}
+                disabled={disabled}
+              />
+            )}
+          </Field>
+          <Field label={t('admin.form.source')}>
+            {(id) => (
+              <TextInput
+                id={id}
+                value={values.source}
+                onChange={onChange(code, 'source')}
+                disabled={disabled}
+              />
+            )}
+          </Field>
+          <Field label={t('admin.form.rightsHolder')}>
+            {(id) => (
+              <TextInput
+                id={id}
+                value={values.rightsHolder}
+                onChange={onChange(code, 'rightsHolder')}
                 disabled={disabled}
               />
             )}

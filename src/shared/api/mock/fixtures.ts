@@ -75,7 +75,14 @@ function material(
   categoryIds: string[],
   texts: Texts,
   publishedAt: string,
-  extra: Partial<PublicMaterial> = {},
+  {
+    source = null,
+    rightsHolder = null,
+    ...extra
+  }: Partial<PublicMaterial> & {
+    source?: string | null
+    rightsHolder?: string | null
+  } = {},
 ): PublicMaterial {
   counter += 1
   const translations: MaterialTranslation[] = (['ky', 'ru', 'en'] as const).map((code) => {
@@ -87,6 +94,8 @@ function material(
       keywords: null,
       authorName: authorName ?? null,
       placeOfOrigin: placeOfOrigin ?? null,
+      source,
+      rightsHolder,
     }
   })
   return {
@@ -95,8 +104,6 @@ function material(
     materialTypeCode: type,
     accessType: 'OPEN_ACCESS',
     countryId,
-    source: null,
-    rightsHolder: null,
     yearOrPeriod: year,
     categoryIds,
     originalLanguageCode: 'ky',

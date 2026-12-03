@@ -8,21 +8,30 @@ interface SearchMatchInfoProps {
   search: string
   keywords: string | null
   placeOfOrigin: string | null
+  source: string | null
+  rightsHolder: string | null
 }
 
 // эти поля и так видны на карточке, отдельно их не показываем
 const VISIBLE_ON_CARD: SearchMatchField[] = ['title', 'author', 'period']
 const LABEL_ONLY: SearchMatchField[] = ['category', 'country', 'type', 'language']
 
-export function SearchMatchInfo({ material, search, keywords, placeOfOrigin }: SearchMatchInfoProps) {
+export function SearchMatchInfo({
+  material,
+  search,
+  keywords,
+  placeOfOrigin,
+  source,
+  rightsHolder,
+}: SearchMatchInfoProps) {
   const { t } = useTranslation()
   const match = material.searchMatch
   if (!match || match.fields.length === 0) return null
 
   const words = search.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
   const values: Partial<Record<SearchMatchField, string | null>> = {
-    source: material.source,
-    rightsHolder: material.rightsHolder,
+    source,
+    rightsHolder,
     keywords,
     place: placeOfOrigin,
   }
@@ -39,7 +48,8 @@ export function SearchMatchInfo({ material, search, keywords, placeOfOrigin }: S
       {match.snippet && <p className={styles.snippet}>…{markSnippet(match.snippet)}…</p>}
       {lines.map(({ field, value }) => (
         <p key={field} className={styles.matchLine}>
-          <span className={styles.matchLabel}>{t(`searchMatch.${field}`)}:</span> {markWords(value, words)}
+          <span className={styles.matchLabel}>{t(`searchMatch.${field}`)}:</span>{' '}
+          {markWords(value, words)}
         </p>
       ))}
       {labels.length > 0 && (
@@ -53,16 +63,20 @@ export function SearchMatchInfo({ material, search, keywords, placeOfOrigin }: S
 }
 
 function markSnippet(snippet: string): ReactNode[] {
-  return snippet.split(/⟦(.*?)⟧/g).map((part, index) =>
-    index % 2 === 1 ? <mark key={index}>{part}</mark> : <Fragment key={index}>{part}</Fragment>,
-  )
+  return snippet
+    .split(/⟦(.*?)⟧/g)
+    .map((part, index) =>
+      index % 2 === 1 ? <mark key={index}>{part}</mark> : <Fragment key={index}>{part}</Fragment>,
+    )
 }
 
 function markWords(value: string, words: string[]): ReactNode[] {
   if (words.length === 0) return [value]
   const escaped = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   const pattern = new RegExp(`((?:${escaped.join('|')})[\\p{L}\\p{N}]*)`, 'giu')
-  return value.split(pattern).map((part, index) =>
-    index % 2 === 1 ? <mark key={index}>{part}</mark> : <Fragment key={index}>{part}</Fragment>,
-  )
+  return value
+    .split(pattern)
+    .map((part, index) =>
+      index % 2 === 1 ? <mark key={index}>{part}</mark> : <Fragment key={index}>{part}</Fragment>,
+    )
 }

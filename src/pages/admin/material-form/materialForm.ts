@@ -9,6 +9,8 @@ export const TRANSLATION_FIELDS = [
   'keywords',
   'authorName',
   'placeOfOrigin',
+  'source',
+  'rightsHolder',
 ] as const
 
 type TranslationField = (typeof TRANSLATION_FIELDS)[number]
@@ -23,8 +25,6 @@ export interface MaterialFormValues {
   yearOrPeriod: string
   placeLatitude: number | null
   placeLongitude: number | null
-  source: string
-  rightsHolder: string
   accessType: AccessType
   categoryIds: string[]
 }
@@ -35,6 +35,8 @@ const emptyTranslation = (): TranslationValues => ({
   keywords: '',
   authorName: '',
   placeOfOrigin: '',
+  source: '',
+  rightsHolder: '',
 })
 
 export function emptyForm(countryId = ''): MaterialFormValues {
@@ -47,8 +49,6 @@ export function emptyForm(countryId = ''): MaterialFormValues {
     yearOrPeriod: '',
     placeLatitude: null,
     placeLongitude: null,
-    source: '',
-    rightsHolder: '',
     accessType: 'OPEN_ACCESS',
     categoryIds: [],
   }
@@ -63,6 +63,8 @@ export function formFromMaterial(material: AdminMaterial): MaterialFormValues {
       keywords: translation.keywords ?? '',
       authorName: translation.authorName ?? '',
       placeOfOrigin: translation.placeOfOrigin ?? '',
+      source: translation.source ?? '',
+      rightsHolder: translation.rightsHolder ?? '',
     }
   }
   return {
@@ -73,8 +75,6 @@ export function formFromMaterial(material: AdminMaterial): MaterialFormValues {
     yearOrPeriod: material.yearOrPeriod ?? '',
     placeLatitude: material.placeLatitude ?? null,
     placeLongitude: material.placeLongitude ?? null,
-    source: material.source ?? '',
-    rightsHolder: material.rightsHolder ?? '',
     accessType: material.accessType,
     categoryIds: material.categoryIds,
   }
@@ -92,8 +92,6 @@ export function toSaveRequest(values: MaterialFormValues): MaterialSaveRequest {
     originalTitle: hasOriginal ? orNull(values.originalTitle) : null,
     originalDescription: hasOriginal ? orNull(values.originalDescription) : null,
     countryId: values.countryId || null,
-    source: orNull(values.source),
-    rightsHolder: orNull(values.rightsHolder),
     yearOrPeriod: orNull(values.yearOrPeriod),
     placeLatitude: values.placeLatitude,
     placeLongitude: values.placeLongitude,
@@ -109,6 +107,8 @@ export function toSaveRequest(values: MaterialFormValues): MaterialSaveRequest {
           keywords: orNull(t.keywords),
           authorName: orNull(t.authorName),
           placeOfOrigin: orNull(t.placeOfOrigin),
+          source: orNull(t.source),
+          rightsHolder: orNull(t.rightsHolder),
         }
       },
     ),
@@ -136,8 +136,6 @@ export function missingForSubmit(values: MaterialFormValues, hasPrimaryFile: boo
   if (!values.countryId) missing.push('country')
   if (!values.yearOrPeriod.trim()) missing.push('period')
   if (values.categoryIds.length === 0) missing.push('categories')
-  if (!values.source.trim()) missing.push('source')
-  if (!values.rightsHolder.trim()) missing.push('rightsHolder')
   if (!hasPrimaryFile) missing.push('mainFile')
   return missing
 }
