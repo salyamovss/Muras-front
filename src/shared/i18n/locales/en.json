@@ -330,7 +330,7 @@
       "confirm": "The other languages are already filled in. Replace them with a new translation?",
       "done": "Done: the translation was added to {{languages}}. Check them before sending for review.",
       "failed": "Translation failed. Try again or fill it in manually.",
-      "notConfigured": "Automatic translation is not connected: TRANSLATION_API_KEY is not set on the server. Fill the languages manually for now.",
+      "notConfigured": "Automatic translation does not work: the server says translation is not connected. Update and restart the backend (the default free MyMemory needs no key).",
       "noBackend": "The server cannot translate yet: update and restart the backend.",
       "failedWith": "Translation failed: {{reason}}",
       "savedWithTranslation": "Draft saved. Empty fields were translated automatically: {{languages}}. Please check them.",

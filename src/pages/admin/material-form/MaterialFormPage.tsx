@@ -219,15 +219,21 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   // Fills empty fields of the other languages before save or submit, so the admin does not have
   // to press "Translate" by hand. Returns the languages that got text, or null on failure.
   const fillMissingLanguages = async (current: MaterialFormValues) => {
-    const from = translationAvailability === 'enabled' ? bestTranslationSource(current) : null
-    if (!from) return { values: current, languages: [] as ContentLanguage[] }
+    const from = bestTranslationSource(current)
+    const nothing = { values: current, languages: [] as ContentLanguage[], problem: '' }
+    if (!from) return nothing
     const plan = translationPlan(current, from, false)
-    if (plan.targetLanguages.length === 0) return { values: current, languages: [] }
+    if (plan.targetLanguages.length === 0) return nothing
+    if (translationAvailability !== 'enabled') {
+      // nothing can be translated, say why instead of silently leaving the fields empty
+      const reason = translationAvailability === 'loading' ? 'failed' : translationAvailability
+      return { ...nothing, problem: t(`admin.translate.${reason}`) }
+    }
     try {
       const result = await translate.mutateAsync(plan)
       const next = applyTranslations(current, result.translations, false)
       setValues((latest) => applyTranslations(latest, result.translations, false))
-      return { values: next, languages: plan.targetLanguages }
+      return { values: next, languages: plan.targetLanguages, problem: '' }
     } catch (error) {
       setNotice({ kind: 'error', text: translationError(error) })
       return null
@@ -257,15 +263,14 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     if (!filled) return
     const saved = await persist(filled.values)
     if (!saved) return
-    setNotice({
-      kind: 'ok',
-      text:
-        filled.languages.length > 0
-          ? t('admin.translate.savedWithTranslation', {
-              languages: languageNames(filled.languages),
-            })
-          : t('admin.form.saved'),
-    })
+    let text = t('admin.form.saved')
+    if (filled.problem) text = `${text}. ${filled.problem}`
+    else if (filled.languages.length > 0) {
+      text = t('admin.translate.savedWithTranslation', {
+        languages: languageNames(filled.languages),
+      })
+    }
+    setNotice({ kind: filled.problem ? 'error' : 'ok', text })
     if (!material)
       navigate(adminPaths.editMaterial(saved.id), { replace: true, state: location.state })
   }
@@ -305,7 +310,9 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     if (missing.length > 0) {
       setNotice({
         kind: 'error',
-        text: t('admin.form.missing', { fields: missingLabels(missing) }),
+        text: [filled.problem, t('admin.form.missing', { fields: missingLabels(missing) })]
+          .filter(Boolean)
+          .join(' '),
       })
       return
     }
