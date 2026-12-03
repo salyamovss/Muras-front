@@ -42,6 +42,26 @@ export interface PublicMaterial {
   publishedAt: string | null
   translations: MaterialTranslation[]
   files?: MaterialFile[]
+  searchMatch?: SearchMatch | null
+}
+
+export type SearchMatchField =
+  | 'title'
+  | 'author'
+  | 'keywords'
+  | 'description'
+  | 'source'
+  | 'rightsHolder'
+  | 'place'
+  | 'period'
+  | 'category'
+  | 'country'
+  | 'type'
+  | 'language'
+
+export interface SearchMatch {
+  fields: SearchMatchField[]
+  snippet: string | null
 }
 
 export type MaterialSort = 'relevance' | 'newest' | 'oldest' | 'title'

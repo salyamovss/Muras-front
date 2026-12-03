@@ -206,7 +206,7 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
           <div className={styles.grid} data-stale={isPlaceholderData}>
             <MaterialGrid>
               {data.items.map((material) => (
-                <MaterialCard key={material.id} material={material} />
+                <MaterialCard key={material.id} material={material} search={params.q} />
               ))}
             </MaterialGrid>
           </div>

@@ -96,6 +96,39 @@
   color: var(--color-muted);
 }
 
+.match {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.match mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: rgba(221, 122, 53, 0.2);
+  color: var(--color-ink);
+}
+
+.snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.matchLine {
+  overflow-wrap: anywhere;
+}
+
+.matchLabel {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
 .meta {
   margin-top: auto;
   padding-top: var(--space-3);

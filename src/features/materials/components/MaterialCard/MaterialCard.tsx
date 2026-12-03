@@ -7,12 +7,14 @@ import { getMaterialText } from '../../lib/getMaterialText'
 import type { PublicMaterial } from '../../types'
 import { MaterialCover } from '../MaterialCover/MaterialCover'
 import styles from './MaterialCard.module.css'
+import { SearchMatchInfo } from './SearchMatchInfo'
 
 interface MaterialCardProps {
   material: PublicMaterial
+  search?: string
 }
 
-export function MaterialCard({ material }: MaterialCardProps) {
+export function MaterialCard({ material, search }: MaterialCardProps) {
   const { t } = useTranslation()
   const language = useUiLanguage()
   const text = getMaterialText(material, language)
@@ -35,6 +37,14 @@ export function MaterialCard({ material }: MaterialCardProps) {
           </Link>
         </h3>
         <p className={styles.author}>{text.authorName ?? t('materials.noAuthor')}</p>
+        {search && (
+          <SearchMatchInfo
+            material={material}
+            search={search}
+            keywords={text.keywords}
+            placeOfOrigin={text.placeOfOrigin}
+          />
+        )}
         {meta.length > 0 && <p className={styles.meta}>{meta.join(' · ')}</p>}
       </div>
     </article>

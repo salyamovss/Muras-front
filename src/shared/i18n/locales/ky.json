@@ -47,6 +47,17 @@
     "submit": "Издөө",
     "label": "Архивден издөө"
   },
+  "searchMatch": {
+    "foundIn": "Табылды",
+    "keywords": "Ачкыч сөздөр",
+    "source": "Булак",
+    "rightsHolder": "Укук ээси",
+    "place": "Жери",
+    "category": "тема",
+    "country": "өлкө",
+    "type": "формат",
+    "language": "түп нуска тили"
+  },
   "headerSearch": {
     "materials": "Материалдар",
     "categories": "Категориялар",
