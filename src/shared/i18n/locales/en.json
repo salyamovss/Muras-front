@@ -332,7 +332,9 @@
       "failed": "Translation failed. Try again or fill it in manually.",
       "notConfigured": "Automatic translation is not connected: TRANSLATION_API_KEY is not set on the server. Fill the languages manually for now.",
       "noBackend": "The server cannot translate yet: update and restart the backend.",
-      "failedWith": "Translation failed: {{reason}}"
+      "failedWith": "Translation failed: {{reason}}",
+      "savedWithTranslation": "Draft saved. Empty fields were translated automatically: {{languages}}. Please check them.",
+      "reviewBeforeSubmit": "Empty fields were translated automatically: {{languages}}. Check the translation and press \"Submit for review\" again."
     },
     "detail": {
       "back": "Back to list",

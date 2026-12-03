@@ -13,7 +13,7 @@ import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { useCategories } from '@/features/categories/queries'
 import { useCountries, useCountryName } from '@/features/countries/queries'
 import { useOriginalLanguages } from '@/features/languages/queries'
-import type { AccessType } from '@/features/materials/types'
+import type { AccessType, ContentLanguage } from '@/features/materials/types'
 import type { PlacePoint } from '@/features/places/geocode'
 import { useTranslateTexts, useTranslationAvailability } from '@/features/translation/queries'
 import { ApiError } from '@/shared/api/http'
@@ -32,6 +32,7 @@ import { TranslateBar, type TranslateState } from './components/TranslateBar'
 import { VersionCards } from './components/VersionCards'
 import {
   applyTranslations,
+  bestTranslationSource,
   CONTENT_LANGUAGES,
   emptyForm,
   formFromMaterial,
@@ -41,12 +42,21 @@ import {
   isTranslationComplete,
   missingForSubmit,
   toSaveRequest,
+  TRANSLATION_FIELDS,
   translationPlan,
   type MaterialFormValues,
   type TranslationSource,
   type TranslationValues,
 } from './materialForm'
 import styles from './MaterialFormPage.module.css'
+
+const FIELD_LABELS = {
+  title: 'title',
+  description: 'description',
+  keywords: 'keywords',
+  authorName: 'author',
+  placeOfOrigin: 'place',
+} as const
 
 export default function MaterialFormPage() {
   const { id } = useParams()
@@ -206,8 +216,29 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     setTranslateState({ kind: 'idle' })
   }
 
-  const persist = async () => {
-    const request = toSaveRequest(values)
+  // Fills empty fields of the other languages before save or submit, so the admin does not have
+  // to press "Translate" by hand. Returns the languages that got text, or null on failure.
+  const fillMissingLanguages = async (current: MaterialFormValues) => {
+    const from = translationAvailability === 'enabled' ? bestTranslationSource(current) : null
+    if (!from) return { values: current, languages: [] as ContentLanguage[] }
+    const plan = translationPlan(current, from, false)
+    if (plan.targetLanguages.length === 0) return { values: current, languages: [] }
+    try {
+      const result = await translate.mutateAsync(plan)
+      const next = applyTranslations(current, result.translations, false)
+      setValues((latest) => applyTranslations(latest, result.translations, false))
+      return { values: next, languages: plan.targetLanguages }
+    } catch (error) {
+      setNotice({ kind: 'error', text: translationError(error) })
+      return null
+    }
+  }
+
+  const languageNames = (codes: ContentLanguage[]) =>
+    codes.map((code) => t(`languages.${code}`)).join(', ')
+
+  const persist = async (current: MaterialFormValues = values) => {
+    const request = toSaveRequest(current)
     if (request.translations.length === 0) {
       setNotice({ kind: 'error', text: t('admin.form.needTitle') })
       return null
@@ -222,9 +253,19 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
 
   const handleSave = async () => {
     setNotice(null)
-    const saved = await persist()
+    const filled = await fillMissingLanguages(values)
+    if (!filled) return
+    const saved = await persist(filled.values)
     if (!saved) return
-    setNotice({ kind: 'ok', text: t('admin.form.saved') })
+    setNotice({
+      kind: 'ok',
+      text:
+        filled.languages.length > 0
+          ? t('admin.translate.savedWithTranslation', {
+              languages: languageNames(filled.languages),
+            })
+          : t('admin.form.saved'),
+    })
     if (!material)
       navigate(adminPaths.editMaterial(saved.id), { replace: true, state: location.state })
   }
@@ -233,7 +274,12 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     keys
       .map((key) => {
         if (key.startsWith('version.')) {
-          return t('admin.form.version', { language: t(`languages.${key.slice(8)}`) })
+          const code = key.slice(8) as ContentLanguage
+          const empty = TRANSLATION_FIELDS.filter(
+            (field) => !values.translations[code][field].trim(),
+          )
+          const version = t('admin.form.version', { language: t(`languages.${code}`) })
+          return `${version} (${empty.map((field) => t(`admin.form.${FIELD_LABELS[field]}`)).join(', ')})`
         }
         return t(`admin.form.${key === 'original' ? 'original' : key}`)
       })
@@ -242,6 +288,19 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   const handleSubmit = async () => {
     setNotice(null)
     const hasPrimary = files.some((file) => file.fileRole === 'PRIMARY')
+    const filled = await fillMissingLanguages(values)
+    if (!filled) return
+    if (filled.languages.length > 0) {
+      // the admin reads the machine translation before it goes to the superadmin
+      await persist(filled.values)
+      setNotice({
+        kind: 'ok',
+        text: t('admin.translate.reviewBeforeSubmit', {
+          languages: languageNames(filled.languages),
+        }),
+      })
+      return
+    }
     const missing = missingForSubmit(values, hasPrimary)
     if (missing.length > 0) {
       setNotice({
