@@ -1,18 +1,3 @@
-.warning {
-  margin-bottom: var(--space-5);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid #f0c4bd;
-  border-radius: var(--radius-lg);
-  background: #fbe4e1;
-  color: var(--color-error);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.warning a {
-  color: inherit;
-}
-
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -28,3 +28,11 @@ export function logout(refreshToken: string) {
 export function fetchCurrentUser(signal?: AbortSignal) {
   return request<User>('/auth/me', { signal })
 }
+
+export function updateProfile(body: { fullName: string; email: string }) {
+  return request<User>('/auth/me', { method: 'PATCH', body })
+}
+
+export function changePassword(body: { currentPassword: string; newPassword: string }) {
+  return request<Tokens>('/auth/me/password', { method: 'POST', body })
+}

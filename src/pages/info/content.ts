@@ -183,7 +183,7 @@ export interface SupportPageContent {
   lead: string
   digitization: { title: string; text: string }
   qr: string
-  partner: { title: string; text: string }
+  partner: { title: string; text: string; link: string }
 }
 
 export const supportPage: Record<UiLanguage, SupportPageContent> = {
@@ -198,7 +198,8 @@ export const supportPage: Record<UiLanguage, SupportPageContent> = {
     qr: 'Долбоорду каржылоо үчүн QR-кодду сканерлеңиз.',
     partner: {
       title: 'Өнөктөш болуу',
-      text: 'Аймактын документалдык жана оозеки мурасын сактоо үчүн биз менен кызматташыңыз.',
+      text: 'Аймактын документалдык жана оозеки мурасын сактоо үчүн биз менен кызматташыңыз. Сунуштарыңызды «Байланыш» барагы аркылуу жазыңыз.',
+      link: 'Биз менен байланышуу',
     },
   },
   ru: {
@@ -212,7 +213,8 @@ export const supportPage: Record<UiLanguage, SupportPageContent> = {
     qr: 'Для финансирования проекта отсканируйте QR-код.',
     partner: {
       title: 'Стать партнёром',
-      text: 'Сотрудничайте с нами, чтобы сохранять документальное и устное наследие региона.',
+      text: 'Сотрудничайте с нами, чтобы сохранять документальное и устное наследие региона. Предложения присылайте через страницу «Контакты».',
+      link: 'Связаться с нами',
     },
   },
   en: {
@@ -226,7 +228,8 @@ export const supportPage: Record<UiLanguage, SupportPageContent> = {
     qr: 'Scan the QR code to fund the project.',
     partner: {
       title: 'Become a partner',
-      text: 'Work with us to preserve the documentary and oral heritage of the region.',
+      text: 'Work with us to preserve the documentary and oral heritage of the region. Send your proposals through the Contacts page.',
+      link: 'Contact us',
     },
   },
 }

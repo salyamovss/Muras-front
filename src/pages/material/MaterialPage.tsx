@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { useOriginalLanguageName } from '@/features/languages/queries'
@@ -17,11 +16,7 @@ import { MaterialCover } from '@/features/materials/components/MaterialCover/Mat
 import { MaterialDetails } from './components/MaterialDetails'
 import { MaterialViewer } from './components/MaterialViewer'
 import { RelatedMaterials } from './components/RelatedMaterials'
-import { VersionTabs, type Version } from './components/VersionTabs'
 import styles from './MaterialPage.module.css'
-
-const ORIGINAL = 'original'
-const LANGUAGE_ORDER = ['ky', 'ru', 'en']
 
 export default function MaterialPage() {
   const { slug = '' } = useParams()
@@ -47,30 +42,8 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
   const originalLanguageName = useOriginalLanguageName(material.originalLanguageCode)
   const uiText = getMaterialText(material, language)
 
-  const versions: Version[] = [...material.translations]
-    .sort((a, b) => LANGUAGE_ORDER.indexOf(a.languageCode) - LANGUAGE_ORDER.indexOf(b.languageCode))
-    .map((translation) => ({
-      key: translation.languageCode,
-      label: t(`languages.${translation.languageCode}`),
-    }))
-  if (material.originalTitle) {
-    versions.push({ key: ORIGINAL, label: originalLanguageName ?? t('material.original') })
-  }
-
-  // A tab picked by hand only holds until the site language changes
-  const [selected, setSelected] = useState<{ key: string; language: string } | null>(null)
-  const current =
-    selected?.language === language
-      ? selected.key
-      : versions.some((v) => v.key === language)
-        ? language
-        : versions[0]?.key
-
-  const translation = material.translations.find((tr) => tr.languageCode === current)
-  const isOriginal = current === ORIGINAL
-  const title = isOriginal ? material.originalTitle! : (translation?.title ?? uiText.title)
-  const description = isOriginal ? material.originalDescription : translation?.description
-  const authorName = translation?.authorName ?? uiText.authorName
+  const { title, description, authorName, placeOfOrigin, keywords } = uiText
+  const textLang = uiText.languageCode
 
   useDocumentTitle(uiText.title)
 
@@ -80,7 +53,6 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
   const canDownload = material.accessType === 'OPEN_ACCESS' && primaryFile
 
   const showViewer = primaryFile && material.materialTypeCode !== 'IMAGE'
-  const textLang = isOriginal ? (material.originalLanguageCode ?? undefined) : current
 
   return (
     <article className={styles.page}>
@@ -146,18 +118,11 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
             <MaterialDetails
               group="main"
               material={material}
-              placeOfOrigin={translation?.placeOfOrigin ?? uiText.placeOfOrigin}
-              keywords={translation?.keywords ?? uiText.keywords}
+              placeOfOrigin={placeOfOrigin}
+              keywords={keywords}
             />
 
-            <section className={styles.description} aria-label={t('material.versions')}>
-              {versions.length > 1 && (
-                <VersionTabs
-                  versions={versions}
-                  current={current}
-                  onChange={(key) => setSelected({ key, language })}
-                />
-              )}
+            <section className={styles.description}>
               <div className={styles.text} lang={textLang}>
                 {description ? (
                   description
@@ -167,6 +132,17 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
                   <p className={styles.muted}>{t('material.noDescription')}</p>
                 )}
               </div>
+              {material.originalTitle && (
+                <details className={styles.original}>
+                  <summary>{originalLanguageName ?? t('material.original')}</summary>
+                  <div lang={material.originalLanguageCode ?? undefined}>
+                    <p className={styles.originalTitle}>{material.originalTitle}</p>
+                    {material.originalDescription?.split(/\n{2,}/).map((paragraph, index) => (
+                      <p key={index}>{paragraph}</p>
+                    ))}
+                  </div>
+                </details>
+              )}
             </section>
           </div>
         </div>
@@ -184,8 +160,8 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
           <MaterialDetails
             group="extra"
             material={material}
-            placeOfOrigin={translation?.placeOfOrigin ?? uiText.placeOfOrigin}
-            keywords={translation?.keywords ?? uiText.keywords}
+            placeOfOrigin={placeOfOrigin}
+            keywords={keywords}
           />
         </section>
 
