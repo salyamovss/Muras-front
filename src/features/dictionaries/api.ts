@@ -73,8 +73,11 @@ export function setEntryVisibility(kind: DictionaryKind, key: string, visible: b
   return request(`${bases[kind]}/${key}/visibility`, { method: 'PATCH', body: { visible } })
 }
 
-export function deleteEntry(kind: DictionaryKind, key: string) {
-  return request<void>(`${bases[kind]}/${key}`, { method: 'DELETE' })
+export function deleteEntry(kind: DictionaryKind, key: string, withMaterials = false) {
+  return request<void>(`${bases[kind]}/${key}`, {
+    method: 'DELETE',
+    query: withMaterials ? { withMaterials: true } : undefined,
+  })
 }
 
 export function makeDefaultCountry(id: string) {

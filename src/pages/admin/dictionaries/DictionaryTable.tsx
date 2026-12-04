@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useOutletContext } from 'react-router'
+import type { User } from '@/features/auth/types'
 import { useDictionary, useDictionaryAction } from '@/features/dictionaries/queries'
 import type { DictionaryEntry, DictionaryKind } from '@/features/dictionaries/types'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { cx } from '@/shared/lib/cx'
 import { pickName } from '@/shared/lib/translations'
-import { Button, ErrorState, Modal, Panel, Toggle } from '@/shared/ui'
+import { adminPaths } from '@/layouts/AdminLayout/adminNav'
+import { Button, ButtonLink, ErrorState, Modal, Panel, Toggle } from '@/shared/ui'
 import table from '../adminTable.module.css'
 import { EntryModal } from './EntryModal'
 import styles from './DictionariesPage.module.css'
@@ -18,6 +21,17 @@ export function DictionaryTable({ kind }: { kind: DictionaryKind }) {
   const { data, isPending, isError, refetch } = useDictionary(kind)
   const action = useDictionaryAction(kind)
   const [dialog, setDialog] = useState<Dialog | null>(null)
+  const user = useOutletContext<User>()
+  const canDeleteWithMaterials = user.role === 'SUPERADMIN' && kind !== 'languages'
+  const deleting = dialog?.type === 'delete' ? dialog.entry : null
+  const inUse = Boolean(deleting && deleting.materialsCount > 0)
+
+  const materialsLink = (entry: DictionaryEntry) =>
+    `${adminPaths.allMaterials}?${kind === 'countries' ? 'countryId' : 'categoryId'}=${entry.key}`
+
+  const remove = (withMaterials: boolean) =>
+    deleting &&
+    action.mutate({ type: 'delete', key: deleting.key, withMaterials }, { onSuccess: close })
 
   const name = (entry: DictionaryEntry) => pickName(entry.names, language, entry.code)
   const otherNames = (entry: DictionaryEntry) =>
@@ -127,8 +141,6 @@ export function DictionaryTable({ kind }: { kind: DictionaryKind }) {
                       <Button
                         size="sm"
                         variant="ghost"
-                        disabled={entry.materialsCount > 0}
-                        title={entry.materialsCount > 0 ? t('admin.dictionaries.inUse') : undefined}
                         onClick={() => setDialog({ type: 'delete', entry })}
                       >
                         {t('admin.dictionaries.delete')}
@@ -161,31 +173,47 @@ export function DictionaryTable({ kind }: { kind: DictionaryKind }) {
       )}
 
       <Modal
-        open={dialog?.type === 'delete'}
+        open={Boolean(deleting)}
         title={
-          dialog?.type === 'delete'
-            ? t('admin.dictionaries.deleteTitle', { name: name(dialog.entry) })
+          deleting
+            ? t(inUse ? 'admin.dictionaries.inUseTitle' : 'admin.dictionaries.deleteTitle', {
+                name: name(deleting),
+              })
             : ''
         }
-        description={t('admin.dictionaries.deleteText')}
+        description={
+          inUse
+            ? t('admin.dictionaries.inUseText', { count: deleting?.materialsCount })
+            : t('admin.dictionaries.deleteText')
+        }
         onClose={close}
         footer={
           <>
             <Button variant="secondary" onClick={close}>
               {t('admin.common.cancel')}
             </Button>
-            <Button
-              disabled={action.isPending}
-              onClick={() =>
-                dialog?.type === 'delete' &&
-                action.mutate({ type: 'delete', key: dialog.entry.key }, { onSuccess: close })
-              }
-            >
-              {t('admin.dictionaries.delete')}
-            </Button>
+            {inUse && kind !== 'languages' && deleting && (
+              <ButtonLink variant="secondary" to={materialsLink(deleting)}>
+                {t('admin.dictionaries.openMaterials')}
+              </ButtonLink>
+            )}
+            {inUse ? (
+              canDeleteWithMaterials && (
+                <Button disabled={action.isPending} onClick={() => remove(true)}>
+                  {t('admin.dictionaries.deleteWithMaterials')}
+                </Button>
+              )
+            ) : (
+              <Button disabled={action.isPending} onClick={() => remove(false)}>
+                {t('admin.dictionaries.delete')}
+              </Button>
+            )}
           </>
         }
       >
+        {inUse && canDeleteWithMaterials && (
+          <p className={styles.muted}>{t('admin.dictionaries.withMaterialsWarning')}</p>
+        )}
         {action.isError && <p className={styles.error}>{action.error.message}</p>}
       </Modal>
     </Panel>

@@ -40,7 +40,7 @@ export type DictionaryAction =
   | { type: 'create'; body: DictionarySaveRequest }
   | { type: 'update'; key: string; body: DictionarySaveRequest }
   | { type: 'visibility'; key: string; visible: boolean }
-  | { type: 'delete'; key: string }
+  | { type: 'delete'; key: string; withMaterials?: boolean }
   | { type: 'default'; key: string }
 
 export function useDictionaryAction(kind: DictionaryKind) {
@@ -55,15 +55,21 @@ export function useDictionaryAction(kind: DictionaryKind) {
         case 'visibility':
           return api.setEntryVisibility(kind, action.key, action.visible)
         case 'delete':
-          return api.deleteEntry(kind, action.key)
+          return api.deleteEntry(kind, action.key, action.withMaterials)
         case 'default':
           return api.makeDefaultCountry(action.key)
       }
     },
-    onSuccess: () =>
+    onSuccess: (_, action) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['dictionaries', kind] }),
         queryClient.invalidateQueries({ queryKey: [publicKeys[kind]] }),
+        action.type === 'delete' && action.withMaterials
+          ? Promise.all([
+              queryClient.invalidateQueries({ queryKey: ['admin-materials'] }),
+              queryClient.invalidateQueries({ queryKey: ['materials'] }),
+            ])
+          : undefined,
       ]),
   })
 }

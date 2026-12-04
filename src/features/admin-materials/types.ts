@@ -124,6 +124,8 @@ export interface AdminMaterialFilters {
   materialTypeCode?: MaterialTypeCode
   status?: MaterialStatus
   createdById?: string
+  countryId?: string
+  categoryId?: string
   sort?: AdminMaterialSort
   lang?: ContentLanguage
 }

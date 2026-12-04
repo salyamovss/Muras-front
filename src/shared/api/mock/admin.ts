@@ -610,6 +610,8 @@ export function handleAdminRequest(
       .filter((m) => !query.createdById || m.createdById === query.createdById)
       .filter((m) => !query.status || m.materialStatus === query.status)
       .filter((m) => !query.materialTypeCode || m.materialTypeCode === query.materialTypeCode)
+      .filter((m) => !query.countryId || m.countryId === query.countryId)
+      .filter((m) => !query.categoryId || m.categoryIds.includes(String(query.categoryId)))
       .filter((m) => !search || m.translations.some((t) => t.title.toLowerCase().includes(search)))
     return ok(page(sortMaterials(items, query.sort, query.lang), query))
   }

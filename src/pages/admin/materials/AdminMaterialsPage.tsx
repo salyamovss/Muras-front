@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useOutletContext } from 'react-router'
+import { useOutletContext, useSearchParams } from 'react-router'
 import type { MaterialScope } from '@/features/admin-materials/api'
 import { MaterialsTable } from '@/features/admin-materials/components/MaterialsTable'
 import { MATERIAL_STATUSES } from '@/features/admin-materials/lib'
@@ -12,12 +12,14 @@ import type {
   MaterialStatus,
 } from '@/features/admin-materials/types'
 import { hasPermission } from '@/features/auth/permissions'
+import { useDictionary } from '@/features/dictionaries/queries'
 import type { User } from '@/features/auth/types'
 import { MATERIAL_TYPES } from '@/features/materials/lib/materialTypeIcon'
 import type { MaterialTypeCode } from '@/features/materials/types'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
 import { describeApiError } from '@/shared/api/errorMessage'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
+import { pickName } from '@/shared/lib/translations'
 import { cx } from '@/shared/lib/cx'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
@@ -66,6 +68,13 @@ export default function AdminMaterialsPage({
   const [selected, setSelected] = useState<string[]>([])
   const [bulkResult, setBulkResult] = useState<BulkSubmitResult | null>(null)
   const debouncedSearch = useDebouncedValue(search.trim())
+  // Справочники ведут сюда со ссылкой на материалы одной записи
+  const [params, setParams] = useSearchParams()
+  const countryId = params.get('countryId') ?? undefined
+  const categoryId = params.get('categoryId') ?? undefined
+  const entryKind = countryId ? 'countries' : 'categories'
+  const { data: entries } = useDictionary(entryKind)
+  const entry = entries?.find((item) => item.key === (countryId ?? categoryId))
   const bulkSubmit = useBulkSubmit()
   const canBulkSubmit = scope === 'my' && hasPermission(user, 'MATERIAL_SUBMIT')
 
@@ -74,6 +83,8 @@ export default function AdminMaterialsPage({
     {
       search: debouncedSearch || undefined,
       materialTypeCode: type || undefined,
+      countryId,
+      categoryId,
       status: fixedStatus ?? (status || undefined),
       sort,
       lang: sort === 'TITLE' ? language : undefined,
@@ -131,6 +142,25 @@ export default function AdminMaterialsPage({
             </button>
           ))}
         </div>
+      )}
+
+      {(countryId || categoryId) && (
+        <p className={styles.entryFilter}>
+          {t(`admin.materials.onlyEntry.${entryKind}`, {
+            name: entry ? pickName(entry.names, language, entry.code) : '…',
+          })}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setParams({})
+              setPage(1)
+              setSelected([])
+            }}
+          >
+            {t('admin.materials.resetEntry')}
+          </Button>
+        </p>
       )}
 
       <div className={styles.filters}>

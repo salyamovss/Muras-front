@@ -44,6 +44,10 @@ const materialTypes = [
   { code: 'VIDEO', names: { ky: 'Видео', ru: 'Видео', en: 'Video' } },
 ]
 
+const removeMaterials = (predicate: (material: (typeof store)[number]) => boolean) => {
+  for (let i = store.length - 1; i >= 0; i--) if (predicate(store[i])) store.splice(i, 1)
+}
+
 const count = (predicate: (material: (typeof store)[number]) => boolean) =>
   store.filter(predicate).length
 
@@ -95,7 +99,7 @@ function inUse(materialsCount: number) {
 export function handleDictionaryRequest(
   method: string,
   path: string,
-  _query: Query = {},
+  query: Query = {},
   body: unknown,
 ): { handled: true; data: unknown } | { handled: false } {
   const ok = (data: unknown = undefined) => ({ handled: true as const, data })
@@ -152,7 +156,11 @@ export function handleDictionaryRequest(
       })
     } else if (method === 'DELETE') {
       if (item.defaultCountry) conflict('Основную страну нельзя удалить')
-      inUse(withCount(item).materialsCount)
+      if (query.withMaterials) {
+        removeMaterials((m) => m.countryId === item.id)
+      } else {
+        inUse(withCount(item).materialsCount)
+      }
       countryStore.splice(countryStore.indexOf(item), 1)
       return ok()
     }
@@ -194,7 +202,11 @@ export function handleDictionaryRequest(
         visible: save.visible ?? item.visible,
       })
     } else if (method === 'DELETE') {
-      inUse(withCount(item).materialsCount)
+      if (query.withMaterials) {
+        removeMaterials((m) => m.categoryIds.includes(item.id))
+      } else {
+        inUse(withCount(item).materialsCount)
+      }
       categoryStore.splice(categoryStore.indexOf(item), 1)
       return ok()
     }

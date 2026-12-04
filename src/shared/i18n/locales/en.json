@@ -380,7 +380,12 @@
       "bulkSubmitted_one": "{{count}} material submitted for review.",
       "bulkSubmitted_other": "{{count}} materials submitted for review.",
       "bulkFailed_one": "{{count}} material was not submitted:",
-      "bulkFailed_other": "{{count}} materials were not submitted:"
+      "bulkFailed_other": "{{count}} materials were not submitted:",
+      "onlyEntry": {
+        "countries": "Showing items of the country “{{name}}”",
+        "categories": "Showing items of the theme “{{name}}”"
+      },
+      "resetEntry": "Show all"
     },
     "form": {
       "createTitle": "New material",
@@ -641,7 +646,13 @@
       "deleteTitle": "Delete \"{{name}}\"?",
       "deleteText": "The entry will disappear from the list. This cannot be undone.",
       "inUse": "Used in materials, so it cannot be deleted. You can hide it.",
-      "empty": "The list is empty."
+      "empty": "The list is empty.",
+      "inUseTitle": "“{{name}}” is used in items",
+      "inUseText_one": "{{count}} item is linked to this entry. While it exists the entry cannot be deleted: you can hide it from the site or delete the item first.",
+      "inUseText_other": "{{count}} items are linked to this entry. While they exist the entry cannot be deleted: you can hide it from the site or delete the items first.",
+      "openMaterials": "Open items",
+      "deleteWithMaterials": "Delete with items",
+      "withMaterialsWarning": "“Delete with items” permanently deletes the entry and all its items with files, even published ones. Meant for test data, cannot be undone."
     },
     "messages": {
       "title": "Messages",
