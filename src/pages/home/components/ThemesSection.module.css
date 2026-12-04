@@ -4,16 +4,16 @@
   overflow: hidden;
 }
 
-/* A wheel with the themes on its rim. Only the upper arc is visible: the current theme
-   sits on top and its details are shown inside the wheel */
+/* Coverflow: the current card sits in the middle, the others stack behind it on both sides
+   and get smaller the further they are */
 .stage {
-  --radius: 460px;
-  --top: 90px;
-  --medal: 120px;
+  --card-width: 380px;
+  --card-height: 420px;
+  --first-step: 230px;
+  --next-step: 85px;
 
   position: relative;
-  height: 500px;
-  overflow: hidden;
+  height: calc(var(--card-height) + var(--space-6));
   touch-action: pan-y;
   user-select: none;
   cursor: grab;
@@ -23,81 +23,62 @@
   cursor: grabbing;
 }
 
-.ring {
-  position: absolute;
-  top: var(--top);
-  left: 50%;
-  width: calc(var(--radius) * 2);
-  height: calc(var(--radius) * 2);
-  border: 1px dashed var(--color-line);
-  border-radius: 50%;
-  transform: translateX(-50%);
-}
-
-.wheel {
-  position: absolute;
-  top: calc(var(--top) + var(--radius));
-  left: 50%;
-  width: 0;
-  height: 0;
+.list {
   margin: 0;
   padding: 0;
   list-style: none;
-  transform: rotate(var(--rotation));
-  transition: transform 0.5s ease;
 }
 
 .item {
+  --sign: clamp(-1, var(--offset) * 1000, 1);
+  --shift: calc(
+    var(--sign) *
+      (min(var(--distance), 1) * var(--first-step) + max(var(--distance) - 1, 0) * var(--next-step))
+  );
+
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  transform: rotate(var(--angle)) translateY(calc(var(--radius) * -1))
-    rotate(calc((var(--angle) + var(--rotation)) * -1));
-  transition: transform 0.5s ease;
+  top: 50%;
+  left: 50%;
+  width: var(--card-width);
+  height: var(--card-height);
+  opacity: var(--fade);
+  transform: translate(calc(-50% + var(--shift)), -50%) scale(calc(1 - var(--distance) * 0.12));
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
 }
 
-.dragging .wheel,
 .dragging .item {
   transition: none;
 }
 
-.medal {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: var(--medal);
-  height: var(--medal);
-  padding: 0;
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: var(--space-6);
   overflow: hidden;
-  border: 4px solid var(--color-paper);
-  border-radius: 50%;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-decoration: none;
   isolation: isolate;
-  box-shadow: 0 10px 24px rgb(10 19 41 / 0.2);
-  cursor: pointer;
-  transform: translate(-50%, -50%) scale(0.8);
-  transition: transform 0.35s ease;
+  box-shadow: 0 18px 40px rgb(10 19 41 / 0.22);
 }
 
-.current .medal {
-  border-color: var(--color-accent);
-  transform: translate(-50%, -50%) scale(1.25);
-}
-
-.medal:focus-visible {
-  border-radius: 50%;
-}
-
-.cover {
+.card::after {
+  content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  z-index: 2;
+  background: rgb(10 19 41 / calc(var(--distance) * 0.12));
+  pointer-events: none;
+  transition: background-color 0.35s;
+}
+
+.card:focus-visible {
+  border-radius: var(--radius-lg);
 }
 
 .pattern {
@@ -105,111 +86,122 @@
   inset: 0;
   height: 100%;
   z-index: -1;
-  opacity: 0.2;
+  opacity: 0.18;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Darkens the bottom of the photo so the caption stays readable */
+.withCover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(10 19 41 / 0) 35%, rgb(10 19 41 / 0.85) 100%);
+}
+
+.card.withCover[data-tone] {
+  justify-content: flex-end;
+  background: var(--color-ink);
+  color: #fff;
 }
 
 .initial {
   font-family: var(--font-serif);
-  font-size: 2.5rem;
+  font-size: 5.5rem;
   font-weight: 700;
   line-height: 1;
+  opacity: 0.9;
 }
 
-.label {
-  position: absolute;
-  top: calc(var(--medal) / 2 + var(--space-2));
-  left: 0;
-  width: 160px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-align: center;
-  color: var(--color-muted);
-  transform: translateX(-50%);
-  transition: opacity 0.25s;
-}
-
-.current .label {
-  opacity: 0;
-}
-
-.medal[data-tone='ink'] {
-  background: var(--color-ink);
-  color: var(--color-accent);
-}
-
-.medal[data-tone='moss'] {
-  background: var(--color-moss);
-  color: var(--color-paper);
-}
-
-.medal[data-tone='clay'] {
-  background: #7b3d1f;
-  color: #f3c9a6;
-}
-
-.medal[data-tone='sand'] {
-  background: #e4d8c3;
-  color: var(--color-ink);
-}
-
-.medal[data-tone='dusk'] {
-  background: var(--color-ink-soft);
-  color: #f3c9a6;
-}
-
-.info {
-  position: absolute;
-  top: calc(var(--top) + var(--medal) * 0.75 + var(--space-5));
-  left: 50%;
+.caption {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  width: min(400px, 70vw);
   text-align: center;
-  transform: translateX(-50%);
 }
 
 .name {
-  font-size: var(--text-2xl);
-  line-height: 1.2;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.current .details {
+  opacity: 0.9;
 }
 
 .description {
   display: -webkit-box;
+  max-width: 30ch;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  line-height: 1.5;
-  color: var(--color-muted);
-}
-
-.count {
-  font-size: var(--text-sm);
-  color: var(--color-muted);
+  line-height: 1.45;
 }
 
 .open {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 0.55rem 1.1rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  font-size: var(--text-sm);
   font-weight: 600;
-  color: #fff;
-  text-decoration: none;
 }
 
-.open:hover {
-  background: var(--color-accent-strong);
-  color: #fff;
+.card[data-tone='ink'] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.card[data-tone='ink'] .initial {
+  color: var(--color-accent);
+}
+
+.card[data-tone='moss'] {
+  background: var(--color-moss);
+  color: var(--color-paper);
+}
+
+.card[data-tone='clay'] {
+  background: #7b3d1f;
+  color: #f3c9a6;
+}
+
+.card[data-tone='sand'] {
+  background: #e4d8c3;
+  color: var(--color-ink);
+}
+
+.card[data-tone='dusk'] {
+  background: var(--color-ink-soft);
+  color: #f3c9a6;
 }
 
 .placeholder {
-  width: min(400px, 80vw);
-  height: 100%;
+  width: var(--card-width);
+  height: var(--card-height);
   margin: 0 auto;
 }
 
@@ -251,11 +243,10 @@
 
 @media (max-width: 900px) {
   .stage {
-    --radius: 340px;
-    --top: 80px;
-    --medal: 96px;
-
-    height: 440px;
+    --card-width: 300px;
+    --card-height: 360px;
+    --first-step: 160px;
+    --next-step: 50px;
   }
 }
 
@@ -265,31 +256,29 @@
   }
 
   .stage {
-    --radius: 250px;
-    --top: 64px;
-    --medal: 76px;
+    --card-width: 240px;
+    --card-height: 320px;
+    --first-step: 110px;
+    --next-step: 30px;
+  }
 
-    height: 380px;
+  .card {
+    padding: var(--space-5);
   }
 
   .initial {
-    font-size: 1.75rem;
-  }
-
-  .label {
-    width: 110px;
+    font-size: 4rem;
   }
 
   .name {
-    font-size: var(--text-xl);
+    font-size: var(--text-sm);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wheel,
   .item,
-  .medal,
-  .label {
+  .card::after,
+  .details {
     transition: none;
   }
 }
