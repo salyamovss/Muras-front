@@ -9,31 +9,13 @@ import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import {
   Container,
   ErrorState,
-  Ornament,
+  Icon,
+  PageHeader,
   Pagination,
   SearchForm,
-  SectionHeader,
   Skeleton,
 } from '@/shared/ui'
 import styles from './AuthorsPage.module.css'
-
-const TONES = ['ink', 'moss', 'clay', 'sand', 'dusk'] as const
-
-// The same name always gets the same colour
-function toneOf(name: string) {
-  let hash = 0
-  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) | 0
-  return TONES[Math.abs(hash) % TONES.length]
-}
-
-function initialsOf(name: string) {
-  const words = name.split(/\s+/).filter(Boolean)
-  return words
-    .slice(0, 2)
-    .map((word) => word.charAt(0))
-    .join('')
-    .toUpperCase()
-}
 
 export default function AuthorsPage() {
   const { t } = useTranslation()
@@ -67,45 +49,42 @@ export default function AuthorsPage() {
 
   return (
     <>
-      <header className={styles.header}>
-        <Container>
-          <SectionHeader as="h1" tone="dark" align="center" title={t('authors.title')} />
-          <div className={styles.searchBox}>
-            <SearchForm
-              key={search}
-              defaultValue={search}
-              placeholder={t('authors.searchPlaceholder')}
-              onSearch={(q) => update({ q, letter: '' })}
-            />
-          </div>
-          {letters && letters.length > 1 && (
-            <ul className={styles.letters} aria-label={t('authors.alphabet')}>
-              <li>
+      <PageHeader title={t('authors.title')}>
+        <div className={styles.searchBox}>
+          <SearchForm
+            key={search}
+            defaultValue={search}
+            placeholder={t('authors.searchPlaceholder')}
+            onSearch={(q) => update({ q, letter: '' })}
+          />
+        </div>
+        {letters && letters.length > 1 && (
+          <ul className={styles.letters} aria-label={t('authors.alphabet')}>
+            <li>
+              <button
+                type="button"
+                className={cx(styles.letter, !letter && styles.letterActive)}
+                aria-pressed={!letter}
+                onClick={() => update({ letter: '' })}
+              >
+                {t('authors.all')}
+              </button>
+            </li>
+            {letters.map((item) => (
+              <li key={item}>
                 <button
                   type="button"
-                  className={cx(styles.letter, !letter && styles.letterActive)}
-                  aria-pressed={!letter}
-                  onClick={() => update({ letter: '' })}
+                  className={cx(styles.letter, letter === item && styles.letterActive)}
+                  aria-pressed={letter === item}
+                  onClick={() => update({ letter: item, q: '' })}
                 >
-                  {t('authors.all')}
+                  {item}
                 </button>
               </li>
-              {letters.map((item) => (
-                <li key={item}>
-                  <button
-                    type="button"
-                    className={cx(styles.letter, letter === item && styles.letterActive)}
-                    aria-pressed={letter === item}
-                    onClick={() => update({ letter: item, q: '' })}
-                  >
-                    {item}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Container>
-      </header>
+            ))}
+          </ul>
+        )}
+      </PageHeader>
 
       <Container className={styles.body}>
         {isError ? (
@@ -113,8 +92,9 @@ export default function AuthorsPage() {
         ) : isPending ? (
           <ul className={styles.grid} aria-busy="true">
             {Array.from({ length: 8 }, (_, index) => (
-              <li key={index}>
-                <Skeleton height="220px" />
+              <li key={index} className={styles.skeleton}>
+                <Skeleton width="70%" height="1.3em" />
+                <Skeleton width="40%" height="0.9em" />
               </li>
             ))}
           </ul>
@@ -150,15 +130,13 @@ function AuthorCard({ author }: { author: Author }) {
 
   return (
     <Link to={routes.author(author.name)} className={styles.card}>
-      <span className={styles.avatar} data-tone={toneOf(author.name)} aria-hidden="true">
-        <Ornament className={styles.pattern} />
-        <span className={styles.initials}>{initialsOf(author.name)}</span>
-      </span>
       <span className={styles.name}>{author.name}</span>
       <span className={styles.meta}>
-        {country && <span>{countryName(country)}</span>}
-        <span>{t('materials.count', { count: author.materialsCount })}</span>
+        {[country && countryName(country), t('materials.count', { count: author.materialsCount })]
+          .filter(Boolean)
+          .join(' · ')}
       </span>
+      <Icon name="chevronRight" size={18} className={styles.arrow} />
     </Link>
   )
 }

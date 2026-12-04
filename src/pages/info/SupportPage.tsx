@@ -4,7 +4,7 @@ import { useSupportPage } from '@/features/support/queries'
 import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
-import { Container } from '@/shared/ui'
+import { Container, Icon, PageHeader } from '@/shared/ui'
 import { supportPage } from './content'
 import styles from './SupportPage.module.css'
 
@@ -17,40 +17,29 @@ export default function SupportPage() {
   const qrVersion = data?.qrVersion ?? null
 
   return (
-    <article className={styles.page}>
-      <Container narrow>
-        <header className={styles.header}>
-          <p className={styles.eyebrow}>{content.eyebrow}</p>
-          <h1 className={styles.title}>{content.title}</h1>
-          <p className={styles.lead}>{content.lead}</p>
-        </header>
+    <article>
+      <PageHeader title={content.title} lead={content.lead} />
+
+      <Container className={styles.layout}>
+        {qrVersion !== null && (
+          <figure className={styles.qr}>
+            <img src={supportQrUrl(qrVersion)} alt="QR" width={240} height={240} />
+            <figcaption>{content.qr}</figcaption>
+          </figure>
+        )}
 
         <div className={styles.blocks}>
-          <section className={styles.card}>
-            <h2 className={styles.cardTitle}>{content.digitization.title}</h2>
-            <p className={styles.cardText}>{content.digitization.text}</p>
+          <section className={styles.block}>
+            <h2 className={styles.blockTitle}>{content.digitization.title}</h2>
+            <p>{content.digitization.text}</p>
           </section>
 
-          {qrVersion !== null && (
-            <section className={styles.qrRow}>
-              <img
-                className={styles.qr}
-                src={supportQrUrl(qrVersion)}
-                alt="QR"
-                width={220}
-                height={220}
-              />
-              <div className={styles.card}>
-                <p className={styles.qrText}>{content.qr}</p>
-              </div>
-            </section>
-          )}
-
-          <section className={styles.partner}>
-            <h2 className={styles.cardTitle}>{content.partner.title}</h2>
-            <p className={styles.cardText}>{content.partner.text}</p>
-            <Link className={styles.partnerEmail} to={routes.contacts}>
+          <section className={styles.block}>
+            <h2 className={styles.blockTitle}>{content.partner.title}</h2>
+            <p>{content.partner.text}</p>
+            <Link className={styles.link} to={routes.contacts}>
               {content.partner.link}
+              <Icon name="chevronRight" size={16} />
             </Link>
           </section>
         </div>

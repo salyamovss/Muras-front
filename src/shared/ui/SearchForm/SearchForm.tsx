@@ -49,7 +49,14 @@ export function SearchForm({
         />
       </label>
       <button type="submit" className={styles.submit}>
-        {submitLabel ?? t('search.submit')}
+        {submitLabel ? (
+          <>
+            <span className={styles.long}>{submitLabel}</span>
+            <span className={styles.short}>{t('search.submit')}</span>
+          </>
+        ) : (
+          t('search.submit')
+        )}
       </button>
     </form>
   )

@@ -1,48 +1,79 @@
 .footer {
+  margin-top: var(--space-9);
   background: var(--color-ink-deep);
-  color: var(--color-paper);
+  color: rgb(244 239 228 / 0.78);
+}
+
+.band {
+  height: 22px;
+  color: rgb(216 138 95 / 0.55);
+  background: var(--color-ink);
 }
 
 .top {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
   gap: var(--space-7) var(--grid-gap);
   padding-block: var(--space-8) var(--space-7);
 }
 
 .brand p {
-  max-width: 34ch;
+  max-width: 32ch;
   margin-top: var(--space-5);
   font-size: var(--text-sm);
-  color: rgb(249 245 238 / 0.6);
+  color: rgb(244 239 228 / 0.62);
 }
 
 .column {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
   font-size: var(--text-sm);
-  color: rgb(249 245 238 / 0.75);
 }
 
 .column h2 {
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-line-dark);
   font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: rgb(244 239 228 / 0.55);
+}
+
+.column ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .column a {
+  color: var(--color-paper);
   text-decoration: none;
 }
 
 .column a:hover {
-  color: var(--color-paper);
   text-decoration: underline;
+  text-decoration-color: #d88a5f;
+}
+
+.contacts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.contacts dt {
+  font-size: var(--text-xs);
+  color: rgb(244 239 228 / 0.5);
+}
+
+.contacts dd {
+  margin: 0;
+  color: var(--color-paper);
 }
 
 .bottom {
@@ -52,7 +83,7 @@
   padding-block: var(--space-5) var(--space-6);
   border-top: 1px solid var(--color-line-dark);
   font-size: var(--text-xs);
-  color: rgb(249 245 238 / 0.5);
+  color: rgb(244 239 228 / 0.5);
 }
 
 .rights {
@@ -60,10 +91,14 @@
   text-align: right;
 }
 
+.footer :focus-visible {
+  outline-color: #d88a5f;
+}
+
 @media (max-width: 900px) {
   .top {
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-6);
+    gap: var(--space-6) var(--grid-gap);
   }
 
   .brand {
@@ -71,13 +106,19 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 560px) {
+  .footer {
+    margin-top: var(--space-8);
+  }
+
   .top {
+    grid-template-columns: minmax(0, 1fr);
     padding-block: var(--space-7) var(--space-6);
   }
 
   .bottom {
     flex-direction: column;
+    gap: var(--space-2);
   }
 
   .rights {

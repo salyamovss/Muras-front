@@ -10,3 +10,9 @@
     opacity: 0.55;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

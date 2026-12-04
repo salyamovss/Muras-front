@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { ContactValue } from '@/pages/info/ContactValue'
 import { contacts } from '@/pages/info/content'
 import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
-import { Container } from '@/shared/ui'
+import { Container, Ornament } from '@/shared/ui'
 import { Logo } from './Logo'
 import styles from './Footer.module.css'
 
@@ -15,39 +16,59 @@ export function Footer() {
 
   return (
     <footer className={styles.footer}>
+      <Ornament className={styles.band} />
       <Container>
         <div className={styles.top}>
           <div className={styles.brand}>
-            <Logo />
+            <Logo tone="dark" />
             <p>{t('footer.about')}</p>
           </div>
 
-          <nav className={styles.column} aria-label={t('footer.resources')}>
-            <h2>{t('footer.resources')}</h2>
-            <Link to={routes.catalog}>{t('nav.catalog')}</Link>
-            <Link to={routes.authors}>{t('nav.authors')}</Link>
-            <Link to={routes.countries}>{t('nav.countries')}</Link>
+          <nav className={styles.column} aria-labelledby="footer-archive">
+            <h2 id="footer-archive">{t('footer.archive')}</h2>
+            <ul>
+              <li>
+                <Link to={routes.catalog}>{t('nav.catalog')}</Link>
+              </li>
+              <li>
+                <Link to={routes.authors}>{t('nav.authors')}</Link>
+              </li>
+              <li>
+                <Link to={routes.countries}>{t('nav.countries')}</Link>
+              </li>
+            </ul>
           </nav>
 
-          <nav className={styles.column} aria-label={t('footer.information')}>
-            <h2>{t('footer.information')}</h2>
-            <Link to={routes.about}>{t('nav.about')}</Link>
-            <Link to={routes.terms}>{t('nav.terms')}</Link>
-            <Link to={routes.support}>{t('nav.support')}</Link>
+          <nav className={styles.column} aria-labelledby="footer-project">
+            <h2 id="footer-project">{t('footer.help')}</h2>
+            <ul>
+              <li>
+                <Link to={routes.about}>{t('nav.about')}</Link>
+              </li>
+              <li>
+                <Link to={routes.contacts}>{t('nav.contacts')}</Link>
+              </li>
+              <li>
+                <Link to={routes.support}>{t('nav.support')}</Link>
+              </li>
+              <li>
+                <Link to={routes.terms}>{t('nav.terms')}</Link>
+              </li>
+            </ul>
           </nav>
 
           <div className={styles.column}>
             <h2>{t('footer.contacts')}</h2>
-            {contacts.map((item) =>
-              item.href ? (
-                <a key={item.value} href={item.href} aria-label={item.label[language]}>
-                  {item.value}
-                </a>
-              ) : (
-                <span key={item.value}>{item.value}</span>
-              ),
-            )}
-            <Link to={routes.contacts}>{t('nav.contacts')}</Link>
+            <dl className={styles.contacts}>
+              {contacts.map((item) => (
+                <div key={item.label.en}>
+                  <dt>{item.label[language]}</dt>
+                  <dd>
+                    <ContactValue item={item} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
 

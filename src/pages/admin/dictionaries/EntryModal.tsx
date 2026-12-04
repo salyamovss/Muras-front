@@ -6,7 +6,7 @@ import type {
   DictionarySaveRequest,
 } from '@/features/dictionaries/types'
 import { Button, Field, Modal, TextArea, TextInput, Toggle } from '@/shared/ui'
-import { CategoryCoverField } from './CategoryCoverField'
+import { CoverField } from './CoverField'
 import styles from './DictionariesPage.module.css'
 
 const LANGUAGES = ['ky', 'ru', 'en'] as const
@@ -137,7 +137,7 @@ export function EntryModal({ kind, entry, busy, error, onClose, onSubmit }: Entr
               )}
             </Field>
           ))}
-        {isCategory && <CategoryCoverField entry={entry} />}
+        {kind !== 'languages' && <CoverField kind={kind} entry={entry} />}
         <Toggle
           label={t('admin.dictionaries.visible')}
           checked={visible}

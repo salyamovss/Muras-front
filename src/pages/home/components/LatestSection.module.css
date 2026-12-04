@@ -1,6 +1,5 @@
 .section {
-  padding-block: var(--space-9);
-  background: var(--color-surface);
+  padding-bottom: var(--space-9);
 }
 
 .empty {
@@ -8,8 +7,8 @@
   color: var(--color-muted);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 560px) {
   .section {
-    padding-block: var(--space-8);
+    padding-bottom: var(--space-8);
   }
 }

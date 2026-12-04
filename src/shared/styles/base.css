@@ -100,3 +100,29 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+.site h1,
+.site h2,
+.site h3,
+.site h4 {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--color-heading);
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.site a:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+@media (max-width: 640px) {
+  .site {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+}

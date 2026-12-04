@@ -8,6 +8,7 @@ export interface DictionaryCountry {
   names: LocalizedNames
   visible: boolean
   defaultCountry: boolean
+  coverVersion: number | null
   materialsCount: number
 }
 

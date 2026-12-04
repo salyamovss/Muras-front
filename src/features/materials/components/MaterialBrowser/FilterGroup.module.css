@@ -2,21 +2,24 @@
   margin: 0;
   padding: 0 0 var(--space-5);
   border: 0;
+  min-width: 0;
 }
 
 .group + .group {
-  padding-top: var(--space-5);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-line);
 }
 
 .legend {
   float: left;
   width: 100%;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
   padding: 0;
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
+  font-size: 0.6875rem;
   font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
 
 .option {
@@ -24,15 +27,15 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 0.4rem var(--space-3);
-  margin-left: calc(var(--space-3) * -1);
-  border-radius: var(--radius-sm);
+  min-height: 36px;
+  padding: 0.3rem 0;
   font-size: var(--text-sm);
+  line-height: 1.35;
   cursor: pointer;
 }
 
 .option:hover {
-  background: var(--color-sand);
+  color: var(--color-accent);
 }
 
 .option:has(.input:checked) {
@@ -40,7 +43,8 @@
 }
 
 .option:has(.input:focus-visible) {
-  box-shadow: var(--focus-ring);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .input {
@@ -53,10 +57,10 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid #c9c1b0;
-  border-radius: 4px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 1px;
   background: var(--color-surface);
   transition:
     background-color 0.15s,
@@ -64,21 +68,21 @@
 }
 
 .option:hover .box {
-  border-color: var(--color-ink);
+  border-color: var(--color-heading);
 }
 
 .input:checked + .box {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
+  border-color: var(--color-heading);
+  background: var(--color-heading);
 }
 
 .input:checked + .box::after {
   content: '';
-  width: 5px;
-  height: 9px;
+  width: 4px;
+  height: 8px;
   margin-top: -2px;
-  border: solid #fff;
-  border-width: 0 2px 2px 0;
+  border: solid var(--color-paper);
+  border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
 

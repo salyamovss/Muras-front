@@ -11,7 +11,11 @@ import { categories, countries, originalLanguages } from './fixtures'
 
 const MAIN_LANGUAGES = ['ky', 'ru', 'en']
 
-const countryStore = countries.map((item) => ({ ...item, visible: true }))
+const countryStore = countries.map((item) => ({
+  ...item,
+  coverVersion: null as number | null,
+  visible: true,
+}))
 const categoryDescriptions: Record<string, string> = {
   'traditional-knowledge': 'Народная медицина, календарь, кочевой быт и знания о природе',
   crafts: 'Войлок, ковры, вышивка, резьба по дереву и ювелирное дело',
@@ -46,7 +50,13 @@ const count = (predicate: (material: (typeof store)[number]) => boolean) =>
 export const publicCountries = () =>
   countryStore
     .filter((item) => item.visible)
-    .map(({ id, code, names, defaultCountry }) => ({ id, code, names, defaultCountry }))
+    .map(({ id, code, names, defaultCountry, coverVersion }) => ({
+      id,
+      code,
+      names,
+      defaultCountry,
+      coverVersion,
+    }))
 
 export const publicCategories = () =>
   categoryStore
@@ -100,7 +110,9 @@ export function handleDictionaryRequest(
     )
   }
 
-  const countryMatch = path.match(/^\/api\/v1\/countries(?:\/([^/]+))?(\/default|\/visibility)?$/)
+  const countryMatch = path.match(
+    /^\/api\/v1\/countries(?:\/([^/]+))?(\/default|\/visibility|\/cover)?$/,
+  )
   if (countryMatch) {
     const [, id, action] = countryMatch
     const withCount = (item: (typeof countryStore)[number]): DictionaryCountry => ({
@@ -115,6 +127,7 @@ export function handleDictionaryRequest(
         id: crypto.randomUUID(),
         code: save.code!,
         names: save.names,
+        coverVersion: null,
         visible: save.visible ?? true,
         defaultCountry: false,
       }
@@ -122,7 +135,9 @@ export function handleDictionaryRequest(
       return ok(withCount(created))
     }
     const item = countryStore.find((entry) => entry.id === id) ?? notFound()
-    if (action === '/default') {
+    if (action === '/cover') {
+      item.coverVersion = method === 'PUT' ? Date.now() : null
+    } else if (action === '/default') {
       if (!item.visible) conflict('Скрытую страну нельзя сделать основной')
       countryStore.forEach((entry) => (entry.defaultCountry = entry.id === id))
     } else if (action === '/visibility') {
