@@ -11,8 +11,10 @@ import styles from './LoginPage.module.css'
 
 function errorKey(error: unknown) {
   if (!(error instanceof ApiError)) return 'admin.login.failed'
-  if (error.status === 401 && /locked/i.test(error.message)) return 'admin.login.locked'
-  if (error.status === 401 && /disabled/i.test(error.message)) return 'admin.login.disabled'
+  if (error.code === 'ACCOUNT_LOCKED') return 'admin.login.locked'
+  if (error.code === 'ACCOUNT_DISABLED') return 'admin.login.disabled'
+  if (error.status === 429) return 'apiErrors.status.429'
+  if (error.status === 0) return 'apiErrors.network'
   if (error.status === 401 || error.status === 400) return 'admin.login.invalid'
   return 'admin.login.failed'
 }

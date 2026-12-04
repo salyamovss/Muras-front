@@ -361,7 +361,7 @@ export function handleAdminRequest(
   if (path === '/auth/login' && method === 'POST') {
     const { username } = body as { username: string }
     const user = users.find((u) => u.username === username)
-    if (!user) throw new ApiError(401, { message: 'Invalid username or password' })
+    if (!user) throw new ApiError(401, { code: 'BAD_CREDENTIALS' })
     return ok({ accessToken: `mock-${user.username}`, refreshToken: `refresh-${user.username}` })
   }
   if (path === '/auth/refresh' || path === '/auth/logout') return ok(tokenStorage.get())
@@ -387,7 +387,7 @@ export function handleAdminRequest(
   if (path === '/auth/register' && method === 'POST') {
     const request = body as CreateUserRequest
     if (users.some((u) => u.username === request.username)) {
-      throw new ApiError(409, { message: 'Пользователь с таким логином уже есть' })
+      throw new ApiError(400, { code: 'USERNAME_TAKEN' })
     }
     const created: User = {
       id: crypto.randomUUID(),
@@ -556,7 +556,7 @@ export function handleAdminRequest(
 
   if (path === '/api/v1/recommendations') {
     if (!requireUser().permissions?.includes('RECOMMENDATION_MANAGE')) {
-      throw new ApiError(403, { message: 'Access denied' })
+      throw new ApiError(403, { code: 'ACCESS_DENIED' })
     }
     if (method === 'PUT') recommendedIds = [...(body as { materialIds: string[] }).materialIds]
     return ok(recommendedIds.map((id) => store.find((m) => m.id === id)).filter(Boolean))
@@ -575,7 +575,7 @@ export function handleAdminRequest(
   }
 
   if (path.startsWith('/api/v1/storage/')) {
-    if (requireUser().role !== 'SUPERADMIN') throw new ApiError(403, { message: 'Access denied' })
+    if (requireUser().role !== 'SUPERADMIN') throw new ApiError(403, { code: 'ACCESS_DENIED' })
     const id = path.startsWith('/api/v1/storage/materials/') ? path.split('/').pop() : null
     const index = store.findIndex((m) => m.id === id)
     if (index >= 0) store.splice(index, 1)
@@ -584,7 +584,7 @@ export function handleAdminRequest(
 
   if (method === 'GET' && path === '/api/v1/storage') {
     if (!requireUser().permissions?.includes('STORAGE_VIEW')) {
-      throw new ApiError(403, { message: 'Access denied' })
+      throw new ApiError(403, { code: 'ACCESS_DENIED' })
     }
     return ok(storageUsage())
   }
@@ -717,7 +717,7 @@ export function handleAdminRequest(
     }
     case 'POST /remarks': {
       const review = reviews.find((r) => r.materialId === material.id && r.decision === 'PENDING')
-      if (!review) throw new ApiError(409, { message: 'Material is not under review' })
+      if (!review) throw new ApiError(409, { code: 'REVIEW_NOT_ACTIVE' })
       const remark: ReviewRemark = {
         id: crypto.randomUUID(),
         reviewRequestId: review.id,

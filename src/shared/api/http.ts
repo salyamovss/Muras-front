@@ -1,4 +1,5 @@
 import { env } from '@/shared/config/env'
+import { describeApiError, readErrorBody } from './errorMessage'
 
 type QueryValue = string | number | boolean | null | undefined | string[]
 export type Query = Record<string, QueryValue>
@@ -12,20 +13,26 @@ export interface RequestOptions {
   anonymous?: boolean
 }
 
+// message is already translated for the current UI language, serverMessage keeps the original text
 export class ApiError extends Error {
   readonly status: number
   readonly body: unknown
+  readonly code: string | undefined
+  readonly params: Record<string, unknown>
+  readonly serverMessage: string | undefined
 
   constructor(status: number, body: unknown) {
-    const message =
-      body && typeof body === 'object' && 'message' in body
-        ? String((body as { message: unknown }).message)
-        : `Request failed with status ${status}`
-    super(message)
+    super(describeApiError(status, body))
+    const parsed = readErrorBody(body)
     this.status = status
     this.body = body
+    this.code = parsed.code
+    this.params = parsed.params ?? {}
+    this.serverMessage = parsed.message ?? (typeof body === 'string' ? body : undefined)
   }
 }
+
+export const networkError = () => new ApiError(0, null)
 
 interface AuthHandlers {
   getAccessToken: () => string | null
@@ -65,12 +72,18 @@ async function send(path: string, options: RequestOptions) {
   const token = anonymous ? null : auth.getAccessToken()
   if (token) headers.Authorization = `Bearer ${token}`
 
-  const response = await fetch(buildUrl(path, query), {
-    method,
-    headers,
-    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
-    signal,
-  })
+  let response: Response
+  try {
+    response = await fetch(buildUrl(path, query), {
+      method,
+      headers,
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
+      signal,
+    })
+  } catch (error) {
+    if (signal?.aborted) throw error
+    throw networkError()
+  }
   return { response, sentToken: Boolean(token) }
 }
 
@@ -137,7 +150,7 @@ function xhrUpload(
       }
       resolve({ status: xhr.status, data })
     }
-    xhr.onerror = () => reject(new ApiError(0, { message: 'Network error' }))
+    xhr.onerror = () => reject(networkError())
     xhr.send(body)
   })
 }

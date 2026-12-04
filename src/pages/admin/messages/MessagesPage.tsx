@@ -25,6 +25,7 @@ export default function MessagesPage() {
   useDocumentTitle(t('admin.messages.title'))
 
   const isSuperadmin = me.role === 'SUPERADMIN'
+  const nobodyHasEmail = Boolean(recipients?.length) && !recipients?.some((r) => r.hasEmail)
   const presetTo = searchParams.get('to')
   const [selected, setSelected] = useState<string[]>(presetTo ? [presetTo] : [])
   const [subject, setSubject] = useState(searchParams.get('subject') ?? '')
@@ -50,7 +51,7 @@ export default function MessagesPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     setTouched(true)
-    if (!valid) return
+    if (!valid || nobodyHasEmail) return
     send.mutate(
       { recipientIds: selected, subject: subject.trim(), text: text.trim(), files },
       {
@@ -123,6 +124,13 @@ export default function MessagesPage() {
               </ul>
             </>
           )}
+          {nobodyHasEmail && (
+            <p className={styles.noEmailWarning} role="alert">
+              {isSuperadmin
+                ? t('admin.messages.nobodyHasEmail')
+                : t('admin.messages.nobodyHasEmailAdmin')}
+            </p>
+          )}
           {show(errors.recipients) && <p className={styles.error}>{errors.recipients}</p>}
         </Panel>
 
@@ -156,7 +164,7 @@ export default function MessagesPage() {
               </p>
             )}
             <div className={styles.actions}>
-              <Button type="submit" disabled={send.isPending}>
+              <Button type="submit" disabled={send.isPending || nobodyHasEmail}>
                 {send.isPending ? t('admin.messages.sending') : t('admin.messages.send')}
               </Button>
             </div>

@@ -16,6 +16,7 @@ import type { User } from '@/features/auth/types'
 import { MATERIAL_TYPES } from '@/features/materials/lib/materialTypeIcon'
 import type { MaterialTypeCode } from '@/features/materials/types'
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
+import { describeApiError } from '@/shared/api/errorMessage'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { cx } from '@/shared/lib/cx'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
@@ -194,7 +195,7 @@ export default function AdminMaterialsPage({
               <ul>
                 {bulkResult.failed.map((item) => (
                   <li key={item.materialId}>
-                    <strong>{titleById(item.materialId)}</strong>: {item.message}
+                    <strong>{titleById(item.materialId)}</strong>: {describeApiError(400, item)}
                   </li>
                 ))}
               </ul>
