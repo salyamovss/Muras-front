@@ -11,6 +11,7 @@ export function getMaterialText(material: PublicMaterial, language: string) {
     keywords: translation?.keywords ?? null,
     source: translation?.source ?? null,
     rightsHolder: translation?.rightsHolder ?? null,
+    languageCode: translation?.languageCode,
     isFallback: translation?.languageCode !== language,
   }
 }

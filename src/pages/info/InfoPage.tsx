@@ -3,6 +3,7 @@ import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { routes } from '@/shared/config/routes'
 import { ButtonLink, Container, Ornament } from '@/shared/ui'
 import { contacts, infoPages, supportPage, type InfoPageKey } from './content'
+import { SupportForm } from './SupportForm'
 import styles from './InfoPage.module.css'
 
 export function InfoPage({ page }: { page: InfoPageKey }) {
@@ -36,6 +37,8 @@ export function InfoPage({ page }: { page: InfoPageKey }) {
             ))}
           </dl>
         )}
+
+        {page === 'contacts' && <SupportForm />}
 
         {content.sections.map((section, index) => (
           <section key={index} className={styles.section}>

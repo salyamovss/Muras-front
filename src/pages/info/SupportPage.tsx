@@ -1,10 +1,11 @@
+import { Link } from 'react-router'
 import { supportQrUrl } from '@/features/support/api'
 import { useSupportPage } from '@/features/support/queries'
+import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Container } from '@/shared/ui'
-import { projectEmail, supportPage } from './content'
-import { SupportForm } from './SupportForm'
+import { supportPage } from './content'
 import styles from './SupportPage.module.css'
 
 export default function SupportPage() {
@@ -48,12 +49,10 @@ export default function SupportPage() {
           <section className={styles.partner}>
             <h2 className={styles.cardTitle}>{content.partner.title}</h2>
             <p className={styles.cardText}>{content.partner.text}</p>
-            <a className={styles.partnerEmail} href={`mailto:${projectEmail}`}>
-              {projectEmail}
-            </a>
+            <Link className={styles.partnerEmail} to={routes.contacts}>
+              {content.partner.link}
+            </Link>
           </section>
-
-          <SupportForm />
         </div>
       </Container>
     </article>
