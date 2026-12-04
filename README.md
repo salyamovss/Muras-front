@@ -6,7 +6,7 @@ The backend lives in [salyamovss/Muras](https://github.com/salyamovss/Muras).
 ## Stack
 
 React 19, TypeScript, Vite, React Router, TanStack Query, i18next. Styles are plain CSS modules
-with design tokens in `src/shared/styles/tokens.css`. Fonts are Playfair Display and Inter, bundled
+with design tokens in `src/shared/styles/tokens.css`. Fonts are Cormorant and Inter, bundled
 from `@fontsource` so the site works without Google Fonts.
 
 ## Getting started
