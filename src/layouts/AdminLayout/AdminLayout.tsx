@@ -8,7 +8,9 @@ import type { User } from '@/features/auth/types'
 import { routes } from '@/shared/config/routes'
 import { cx } from '@/shared/lib/cx'
 import { Icon } from '@/shared/ui'
+import { useStorageUsage } from '@/features/storage/queries'
 import { useNewSupportCount } from '@/features/support/queries'
+import { formatFileSize } from '@/shared/lib/format'
 import { AdminLanguageSwitcher } from './AdminLanguageSwitcher'
 import { adminNav, adminPaths } from './adminNav'
 import { NotificationBell } from './NotificationBell'
@@ -49,7 +51,12 @@ function AdminShell({ user }: { user: User }) {
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) => cx(styles.navLink, isActive && styles.navActive)}
+              className={({ isActive }) =>
+                cx(
+                  styles.navLink,
+                  (isActive || item.alsoActive?.includes(location.pathname)) && styles.navActive,
+                )
+              }
             >
               <span className={styles.navDot} aria-hidden="true" />
               {t(item.label)}
@@ -65,7 +72,9 @@ function AdminShell({ user }: { user: User }) {
           ))}
         </nav>
         <div className={styles.sidebarFooter}>
-          <p className={styles.userName}>{name}</p>
+          <Link to={adminPaths.profile} className={styles.userName}>
+            {name}
+          </Link>
           <p className={styles.userRole}>{t(`admin.roles.${user.role}`)}</p>
           <a href={routes.home} target="_blank" rel="noreferrer" className={styles.footerLink}>
             {t('admin.nav.toSite')}
@@ -92,15 +101,35 @@ function AdminShell({ user }: { user: User }) {
           </p>
           <AdminLanguageSwitcher />
           <NotificationBell />
-          <p className={styles.topUser}>
+          <Link
+            to={adminPaths.profile}
+            className={styles.topUser}
+            aria-label={t('admin.profile.open')}
+            title={t('admin.profile.open')}
+          >
             <Icon name="user" size={18} />
-            {name}
-          </p>
+            <span className={styles.topUserName}>{name}</span>
+          </Link>
         </header>
         <main className={styles.main}>
+          <StorageWarning user={user} />
           <Outlet context={user} />
         </main>
       </div>
     </div>
+  )
+}
+
+function StorageWarning({ user }: { user: User }) {
+  const { t } = useTranslation()
+  const { data } = useStorageUsage(hasPermission(user, 'STORAGE_VIEW'))
+  const disk = data?.disk
+  if (!disk?.lowSpace) return null
+
+  return (
+    <p className={styles.warning} role="alert">
+      {t('admin.storage.dashboardWarning', { free: formatFileSize(disk.freeBytes) ?? '0 B' })}{' '}
+      <Link to={adminPaths.storage}>{t('admin.storage.dashboardLink')}</Link>
+    </p>
   )
 }

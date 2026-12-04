@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useSyncExternalStore } from 'react'
 import { ApiError } from '@/shared/api/http'
-import { fetchCurrentUser, login, logout } from './api'
+import { changePassword, fetchCurrentUser, login, logout, updateProfile } from './api'
 import { tokenStorage } from './tokenStorage'
 import './session'
 
@@ -43,6 +43,25 @@ export function useLogin() {
       tokenStorage.set(tokens)
       await queryClient.invalidateQueries({ queryKey: meKey })
     },
+  })
+}
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: updateProfile,
+    onSuccess: (user) => {
+      queryClient.setQueryData(meKey, user)
+      void queryClient.invalidateQueries({ queryKey: ['users'] })
+    },
+  })
+}
+
+// the server closes every other session and returns tokens for this one
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: changePassword,
+    onSuccess: (tokens) => tokenStorage.set(tokens),
   })
 }
 

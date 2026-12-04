@@ -365,6 +365,16 @@ export function handleAdminRequest(
     return ok({ accessToken: `mock-${user.username}`, refreshToken: `refresh-${user.username}` })
   }
   if (path === '/auth/refresh' || path === '/auth/logout') return ok(tokenStorage.get())
+  if (path === '/auth/me' && method === 'PATCH') {
+    const user = requireUser()
+    Object.assign(user, body as { fullName: string; email: string })
+    return ok(user)
+  }
+  if (path === '/auth/me/password' && method === 'POST') {
+    const { currentPassword } = body as { currentPassword: string }
+    if (!currentPassword) throw new ApiError(400, { code: 'WRONG_PASSWORD' })
+    return ok(tokenStorage.get())
+  }
   if (path === '/auth/me') return ok(requireUser())
 
   if (path === '/api/v1/catalog/translations/status') return ok({ enabled: true })

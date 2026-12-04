@@ -161,6 +161,7 @@
       "USERNAME_TAKEN": "This login is already taken.",
       "USERNAME_OR_EMAIL_TAKEN": "This login or email is already taken.",
       "EMAIL_TAKEN": "This email is already used by another user.",
+      "WRONG_PASSWORD": "The current password is wrong.",
       "LAST_SUPERADMIN": "You can’t disable or demote the last active superadministrator.",
       "LAST_USER_MANAGER": "At least one active superadministrator must keep user management.",
       "TEMPLATE_EXISTS": "A template with this name already exists.",
@@ -260,7 +261,6 @@
     "published": "Published",
     "download": "Download file",
     "openFile": "Open in a new tab",
-    "versions": "Language versions",
     "original": "Original",
     "noDescription": "No description yet.",
     "notFoundTitle": "Item not found",
@@ -295,7 +295,6 @@
       "myRequests": "My requests",
       "publicationRequests": "Publication requests",
       "allMaterials": "All materials",
-      "published": "Published",
       "users": "Users",
       "dictionaries": "Dictionaries",
       "toSite": "Open site",
@@ -304,8 +303,9 @@
       "messages": "Messages",
       "storage": "Storage",
       "recommendations": "Recommended",
-      "supportRequests": "Enquiries",
-      "archive": "Archive"
+      "archive": "Archive",
+      "supportPage": "Support the project",
+      "profile": "Profile"
     },
     "roles": {
       "ADMIN": "Administrator",
@@ -344,7 +344,6 @@
     "materials": {
       "title": "My materials",
       "allTitle": "All materials",
-      "publishedTitle": "Published",
       "requestsTitle": "My requests",
       "reviewTitle": "Publication requests",
       "create": "Create material",
@@ -433,7 +432,8 @@
       "saveChanges": "Save changes",
       "removeCategory": "Remove topic \"{{name}}\"",
       "categoriesPlaceholder": "Start typing a topic name",
-      "categoriesEmpty": "No topics found"
+      "categoriesEmpty": "No topics found",
+      "changesSaved": "Changes saved"
     },
     "translate": {
       "button": "Translate to other languages",
@@ -677,7 +677,12 @@
         "qrUploading": "Uploading…",
         "qrDelete": "Remove from site",
         "qrHint": "PNG, JPG or WebP, up to 2 MB",
-        "lead": "All enquiries are kept in this section, and a copy of each goes to the mailbox below. The donation QR code is uploaded here too."
+        "lead": "All enquiries from the Contacts page are kept here, and a copy of each goes to this mailbox.",
+        "notifyTitle": "Mailbox for enquiries"
+      },
+      "tabs": {
+        "requests": "Enquiries from the site",
+        "compose": "Write a letter"
       }
     },
     "requests": {
@@ -894,6 +899,29 @@
       "looking": "Looking up the place name…",
       "notFound": "No name found, type it in by hand.",
       "done": "Done"
+    },
+    "supportPage": {
+      "title": "\"Support the project\" page",
+      "lead": "The page shows the donation QR code. Visitors can write to us only on the Contacts page, and those enquiries arrive in the Messages section.",
+      "open": "Open the page on the site"
+    },
+    "profile": {
+      "title": "Profile",
+      "data": "Personal details",
+      "fullName": "Full name",
+      "email": "Email",
+      "username": "Login",
+      "role": "Role",
+      "saved": "Details saved",
+      "password": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "repeatPassword": "Repeat the new password",
+      "passwordHint": "At least 8 characters. Other devices will have to sign in again.",
+      "mismatch": "The passwords do not match",
+      "passwordSaved": "Password changed",
+      "changePassword": "Change password",
+      "open": "Open profile"
     }
   },
   "author": {

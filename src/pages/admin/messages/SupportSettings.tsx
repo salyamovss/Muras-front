@@ -14,12 +14,13 @@ import styles from './MessagesPage.module.css'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export function SupportSettingsPanel() {
+export function SupportEmailPanel() {
   const { t } = useTranslation()
   const settings = useSupportSettings()
 
   return (
-    <Panel title={t('admin.messages.support.title')} className={styles.supportPanel}>
+    <Panel title={t('admin.messages.support.notifyTitle')} className={styles.supportPanel}>
+      <p className={styles.muted}>{t('admin.messages.support.lead')}</p>
       {settings.isError ? (
         <ErrorState onRetry={() => void settings.refetch()} />
       ) : settings.isPending ? (
@@ -27,7 +28,6 @@ export function SupportSettingsPanel() {
       ) : (
         <SupportSettingsForm settings={settings.data} />
       )}
-      <SupportQrForm />
     </Panel>
   )
 }
@@ -96,7 +96,7 @@ function SupportSettingsForm({ settings }: { settings: SupportSettings }) {
   )
 }
 
-function SupportQrForm() {
+export function SupportQrForm() {
   const { t } = useTranslation()
   const page = useSupportPage()
   const upload = useUploadSupportQr()

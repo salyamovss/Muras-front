@@ -59,7 +59,8 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
   const location = useLocation()
   const language = useUiLanguage()
   const [dialog, setDialog] = useState<Dialog | null>(null)
-  const [done, setDone] = useState<string | null>(null)
+  const { saved, ...backState } = (location.state ?? {}) as { saved?: boolean; from?: string }
+  const [done, setDone] = useState<string | null>(saved ? t('admin.form.changesSaved') : null)
   const action = useMaterialAction()
 
   const title = adminMaterialTitle(material, language) || t('admin.materials.untitled')
@@ -171,7 +172,7 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
         {isSuperadmin && canSuperadminEdit(material) && (
           <ButtonLink
             to={adminPaths.editMaterial(material.id)}
-            state={location.state}
+            state={backState}
             variant="secondary"
           >
             {t('admin.materials.edit')}
@@ -185,7 +186,7 @@ function MaterialDetail({ material }: { material: AdminMaterial }) {
             </Button>
             <ButtonLink
               to={adminPaths.editMaterial(material.id)}
-              state={location.state}
+              state={backState}
               variant="secondary"
             >
               {t('admin.materials.edit')}
