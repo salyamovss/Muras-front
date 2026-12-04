@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { routes } from '@/shared/config/routes'
 import { Container, Ornament, SectionHeader, Skeleton } from '@/shared/ui'
+import { countryCoverUrl } from '../api'
 import { countrySlug, useCountries, useCountryMaterialCounts, useCountryName } from '../queries'
 import styles from './CountriesSection.module.css'
 
@@ -13,6 +15,7 @@ export function CountriesSection({ asPage = false }: { asPage?: boolean }) {
   const { data: countries } = useCountries()
   const counts = useCountryMaterialCounts(countries)
   const countryName = useCountryName()
+  const [brokenCovers, setBrokenCovers] = useState<string[]>([])
 
   if (countries?.length === 0) return null
 
@@ -30,12 +33,27 @@ export function CountriesSection({ asPage = false }: { asPage?: boolean }) {
             ? countries.map((country, index) => {
                 const count = counts[country.id]
                 const name = countryName(country)
+                const cover =
+                  country.coverVersion && !brokenCovers.includes(country.id)
+                    ? countryCoverUrl(country.id, country.coverVersion)
+                    : null
                 return (
                   <li key={country.id}>
                     <Link to={routes.country(countrySlug(country))} className={styles.item}>
                       <span className={styles.cover} data-tone={TONES[index % TONES.length]}>
-                        <Ornament className={styles.pattern} />
-                        <span className={styles.initial}>{name.charAt(0)}</span>
+                        {cover ? (
+                          <img
+                            className={styles.photo}
+                            src={cover}
+                            alt=""
+                            onError={() => setBrokenCovers((ids) => [...ids, country.id])}
+                          />
+                        ) : (
+                          <>
+                            <Ornament className={styles.pattern} />
+                            <span className={styles.initial}>{name.charAt(0)}</span>
+                          </>
+                        )}
                       </span>
                       <span className={styles.body}>
                         <span className={styles.name}>{name}</span>
