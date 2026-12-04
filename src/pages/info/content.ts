@@ -41,6 +41,8 @@ export const contacts: ContactItem[] = [
   },
 ]
 
+export const isPlaceholder = (item: ContactItem) => item.value.startsWith('[')
+
 export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>> = {
   about: {
     ky: {

@@ -1,20 +1,13 @@
 .cover {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  aspect-ratio: 4 / 3;
-  padding: var(--space-4);
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: var(--radius-sm);
   background: var(--color-sand);
-  color: var(--color-ink);
-  isolation: isolate;
+  color: var(--color-heading);
 }
 
-.lg {
-  padding: var(--space-6);
-  border-radius: var(--radius-lg);
+.photo {
+  background: var(--color-paper-deep);
 }
 
 .image {
@@ -25,68 +18,70 @@
   object-fit: cover;
 }
 
-.pattern {
+.placeholder[data-type='PDF'] {
+  background: var(--tone-pdf);
+}
+
+.placeholder[data-type='IMAGE'] {
+  background: var(--tone-image);
+}
+
+.placeholder[data-type='AUDIO'] {
+  background: var(--tone-audio);
+}
+
+.placeholder[data-type='VIDEO'] {
+  background: var(--tone-video);
+}
+
+.placeholder {
+  container-type: inline-size;
+}
+
+.frame {
   position: absolute;
-  inset: 0;
-  height: 100%;
-  z-index: -1;
-  opacity: 0.12;
-  color: currentColor;
+  inset: 5cqi 5cqi calc(5cqi + 26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6cqi;
+  border: 1px solid rgb(28 29 33 / 0.22);
 }
 
 .type {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-xs);
-  font-weight: 500;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-size: clamp(0.625rem, 5cqi, 0.8125rem);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgb(28 29 33 / 0.72);
 }
 
-.typeIcon {
-  opacity: 0.8;
+.type svg {
+  flex-shrink: 0;
 }
 
 .year {
   font-family: var(--font-serif);
-  font-size: var(--text-2xl);
-  line-height: 1;
+  font-size: clamp(0.875rem, 12cqi, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+  overflow-wrap: anywhere;
 }
 
-.lg .year {
-  font-size: var(--text-3xl);
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3cqi;
+  height: 28px;
+  color: rgb(28 29 33 / 0.28);
 }
 
-.PDF {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-.PDF .pattern {
-  color: var(--color-accent);
-  opacity: 0.22;
-}
-
-.IMAGE {
-  background: #e4d8c3;
-  color: var(--color-ink);
-}
-
-.AUDIO {
-  background: var(--color-moss);
-  color: var(--color-paper);
-}
-
-.VIDEO {
-  background: #7b3d1f;
-  color: var(--color-paper);
-}
-
-@media (max-width: 520px) {
-  .cover {
-    padding: var(--space-3);
-  }
-
-  .year {
-    font-size: var(--text-lg);
-  }
+.lg {
+  aspect-ratio: 4 / 5;
 }

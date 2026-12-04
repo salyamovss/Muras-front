@@ -11,7 +11,15 @@ import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { formatFileSize } from '@/shared/lib/format'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
-import { ButtonAnchor, ButtonLink, Container, ErrorState, Icon, Skeleton } from '@/shared/ui'
+import {
+  Breadcrumbs,
+  ButtonAnchor,
+  ButtonLink,
+  Container,
+  ErrorState,
+  Icon,
+  Skeleton,
+} from '@/shared/ui'
 import { MaterialCover } from '@/features/materials/components/MaterialCover/MaterialCover'
 import { MaterialDetails } from './components/MaterialDetails'
 import { MaterialViewer } from './components/MaterialViewer'
@@ -57,13 +65,16 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
   return (
     <article className={styles.page}>
       <Container>
-        <nav aria-label={t('material.breadcrumbs')} className={styles.breadcrumbs}>
-          <Link to={routes.catalog}>{t('nav.catalog')}</Link>
-          <span aria-hidden="true">/</span>
-          <Link to={`${routes.catalog}?type=${material.materialTypeCode}`}>
-            {t(`materialTypesPlural.${material.materialTypeCode}`)}
-          </Link>
-        </nav>
+        <Breadcrumbs
+          label={t('material.breadcrumbs')}
+          items={[
+            { to: routes.catalog, label: t('nav.catalog') },
+            {
+              to: `${routes.catalog}?type=${material.materialTypeCode}`,
+              label: t(`materialTypesPlural.${material.materialTypeCode}`),
+            },
+          ]}
+        />
 
         <div className={styles.top}>
           <div className={styles.media}>
@@ -105,7 +116,11 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
           </div>
 
           <div className={styles.info}>
-            <p className={styles.eyebrow}>{t(`materialTypes.${material.materialTypeCode}`)}</p>
+            <p className={styles.eyebrow}>
+              {[t(`materialTypes.${material.materialTypeCode}`), material.yearOrPeriod]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
             <h1 className={styles.title} lang={textLang}>
               {title}
             </h1>
@@ -114,13 +129,6 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
                 <Link to={routes.author(authorName)}>{authorName}</Link>
               </p>
             )}
-
-            <MaterialDetails
-              group="main"
-              material={material}
-              placeOfOrigin={placeOfOrigin}
-              keywords={keywords}
-            />
 
             <section className={styles.description}>
               <div className={styles.text} lang={textLang}>
@@ -144,6 +152,13 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
                 </details>
               )}
             </section>
+
+            <MaterialDetails
+              group="main"
+              material={material}
+              placeOfOrigin={placeOfOrigin}
+              keywords={keywords}
+            />
           </div>
         </div>
 

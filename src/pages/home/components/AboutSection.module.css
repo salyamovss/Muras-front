@@ -1,79 +1,58 @@
 .section {
-  padding-block: var(--space-9);
-  background: var(--color-ink);
-  color: var(--color-paper);
+  padding-bottom: var(--space-4);
 }
 
 .inner {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: var(--space-8);
   align-items: center;
-  gap: var(--space-8) var(--grid-gap);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-heading);
 }
 
-.text {
+.medallion {
+  width: 100%;
+  max-width: 300px;
+  justify-self: center;
+  color: var(--color-accent);
+}
+
+.title {
+  max-width: 20ch;
+  font-size: var(--text-page);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.body {
   max-width: 60ch;
-  margin-top: calc(var(--space-3) * -1);
-  line-height: 1.7;
-  color: rgb(249 245 238 / 0.75);
+  margin-top: var(--space-5);
+  font-size: 1.125rem;
+  color: var(--color-muted);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
   margin-top: var(--space-6);
 }
 
-.actions .secondary {
-  border-color: var(--color-line-dark);
-  background: transparent;
-  color: var(--color-paper);
-}
-
-.actions .secondary:hover {
-  border-color: var(--color-paper);
-  background: transparent;
-  color: var(--color-paper);
-}
-
-.card {
-  position: relative;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  justify-self: end;
-  width: min(100%, 520px);
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--color-ink-soft);
-}
-
-.medallion {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 56%;
-  height: auto;
-  color: var(--color-accent);
-  opacity: 0.55;
-  transform: translate(-50%, -50%);
-}
-
-@media (max-width: 900px) {
+@media (max-width: 860px) {
   .inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-top: var(--space-7);
   }
 
-  .card {
-    justify-self: stretch;
-    width: 100%;
+  .medallion {
+    max-width: 160px;
+    justify-self: start;
   }
-}
 
-@media (max-width: 640px) {
-  .section {
-    padding-block: var(--space-8);
+  .body {
+    font-size: 1rem;
   }
 }

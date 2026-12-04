@@ -1,26 +1,7 @@
-.header {
-  padding-block: var(--space-8);
-  background: var(--color-ink);
-  text-align: center;
-}
-
-.title {
-  font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
-  color: var(--color-paper);
-}
-
-.searchBox {
-  max-width: 760px;
-  margin: var(--space-6) auto 0;
-  text-align: left;
+.search {
+  max-width: 720px;
 }
 
 .body {
-  padding-block: var(--space-7) var(--space-9);
-}
-
-@media (max-width: 640px) {
-  .header {
-    padding-top: var(--space-6);
-  }
+  padding-bottom: var(--space-4);
 }

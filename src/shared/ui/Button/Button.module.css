@@ -72,3 +72,20 @@
 .light:hover:not(:disabled) {
   border-color: var(--color-paper);
 }
+
+.link {
+  min-height: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong, currentColor);
+  text-underline-offset: 0.3em;
+}
+
+.link:hover:not(:disabled) {
+  color: var(--color-accent);
+  text-decoration-color: currentColor;
+}

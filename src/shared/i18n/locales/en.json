@@ -89,7 +89,9 @@
     "themesTitle": "Explore by theme",
     "themesPrev": "Previous theme",
     "themesNext": "Next theme",
-    "themesOpen": "Open materials"
+    "themesOpen": "Open materials",
+    "featured": "From the collection",
+    "allCountries": "All countries"
   },
   "footer": {
     "about": "A digital archive of Central Asian heritage.",
@@ -229,7 +231,9 @@
     "country": "Country",
     "category": "Topic",
     "all": "All",
-    "remove": "Remove filter “{{label}}”"
+    "remove": "Remove filter “{{label}}”",
+    "applyCount_one": "Show {{count}} item",
+    "applyCount_other": "Show {{count}} items"
   },
   "sort": {
     "label": "Sort by",
@@ -952,5 +956,8 @@
     "all": "All",
     "emptyTitle": "No authors found",
     "emptyText": "Try another spelling of the name or pick a different letter."
+  },
+  "info": {
+    "pending": "to be confirmed"
   }
 }

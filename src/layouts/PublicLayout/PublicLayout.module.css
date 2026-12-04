@@ -7,3 +7,15 @@
 .main {
   flex: 1;
 }
+
+.main:focus {
+  outline: none;
+}
+
+.page :global(.label) {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
