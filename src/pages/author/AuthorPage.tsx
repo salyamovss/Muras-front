@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { MaterialBrowser } from '@/features/materials/components/MaterialBrowser/MaterialBrowser'
 import { routes } from '@/shared/config/routes'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
-import { Container, PageHeader } from '@/shared/ui'
+import { Container } from '@/shared/ui'
 import styles from './AuthorPage.module.css'
 
 // Authors are free text on the material, so the page is a search by name
@@ -14,13 +14,17 @@ export default function AuthorPage() {
 
   return (
     <>
-      <PageHeader
-        title={name}
-        crumbs={[
-          { to: routes.catalog, label: t('nav.catalog') },
-          { to: routes.authors, label: t('nav.authors') },
-        ]}
-      />
+      <header className={styles.header}>
+        <Container>
+          <nav aria-label={t('material.breadcrumbs')} className={styles.breadcrumbs}>
+            <Link to={routes.catalog}>{t('nav.catalog')}</Link>
+            <span aria-hidden="true">/</span>
+            <Link to={routes.authors}>{t('nav.authors')}</Link>
+          </nav>
+          <h1 className={styles.title}>{name}</h1>
+        </Container>
+      </header>
+
       <Container className={styles.body}>
         <MaterialBrowser key={name} fixed={{ search: name }} />
       </Container>

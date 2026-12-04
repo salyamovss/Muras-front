@@ -29,7 +29,7 @@
 
 .page:hover,
 .arrow:hover:not(:disabled) {
-  border-color: var(--color-line-strong, var(--color-line));
+  border-color: var(--color-line);
   background: var(--color-card);
 }
 

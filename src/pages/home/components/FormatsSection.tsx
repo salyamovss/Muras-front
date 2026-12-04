@@ -3,41 +3,35 @@ import { Link } from 'react-router'
 import { MATERIAL_TYPES, materialTypeIcon } from '@/features/materials/lib/materialTypeIcon'
 import { useMaterialTypeCounts } from '@/features/materials/queries'
 import { routes } from '@/shared/config/routes'
-import { Container, Icon, Skeleton } from '@/shared/ui'
+import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
+import { Container, Icon, SectionHeader } from '@/shared/ui'
 import styles from './FormatsSection.module.css'
 
 export function FormatsSection() {
   const { t } = useTranslation()
+  const language = useUiLanguage()
   const counts = useMaterialTypeCounts()
 
   return (
     <section className={styles.section} aria-labelledby="formats-title">
       <Container>
-        <h2 id="formats-title" className="visually-hidden">
-          {t('home.formatsTitle')}
-        </h2>
+        <SectionHeader align="center" id="formats-title" title={t('home.formatsTitle')} />
         <ul className={styles.list}>
-          {MATERIAL_TYPES.map((type) => {
-            const count = counts[type]
-            return (
-              <li key={type}>
-                <Link to={`${routes.catalog}?type=${type}`} className={styles.item}>
-                  <Icon name={materialTypeIcon[type]} size={22} className={styles.icon} />
-                  <span className={styles.text}>
-                    <span className={styles.label}>{t(`materialTypesPlural.${type}`)}</span>
-                    <span className={styles.count}>
-                      {count === undefined ? (
-                        <Skeleton width="5em" height="0.9em" />
-                      ) : (
-                        t('materials.count', { count })
-                      )}
-                    </span>
+          {MATERIAL_TYPES.map((type) => (
+            <li key={type}>
+              <Link to={`${routes.catalog}?type=${type}`} className={styles.item}>
+                <span className={styles.top}>
+                  <span className={styles.icon}>
+                    <Icon name={materialTypeIcon[type]} size={20} />
                   </span>
-                  <Icon name="chevronRight" size={18} className={styles.arrow} />
-                </Link>
-              </li>
-            )
-          })}
+                  <span className={styles.count}>
+                    {counts[type] !== undefined && counts[type].toLocaleString(language)}
+                  </span>
+                </span>
+                <span className={styles.label}>{t(`materialTypesPlural.${type}`)}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </Container>
     </section>

@@ -1,18 +1,18 @@
 import { CountriesSection } from '@/features/countries/components/CountriesSection'
 import { AboutSection } from './components/AboutSection'
 import { FormatsSection } from './components/FormatsSection'
-import { Intro } from './components/Intro'
+import { Hero } from './components/Hero'
 import { LatestSection } from './components/LatestSection'
 import { ThemesSection } from './components/ThemesSection'
 
 export default function HomePage() {
   return (
     <>
-      <Intro />
-      <FormatsSection />
+      <Hero />
       <LatestSection />
-      <ThemesSection />
+      <FormatsSection />
       <CountriesSection />
+      <ThemesSection />
       <AboutSection />
     </>
   )
