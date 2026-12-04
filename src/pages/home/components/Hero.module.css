@@ -10,6 +10,104 @@
   z-index: 1;
 }
 
+/* Slow moving backdrop: two soft lights drift behind a faint felt pattern that crawls one tile at a
+   time, so the loop has no seam */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: backdrop-in 1.6s var(--ease-out) backwards;
+}
+
+.glow {
+  position: absolute;
+  top: -20%;
+  left: 8%;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(221 122 53 / 0.22), transparent);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.glowCool {
+  top: auto;
+  right: -10%;
+  bottom: -35%;
+  left: auto;
+  background: radial-gradient(closest-side, rgb(84 112 190 / 0.24), transparent);
+  animation-duration: 32s;
+  animation-direction: alternate-reverse;
+}
+
+.backdrop .pattern {
+  position: absolute;
+  inset: -28px -48px;
+  width: calc(100% + 96px);
+  max-width: none;
+  height: calc(100% + 56px);
+  color: var(--color-paper);
+  opacity: 0.05;
+  mask-image: radial-gradient(ellipse at center, transparent 25%, #000 85%);
+  animation: crawl 14s linear infinite;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(18vw, 12vh, 0) scale(1.15);
+  }
+}
+
+@keyframes crawl {
+  to {
+    transform: translate3d(48px, 28px, 0);
+  }
+}
+
+/* The text rises in line by line on load and drifts up a little as the page scrolls */
+.content > * {
+  animation: rise 1s var(--ease-out) backwards;
+}
+
+.content > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.content > :nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.content > :nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+.content > :nth-child(5) {
+  animation-delay: 0.48s;
+}
+
+.content {
+  transform: translate3d(0, calc(var(--hero-scroll, 0) * 0.18px), 0);
+  opacity: calc(1 - var(--hero-scroll, 0) / 900);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
 .content {
   display: flex;
   flex-direction: column;
@@ -108,7 +206,8 @@
   line-height: 1.2;
 }
 
-/* The medallion stays as a faint backdrop behind the centred content */
+/* The medallion stays as a faint backdrop behind the centred content. It draws itself on load,
+   turns very slowly and leans away from the mouse; scrolling moves it slower than the page. */
 .art {
   position: absolute;
   inset: 0;
@@ -116,16 +215,63 @@
   place-items: center;
   overflow: hidden;
   pointer-events: none;
+  transform: translate3d(0, calc(var(--hero-scroll, 0) * 0.35px), 0);
+}
+
+.float {
+  display: grid;
+  place-items: center;
+  width: min(90%, 640px);
+  transform: translate3d(calc(var(--hero-x, 0) * -18px), calc(var(--hero-y, 0) * -14px), 0);
+  transition: transform 1.2s var(--ease-out);
 }
 
 .medallion {
-  width: min(90%, 640px);
+  width: 100%;
   height: auto;
   color: var(--color-accent);
-  opacity: 0.12;
+  opacity: 0.14;
+  animation: turn 160s linear infinite;
+}
+
+.medallion path {
+  stroke-dasharray: 1;
+  animation: draw 3s 0.3s var(--ease-out) backwards;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content,
+  .art,
+  .float {
+    transform: none;
+    opacity: 1;
+  }
+
+  .glow,
+  .pattern,
+  .medallion {
+    animation: none;
+  }
 }
 
 @media (max-width: 640px) {
+  .glow {
+    width: 110vmax;
+    height: 110vmax;
+  }
+
   .content {
     padding-block: var(--space-7);
   }

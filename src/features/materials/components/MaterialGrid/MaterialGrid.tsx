@@ -1,9 +1,13 @@
-import type { ReactNode } from 'react'
+import type { HTMLAttributes } from 'react'
 import { Skeleton } from '@/shared/ui'
 import styles from './MaterialGrid.module.css'
 
-export function MaterialGrid({ children }: { children: ReactNode }) {
-  return <div className={styles.grid}>{children}</div>
+export function MaterialGrid({ children, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div {...props} className={styles.grid}>
+      {children}
+    </div>
+  )
 }
 
 function MaterialGridSkeleton({ count = 8 }: { count?: number }) {

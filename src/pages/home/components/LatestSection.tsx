@@ -32,7 +32,7 @@ export function LatestSection() {
         ) : data.length === 0 ? (
           <p className={styles.empty}>{t('home.latestEmpty')}</p>
         ) : (
-          <MaterialGrid>
+          <MaterialGrid data-reveal="stagger">
             {data.map((material) => (
               <MaterialCard key={material.id} material={material} />
             ))}
