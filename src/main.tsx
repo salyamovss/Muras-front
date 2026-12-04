@@ -1,5 +1,5 @@
 import '@fontsource-variable/inter'
-import '@fontsource-variable/playfair-display'
+import './shared/styles/fonts.css'
 import './shared/styles/tokens.css'
 import './shared/styles/base.css'
 import './shared/i18n'
