@@ -11,8 +11,10 @@ export function AboutSection() {
       <Container className={styles.inner}>
         <div>
           <SectionHeader id="about-title" tone="dark" title={t('home.aboutTitle')} />
-          <p className={styles.text}>{t('home.aboutText')}</p>
-          <div className={styles.actions}>
+          <p className={styles.text} data-reveal="up">
+            {t('home.aboutText')}
+          </p>
+          <div className={styles.actions} data-reveal="up">
             <ButtonLink to={routes.about}>{t('home.aboutLink')}</ButtonLink>
             <ButtonLink to={routes.contacts} variant="secondary" className={styles.secondary}>
               {t('home.contactUs')}
@@ -20,7 +22,7 @@ export function AboutSection() {
           </div>
         </div>
 
-        <figure className={styles.card}>
+        <figure className={styles.card} data-reveal="draw">
           <Medallion className={styles.medallion} />
         </figure>
       </Container>

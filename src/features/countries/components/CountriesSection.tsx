@@ -28,7 +28,7 @@ export function CountriesSection({ asPage = false }: { asPage?: boolean }) {
           id="countries-title"
           title={t(asPage ? 'countryPage.title' : 'home.countriesTitle')}
         />
-        <ul className={styles.list}>
+        <ul className={styles.list} data-reveal="stagger">
           {countries
             ? countries.map((country, index) => {
                 const count = counts[country.id]

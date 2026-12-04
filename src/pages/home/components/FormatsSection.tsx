@@ -16,7 +16,7 @@ export function FormatsSection() {
     <section className={styles.section} aria-labelledby="formats-title">
       <Container>
         <SectionHeader align="center" id="formats-title" title={t('home.formatsTitle')} />
-        <ul className={styles.list}>
+        <ul className={styles.list} data-reveal="stagger">
           {MATERIAL_TYPES.map((type) => (
             <li key={type}>
               <Link to={`${routes.catalog}?type=${type}`} className={styles.item}>

@@ -84,6 +84,7 @@ export function ThemesSection() {
 
       <div
         ref={stageRef}
+        data-reveal="fade"
         className={cx(styles.stage, dragOffset !== 0 && styles.dragging)}
         onPointerDown={total > 1 ? onPointerDown : undefined}
         onPointerMove={onPointerMove}
