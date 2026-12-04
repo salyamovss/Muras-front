@@ -3,7 +3,7 @@ import { Link, type LinkProps } from 'react-router'
 import { cx } from '@/shared/lib/cx'
 import styles from './Button.module.css'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'light' | 'link'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'light'
 type Size = 'md' | 'sm'
 
 interface CommonProps {

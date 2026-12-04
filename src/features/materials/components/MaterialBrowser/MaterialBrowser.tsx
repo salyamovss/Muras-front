@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCategories, useCategoryName } from '@/features/categories/queries'
 import { countrySlug, useCountries, useCountryName } from '@/features/countries/queries'
-import { useFocusTrap } from '@/shared/lib/useFocusTrap'
 import { Button, ErrorState, Icon, Pagination } from '@/shared/ui'
 import { useCatalogFilters } from '../../catalog/useCatalogFilters'
 import { useCatalogParams, type CatalogParams } from '../../catalog/useCatalogParams'
@@ -24,7 +23,6 @@ interface MaterialBrowserProps {
 
 export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserProps) {
   const { t } = useTranslation()
-  const filtersId = useId()
   const { params, update, reset } = useCatalogParams()
   const {
     filters,
@@ -46,16 +44,12 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
 
   const [filtersOpen, setFiltersOpen] = useState(false)
   const resultsRef = useRef<HTMLDivElement>(null)
-  const sidebarRef = useRef<HTMLElement>(null)
-  const closeFilters = useCallback(() => setFiltersOpen(false), [])
-  useFocusTrap(sidebarRef, filtersOpen, closeFilters)
 
   useEffect(() => {
     if (!filtersOpen) return
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = ''
-    }
+    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && setFiltersOpen(false)
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
   }, [filtersOpen])
 
   const goToPage = (page: number) => {
@@ -93,16 +87,9 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
         onClick={() => setFiltersOpen(false)}
         aria-hidden="true"
       />
-      <aside
-        ref={sidebarRef}
-        className={styles.sidebar}
-        data-open={filtersOpen}
-        aria-labelledby={filtersId}
-        role={filtersOpen ? 'dialog' : undefined}
-        aria-modal={filtersOpen || undefined}
-      >
+      <aside className={styles.sidebar} data-open={filtersOpen} aria-label={t('filters.title')}>
         <div className={styles.sidebarHeader}>
-          <h2 id={filtersId}>{t('filters.title')}</h2>
+          <h2>{t('filters.title')}</h2>
           <button
             type="button"
             className={styles.close}
@@ -142,16 +129,9 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
           />
         )}
 
-        <div className={styles.sidebarActions}>
-          {chips.length > 0 && (
-            <Button variant="link" className={styles.reset} onClick={reset}>
-              {t('catalog.resetAll')}
-            </Button>
-          )}
-          <Button className={styles.apply} onClick={() => setFiltersOpen(false)}>
-            {data ? t('filters.applyCount', { count: data.totalItems }) : t('filters.apply')}
-          </Button>
-        </div>
+        <Button className={styles.apply} onClick={() => setFiltersOpen(false)}>
+          {t('filters.apply')}
+        </Button>
       </aside>
 
       <div className={styles.results} ref={resultsRef}>
@@ -165,8 +145,6 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
               size="sm"
               className={styles.filtersButton}
               icon={<Icon name="filter" size={18} />}
-              aria-haspopup="dialog"
-              aria-expanded={filtersOpen}
               onClick={() => setFiltersOpen(true)}
             >
               {t('filters.show')}
@@ -213,7 +191,7 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
         {isError ? (
           <ErrorState onRetry={() => void refetch()} />
         ) : isPending ? (
-          <MaterialGrid.Skeleton count={6} columns={3} />
+          <MaterialGrid.Skeleton count={6} />
         ) : data.items.length === 0 ? (
           <div className={styles.empty}>
             <h2>{t('catalog.emptyTitle')}</h2>
@@ -226,7 +204,7 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
           </div>
         ) : (
           <div className={styles.grid} data-stale={isPlaceholderData}>
-            <MaterialGrid columns={3}>
+            <MaterialGrid>
               {data.items.map((material) => (
                 <MaterialCard key={material.id} material={material} search={params.q} />
               ))}
