@@ -5,6 +5,7 @@ export interface AdminNavItem {
   label: string
   end?: boolean
   permission?: Permission
+  alsoActive?: string[]
 }
 
 export const adminPaths = {
@@ -17,7 +18,6 @@ export const adminPaths = {
   myRequests: '/admin/requests',
   review: '/admin/review',
   allMaterials: '/admin/all',
-  published: '/admin/published',
   archive: '/admin/archive',
   users: '/admin/users',
   dictionaries: '/admin/dictionaries',
@@ -27,6 +27,8 @@ export const adminPaths = {
   supportRequests: '/admin/support-requests',
   supportRequest: (id: string) => `/admin/support-requests/${id}`,
   notifications: '/admin/notifications',
+  supportPage: '/admin/support-page',
+  profile: '/admin/profile',
 }
 
 export const adminNav: Record<Role, AdminNavItem[]> = {
@@ -54,10 +56,8 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
     { to: adminPaths.messages, label: 'admin.nav.messages' },
   ],
   SUPERADMIN: [
-    { to: adminPaths.dashboard, label: 'admin.nav.dashboard', end: true },
     { to: adminPaths.review, label: 'admin.nav.publicationRequests' },
     { to: adminPaths.allMaterials, label: 'admin.nav.allMaterials' },
-    { to: adminPaths.published, label: 'admin.nav.published' },
     { to: adminPaths.archive, label: 'admin.nav.archive' },
     {
       to: adminPaths.recommendations,
@@ -71,7 +71,11 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
       permission: 'DICTIONARY_MANAGE',
     },
     { to: adminPaths.storage, label: 'admin.nav.storage', permission: 'STORAGE_VIEW' },
-    { to: adminPaths.messages, label: 'admin.nav.messages' },
-    { to: adminPaths.supportRequests, label: 'admin.nav.supportRequests' },
+    {
+      to: adminPaths.supportRequests,
+      label: 'admin.nav.messages',
+      alsoActive: [adminPaths.messages],
+    },
+    { to: adminPaths.supportPage, label: 'admin.nav.supportPage' },
   ],
 }

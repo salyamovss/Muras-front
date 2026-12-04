@@ -10,6 +10,7 @@ import { AdminPageHeader } from '../AdminPageHeader'
 import styles from './MessagesPage.module.css'
 import { AttachmentPicker } from './AttachmentPicker'
 import { attachmentError } from './attachmentError'
+import { MessagesTabs } from './MessagesTabs'
 
 const SUBJECT_MAX = 200
 const TEXT_MAX = 5000
@@ -74,6 +75,7 @@ export default function MessagesPage() {
   return (
     <>
       <AdminPageHeader title={t('admin.messages.title')} />
+      {isSuperadmin && <MessagesTabs />}
 
       {result && (
         <div className={styles.notice} role="status">

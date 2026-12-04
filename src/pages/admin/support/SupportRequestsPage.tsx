@@ -12,7 +12,8 @@ import { ErrorState, Pagination, Panel } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
 import table from '../adminTable.module.css'
 import page from '../materials/AdminMaterialsPage.module.css'
-import { SupportSettingsPanel } from '../messages/SupportSettingsPanel'
+import { MessagesTabs } from '../messages/MessagesTabs'
+import { SupportEmailPanel } from '../messages/SupportSettings'
 import { StatusBadge } from './StatusBadge'
 import styles from './SupportRequests.module.css'
 
@@ -22,7 +23,7 @@ const TABS: (SupportRequestStatus | '')[] = ['NEW', 'PROCESSED', '']
 export default function SupportRequestsPage() {
   const { t } = useTranslation()
   const language = useUiLanguage()
-  useDocumentTitle(t('admin.support.title'))
+  useDocumentTitle(t('admin.messages.title'))
 
   const [status, setStatus] = useState<SupportRequestStatus | ''>('NEW')
   const [current, setCurrent] = useState(1)
@@ -34,7 +35,8 @@ export default function SupportRequestsPage() {
 
   return (
     <>
-      <AdminPageHeader title={t('admin.support.title')} />
+      <AdminPageHeader title={t('admin.messages.title')} />
+      <MessagesTabs />
 
       <div className={page.tabs} role="group">
         {TABS.map((tab) => (
@@ -106,7 +108,7 @@ export default function SupportRequestsPage() {
         </div>
       )}
 
-      <SupportSettingsPanel />
+      <SupportEmailPanel />
     </>
   )
 }

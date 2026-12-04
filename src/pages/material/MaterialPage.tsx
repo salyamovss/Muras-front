@@ -137,9 +137,9 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
                   <summary>{originalLanguageName ?? t('material.original')}</summary>
                   <div lang={material.originalLanguageCode ?? undefined}>
                     <p className={styles.originalTitle}>{material.originalTitle}</p>
-                    {material.originalDescription
-                      ?.split(/\n{2,}/)
-                      .map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+                    {material.originalDescription?.split(/\n{2,}/).map((paragraph, index) => (
+                      <p key={index}>{paragraph}</p>
+                    ))}
                   </div>
                 </details>
               )}

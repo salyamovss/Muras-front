@@ -57,19 +57,6 @@ export function AllMaterialsPage() {
   )
 }
 
-export function PublishedMaterialsPage() {
-  const { t } = useTranslation()
-  return (
-    <Guard role="SUPERADMIN">
-      <AdminMaterialsPage
-        scope="all"
-        title={t('admin.materials.publishedTitle')}
-        fixedStatus="PUBLISHED"
-      />
-    </Guard>
-  )
-}
-
 export function ArchivePage() {
   const { t } = useTranslation()
   return (

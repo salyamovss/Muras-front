@@ -269,6 +269,9 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     })
     if (!material)
       navigate(adminPaths.editMaterial(saved.id), { replace: true, state: location.state })
+    // the superadmin edits someone else's material on the way to publishing it
+    else if (reviewerEdit)
+      navigate(adminPaths.material(saved.id), { state: { ...location.state, saved: true } })
   }
 
   const missingLabels = (keys: string[]) =>

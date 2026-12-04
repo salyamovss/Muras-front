@@ -72,10 +72,6 @@ export const router = createBrowserRouter([
       { path: 'requests', lazy: async () => ({ Component: (await lists()).MyRequestsPage }) },
       { path: 'review', lazy: async () => ({ Component: (await lists()).ReviewQueuePage }) },
       { path: 'all', lazy: async () => ({ Component: (await lists()).AllMaterialsPage }) },
-      {
-        path: 'published',
-        lazy: async () => ({ Component: (await lists()).PublishedMaterialsPage }),
-      },
       { path: 'archive', lazy: async () => ({ Component: (await lists()).ArchivePage }) },
       { path: 'users', lazy: page(() => import('@/pages/admin/users/UsersPage')) },
       {
@@ -96,6 +92,11 @@ export const router = createBrowserRouter([
         path: 'support-requests',
         lazy: page(() => import('@/pages/admin/support/SupportRequestsPage')),
       },
+      {
+        path: 'support-page',
+        lazy: page(() => import('@/pages/admin/support-page/SupportPageSettings')),
+      },
+      { path: 'profile', lazy: page(() => import('@/pages/admin/profile/ProfilePage')) },
       {
         path: 'support-requests/:id',
         lazy: page(() => import('@/pages/admin/support/SupportRequestPage')),
