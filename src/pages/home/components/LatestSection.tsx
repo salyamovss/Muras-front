@@ -10,7 +10,7 @@ const LATEST_COUNT = 8
 
 export function LatestSection() {
   const { t } = useTranslation()
-  const { data, isPending, isError, refetch } = usePublicRecommendations(LATEST_COUNT)
+  const { data, isPending, isError, refetch, error } = usePublicRecommendations(LATEST_COUNT)
 
   return (
     <section className={styles.section} aria-labelledby="latest-title">
@@ -26,7 +26,7 @@ export function LatestSection() {
           }
         />
         {isError ? (
-          <ErrorState onRetry={() => void refetch()} />
+          <ErrorState error={error} onRetry={() => void refetch()} />
         ) : isPending ? (
           <MaterialGrid.Skeleton count={4} />
         ) : data.length === 0 ? (

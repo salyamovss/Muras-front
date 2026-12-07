@@ -15,7 +15,7 @@ type Dialog = { type: 'create' } | { type: 'edit' | 'delete'; entry: DictionaryE
 export function DictionaryTable({ kind }: { kind: DictionaryKind }) {
   const { t } = useTranslation()
   const language = useUiLanguage()
-  const { data, isPending, isError, refetch } = useDictionary(kind)
+  const { data, isPending, isError, refetch, error } = useDictionary(kind)
   const action = useDictionaryAction(kind)
   const [dialog, setDialog] = useState<Dialog | null>(null)
 
@@ -43,7 +43,7 @@ export function DictionaryTable({ kind }: { kind: DictionaryKind }) {
       {action.isError && !dialog && <p className={styles.error}>{action.error.message}</p>}
 
       {isError ? (
-        <ErrorState onRetry={() => void refetch()} />
+        <ErrorState error={error} onRetry={() => void refetch()} />
       ) : isPending ? (
         <p className={styles.muted}>{t('admin.common.loading')}</p>
       ) : data.length === 0 ? (

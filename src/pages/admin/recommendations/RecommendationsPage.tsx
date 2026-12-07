@@ -85,7 +85,7 @@ function Recommendations() {
     return (
       <>
         {header}
-        <ErrorState onRetry={() => void saved.refetch()} />
+        <ErrorState error={saved.error} onRetry={() => void saved.refetch()} />
       </>
     )
   }
@@ -186,7 +186,7 @@ function Recommendations() {
             onChange={(event) => setSearch(event.target.value)}
           />
           {candidates.isError ? (
-            <ErrorState onRetry={() => void candidates.refetch()} />
+            <ErrorState error={candidates.error} onRetry={() => void candidates.refetch()} />
           ) : !candidates.data ? (
             <p className={styles.muted}>{t('admin.common.loading')}</p>
           ) : candidates.data.items.length === 0 ? (

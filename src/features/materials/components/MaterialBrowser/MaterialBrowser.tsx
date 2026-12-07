@@ -30,7 +30,7 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
     countries: selectedCountries,
     categories: selectedCategories,
   } = useCatalogFilters(params, fixed)
-  const { data, isPending, isError, isPlaceholderData, refetch } = usePublicMaterials(
+  const { data, isPending, isError, isPlaceholderData, refetch, error } = usePublicMaterials(
     filters,
     params.page - 1,
     PAGE_SIZE,
@@ -189,7 +189,7 @@ export function MaterialBrowser({ fixed, hideCountryFilter }: MaterialBrowserPro
         )}
 
         {isError ? (
-          <ErrorState onRetry={() => void refetch()} />
+          <ErrorState error={error} onRetry={() => void refetch()} />
         ) : isPending ? (
           <MaterialGrid.Skeleton count={6} />
         ) : data.items.length === 0 ? (

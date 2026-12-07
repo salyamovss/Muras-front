@@ -27,7 +27,7 @@ export default function SupportRequestsPage() {
 
   const [status, setStatus] = useState<SupportRequestStatus | ''>('NEW')
   const [current, setCurrent] = useState(1)
-  const { data, isPending, isError, refetch, isPlaceholderData } = useSupportRequests(
+  const { data, isPending, isError, refetch, isPlaceholderData, error } = useSupportRequests(
     status || undefined,
     current - 1,
     PAGE_SIZE,
@@ -60,7 +60,7 @@ export default function SupportRequestsPage() {
         className={cx(isPlaceholderData && page.stale)}
       >
         {isError ? (
-          <ErrorState onRetry={() => void refetch()} />
+          <ErrorState error={error} onRetry={() => void refetch()} />
         ) : isPending ? (
           <p className={page.muted}>{t('admin.common.loading')}</p>
         ) : data.items.length === 0 ? (

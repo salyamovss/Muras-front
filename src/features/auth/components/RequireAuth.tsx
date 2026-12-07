@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation } from 'react-router'
-import { ApiError } from '@/shared/api/http'
 import { ErrorState } from '@/shared/ui'
 import { hasPermission } from '../permissions'
-import { useCurrentUser, useSignedIn } from '../queries'
+import { isRejectedSession, useCurrentUser, useSignedIn } from '../queries'
 import type { Permission, Role, User } from '../types'
 import styles from './RequireAuth.module.css'
 
@@ -29,8 +28,8 @@ export function RequireAuth({ roles, permission, children }: RequireAuthProps) {
 
   if (!signedIn) return toLogin
   if (isError) {
-    if (error instanceof ApiError && error.status === 401) return toLogin
-    return <ErrorState onRetry={() => void refetch()} />
+    if (isRejectedSession(error)) return toLogin
+    return <ErrorState error={error} onRetry={() => void refetch()} />
   }
   if (isPending) return <div className={styles.loading}>{t('admin.common.loading')}</div>
 

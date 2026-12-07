@@ -23,15 +23,19 @@ export function useCurrentUser() {
         return await fetchCurrentUser(signal)
       } catch (error) {
         // a token the server no longer accepts would bounce between the panel and the login page
-        if (error instanceof ApiError && error.status === 401) tokenStorage.set(null)
+        if (isRejectedSession(error)) tokenStorage.set(null)
         throw error
       }
     },
     enabled: useSignedIn(),
     staleTime: 5 * 60 * 1000,
-    retry: (failures, error) =>
-      !(error instanceof ApiError && error.status === 401) && failures < 2,
+    retry: (failures, error) => !isRejectedSession(error) && failures < 2,
   })
+}
+
+// a deleted account still has a valid token, so it is dropped like an expired one
+export function isRejectedSession(error: unknown) {
+  return error instanceof ApiError && (error.status === 401 || error.code === 'ACCOUNT_NOT_FOUND')
 }
 
 export function useLogin() {

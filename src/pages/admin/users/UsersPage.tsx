@@ -26,7 +26,7 @@ type Dialog =
 function UsersList({ me }: { me: User }) {
   const { t } = useTranslation()
   const language = useUiLanguage()
-  const { data: users, isPending, isError, refetch } = useUsers()
+  const { data: users, isPending, isError, refetch, error } = useUsers()
   const setEnabled = useSetEnabled()
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -71,7 +71,7 @@ function UsersList({ me }: { me: User }) {
 
       <Panel title={users ? t('admin.users.count', { count: users.length }) : undefined}>
         {isError ? (
-          <ErrorState onRetry={() => void refetch()} />
+          <ErrorState error={error} onRetry={() => void refetch()} />
         ) : isPending ? (
           <p className={styles.muted}>{t('admin.common.loading')}</p>
         ) : users.length === 0 ? (

@@ -25,7 +25,7 @@ const TEXT_MAX = 10000
 export default function SupportRequestPage() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
-  const { data, isPending, isError, refetch } = useSupportRequest(id)
+  const { data, isPending, isError, refetch, error } = useSupportRequest(id)
   useDocumentTitle(data ? data.name : t('admin.support.title'))
 
   const back = (
@@ -39,7 +39,7 @@ export default function SupportRequestPage() {
       <>
         <AdminPageHeader title={t('admin.support.title')}>{back}</AdminPageHeader>
         {isError ? (
-          <ErrorState onRetry={() => void refetch()} />
+          <ErrorState error={error} onRetry={() => void refetch()} />
         ) : (
           <p className={styles.muted}>{t('admin.common.loading')}</p>
         )}

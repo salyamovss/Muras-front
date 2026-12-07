@@ -21,7 +21,7 @@ export default function MessagesPage() {
   const { t } = useTranslation()
   const me = useOutletContext<User>()
   const [searchParams] = useSearchParams()
-  const { data: recipients, isPending, isError, refetch } = useRecipients()
+  const { data: recipients, isPending, isError, refetch, error } = useRecipients()
   const send = useSendMessage()
   useDocumentTitle(t('admin.messages.title'))
 
@@ -93,7 +93,7 @@ export default function MessagesPage() {
       <form className={styles.layout} onSubmit={submit} noValidate>
         <Panel title={t('admin.messages.recipients')}>
           {isError ? (
-            <ErrorState onRetry={() => void refetch()} />
+            <ErrorState error={error} onRetry={() => void refetch()} />
           ) : isPending ? (
             <p className={styles.muted}>{t('admin.common.loading')}</p>
           ) : recipients.length === 0 ? (

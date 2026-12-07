@@ -45,9 +45,9 @@ const VERSION_ORDER = ['ky', 'ru', 'en']
 export default function MaterialDetailPage() {
   const { id } = useParams()
   const { t } = useTranslation()
-  const { data: material, isPending, isError, refetch } = useAdminMaterial(id)
+  const { data: material, isPending, isError, refetch, error } = useAdminMaterial(id)
 
-  if (isError) return <ErrorState onRetry={() => void refetch()} />
+  if (isError) return <ErrorState error={error} onRetry={() => void refetch()} />
   if (isPending) return <p className={styles.muted}>{t('admin.common.loading')}</p>
   return <MaterialDetail material={material} />
 }
