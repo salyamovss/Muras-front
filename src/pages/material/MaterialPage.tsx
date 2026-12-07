@@ -53,7 +53,10 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
     : material.files?.find((file) => file.fileRole === 'PRIMARY')
   const canDownload = material.accessType === 'OPEN_ACCESS' && primaryFile
 
-  const showViewer = primaryFile && material.materialTypeCode !== 'IMAGE'
+  // photo and video sit next to the description, a document needs the full width to be read
+  const viewerInMedia =
+    primaryFile && (material.materialTypeCode === 'IMAGE' || material.materialTypeCode === 'VIDEO')
+  const showViewer = primaryFile && material.materialTypeCode === 'PDF'
 
   return (
     <article className={styles.page}>
@@ -68,10 +71,13 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
 
         <div className={styles.top}>
           <div className={styles.media}>
-            {material.materialTypeCode === 'IMAGE' && primaryFile ? (
+            {viewerInMedia ? (
               <MaterialViewer material={material} title={title} />
             ) : (
               <MaterialCover material={material} size="lg" className={styles.cover} />
+            )}
+            {primaryFile && material.materialTypeCode === 'AUDIO' && (
+              <MaterialViewer material={material} title={title} />
             )}
 
             {canDownload ? (

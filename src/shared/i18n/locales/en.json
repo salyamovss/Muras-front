@@ -208,7 +208,17 @@
       "names": "names",
       "slug": "code",
       "code": "code",
-      "name": "name"
+      "name": "name",
+      "yearOrPeriod": "year or period",
+      "country": "country",
+      "category": "theme",
+      "file": "main file",
+      "cover": "cover",
+      "originalKeywords": "keywords in the original language",
+      "originalAuthorName": "author in the original language",
+      "originalPlaceOfOrigin": "place of origin in the original language",
+      "originalSource": "source in the original language",
+      "originalRightsHolder": "rights holder in the original language"
     },
     "invalidFields": "Check these fields: {{fields}}."
   },
@@ -449,7 +459,9 @@
       "hideOtherLanguages": "Hide",
       "otherLanguages": "Other languages",
       "otherLanguagesHint": "This is the automatic translation. Reviewing or editing it is optional.",
-      "translating": "Translating…"
+      "translating": "Translating…",
+      "required": "Fill in this field",
+      "placeHint": "Type the place name or press \"Pick on the map\" and the field fills itself."
     },
     "translate": {
       "button": "Translate to other languages",
@@ -957,7 +969,14 @@
       "makeCover": "Make cover",
       "remove": "Remove",
       "none": "No files attached",
-      "draftCreated": "Draft created. The title comes from the file name, you can change it."
+      "draftCreated": "Draft created. The title comes from the file name, you can change it.",
+      "mainRequired": "Upload at least one file: it becomes the main one.",
+      "coverTitle": "Cover",
+      "coverFromMain": "The main file is a photo, so it is the cover.",
+      "coverHint": "Upload a JPG or PNG photo for the cover, or press \"Make cover\" on a photo in the list.",
+      "coverRequired": "A cover is needed to submit the material for review.",
+      "uploadCover": "Upload cover",
+      "replaceCover": "Replace cover"
     }
   },
   "author": {

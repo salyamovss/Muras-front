@@ -1,5 +1,5 @@
 import type { AdminMaterial, MaterialSaveRequest } from '@/features/admin-materials/types'
-import type { AccessType, ContentLanguage } from '@/features/materials/types'
+import type { AccessType, ContentLanguage, MaterialFile } from '@/features/materials/types'
 
 export const CONTENT_LANGUAGES: ContentLanguage[] = ['ky', 'ru', 'en']
 
@@ -13,7 +13,7 @@ export const TRANSLATION_FIELDS = [
   'rightsHolder',
 ] as const
 
-type TranslationField = (typeof TRANSLATION_FIELDS)[number]
+export type TranslationField = (typeof TRANSLATION_FIELDS)[number]
 export type TranslationValues = Record<TranslationField, string>
 
 // The admin writes in one language: ky, ru, en or any original language. Text in ky/ru/en goes
@@ -168,24 +168,29 @@ export function toSaveRequest(values: MaterialFormValues): MaterialSaveRequest {
 
 export const hasTitle = (values: TranslationValues) => Boolean(values.title.trim())
 
-// Mirrors the checks the backend runs on submit: titles, country, a theme and the main file
-export function missingForSubmit(values: MaterialFormValues, hasPrimaryFile: boolean) {
-  const missing: string[] = []
+export const missingFields = (values: TranslationValues) =>
+  TRANSLATION_FIELDS.filter((field) => !values[field].trim())
+
+// Mirrors the checks the backend runs on submit: every field is required. Keys are the field
+// names of the language the admin writes in, `lang.xx` for an incomplete translation and the
+// names of the common fields.
+export function missingForSubmit(values: MaterialFormValues, files: MaterialFile[]) {
   const main = mainSource(values)
-  if (!hasTitle(textsOf(values, main))) missing.push('title')
+  const missing: string[] = [...missingFields(textsOf(values, main))]
   for (const code of CONTENT_LANGUAGES) {
-    if (code !== main && !hasTitle(values.translations[code])) missing.push(`title.${code}`)
+    if (code !== main && missingFields(values.translations[code]).length > 0) {
+      missing.push(`lang.${code}`)
+    }
   }
   if (values.categoryIds.length === 0) missing.push('categories')
   if (!values.countryId) missing.push('country')
-  if (!hasPrimaryFile) missing.push('mainFile')
+  if (!values.yearOrPeriod.trim()) missing.push('period')
+  const primary = files.find((file) => file.fileRole === 'PRIMARY')
+  if (!primary) missing.push('mainFile')
+  // a photo is its own cover
+  const coverNeeded = !primary?.contentType.startsWith('image/')
+  if (coverNeeded && !files.some((file) => file.fileRole === 'COVER')) missing.push('cover')
   return missing
-}
-
-export function hasOptionalText(values: TranslationValues) {
-  return TRANSLATION_FIELDS.some(
-    (field) => field !== 'title' && field !== 'description' && values[field].trim(),
-  )
 }
 
 export function titleFromFileName(name: string) {

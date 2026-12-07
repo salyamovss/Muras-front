@@ -7,6 +7,7 @@ export interface VersionCard {
   label: string
   complete: boolean
   note?: string
+  invalid?: boolean
 }
 
 interface VersionCardsProps {
@@ -25,7 +26,12 @@ export function VersionCards({ cards, current, onSelect }: VersionCardsProps) {
           type="button"
           role="tab"
           aria-selected={card.key === current}
-          className={cx(styles.card, card.key === current && styles.active)}
+          className={cx(
+            styles.card,
+            card.key === current && styles.active,
+            card.invalid && styles.invalid,
+          )}
+          data-invalid={card.invalid || undefined}
           onClick={() => onSelect(card.key)}
         >
           <span className={styles.label}>{card.label}</span>

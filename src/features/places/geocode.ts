@@ -1,5 +1,3 @@
-import type { ContentLanguage } from '@/features/materials/types'
-
 export interface PlacePoint {
   lat: number
   lng: number
@@ -29,14 +27,15 @@ function placeName(address: NominatimAddress | undefined, fallback: string) {
   return [locality, area, address.country].filter(Boolean).join(', ') || fallback
 }
 
-export async function reverseGeocode(point: PlacePoint, language: ContentLanguage) {
+// ky and the original languages often have no names in OpenStreetMap, Russian is the fallback
+export async function reverseGeocode(point: PlacePoint, language: string) {
   const url = new URL('/reverse', NOMINATIM)
   url.search = new URLSearchParams({
     lat: String(point.lat),
     lon: String(point.lng),
     format: 'jsonv2',
     zoom: '10',
-    'accept-language': language === 'ky' ? 'ky,ru' : language,
+    'accept-language': language === 'ru' || language === 'en' ? language : `${language},ru`,
   }).toString()
   const response = await fetch(url)
   if (!response.ok) throw new Error(`Geocoding failed: ${response.status}`)
