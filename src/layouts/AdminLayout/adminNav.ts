@@ -34,8 +34,12 @@ export const adminPaths = {
 export const adminNav: Record<Role, AdminNavItem[]> = {
   ADMIN: [
     { to: adminPaths.dashboard, label: 'admin.nav.dashboard', end: true },
-    { to: adminPaths.myMaterials, label: 'admin.nav.myMaterials', end: true },
-    { to: adminPaths.newMaterial, label: 'admin.nav.createMaterial', permission: 'MATERIAL_EDIT' },
+    {
+      to: adminPaths.myMaterials,
+      label: 'admin.nav.myMaterials',
+      end: true,
+      alsoActive: [adminPaths.newMaterial],
+    },
     {
       to: adminPaths.myRequests,
       label: 'admin.nav.myRequests',

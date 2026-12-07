@@ -32,7 +32,7 @@ function AdminShell({ user }: { user: User }) {
     (item) => !item.permission || hasPermission(user, item.permission),
   )
   const name = user.fullName || user.username
-  const canCreate = items.some((item) => item.to === adminPaths.newMaterial)
+  const canCreate = user.role === 'ADMIN' && hasPermission(user, 'MATERIAL_EDIT')
   const { data: newRequests } = useNewSupportCount(user.role === 'SUPERADMIN')
 
   const handleLogout = async () => {
@@ -97,9 +97,7 @@ function AdminShell({ user }: { user: User }) {
           >
             <Icon name={menuOpen ? 'close' : 'menu'} />
           </button>
-          <p className={styles.panelName}>
-            {t('admin.brand')} · {t('admin.panel')}
-          </p>
+          <span className={styles.spacer} />
           {canCreate && location.pathname !== adminPaths.newMaterial && (
             <Link
               to={adminPaths.newMaterial}

@@ -349,7 +349,6 @@
   },
   "admin": {
     "brand": "Muras",
-    "panel": "Control panel",
     "nav": {
       "dashboard": "Overview",
       "myMaterials": "My materials",
@@ -408,7 +407,6 @@
       "allTitle": "All materials",
       "requestsTitle": "My requests",
       "reviewTitle": "Publication requests",
-      "create": "Create material",
       "search": "Search by title",
       "allTypes": "All formats",
       "allStatuses": "All statuses",

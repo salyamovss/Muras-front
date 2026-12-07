@@ -10,6 +10,7 @@ import { mapLink } from '@/features/places/geocode'
 import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { formatDate } from '@/shared/lib/format'
+import { LinkedText } from './LinkedText'
 import styles from './MaterialDetails.module.css'
 
 interface MaterialDetailsProps {
@@ -74,8 +75,8 @@ export function MaterialDetails({
 
   const extra: [string, ReactNode][] = [
     [t('material.keywords'), keywords],
-    [t('material.source'), text.source],
-    [t('material.rightsHolder'), text.rightsHolder],
+    [t('material.source'), text.source && <LinkedText text={text.source} />],
+    [t('material.rightsHolder'), text.rightsHolder && <LinkedText text={text.rightsHolder} />],
     [
       t('material.access'),
       material.accessType === 'OPEN_ACCESS'
