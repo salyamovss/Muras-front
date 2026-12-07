@@ -189,7 +189,8 @@ export function missingForSubmit(values: MaterialFormValues, files: MaterialFile
   if (!primary) missing.push('mainFile')
   // a photo is its own cover
   const coverNeeded = !primary?.contentType.startsWith('image/')
-  if (coverNeeded && !files.some((file) => file.fileRole === 'COVER')) missing.push('cover')
+  if (primary && coverNeeded && !files.some((file) => file.fileRole === 'COVER'))
+    missing.push('cover')
   return missing
 }
 

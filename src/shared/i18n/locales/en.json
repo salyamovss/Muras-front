@@ -447,7 +447,7 @@
       "stepTheme": "2. Theme and country",
       "moreText": "Author, source and other details (optional)",
       "moreGeneral": "Year, place on the map and access (optional)",
-      "requiredNote": "Fields marked with * are required. Everything else can stay empty.",
+      "requiredNote": "All fields are required. If something is missing, it is highlighted in red after you press Submit for review.",
       "titleIn": "title ({{language}})",
       "fillLanguage": "Which language do you write in?",
       "fillLanguageHint": "Fill everything in this language. We translate into the other languages ourselves.",

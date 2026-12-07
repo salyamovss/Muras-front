@@ -24,7 +24,8 @@
   background: var(--color-accent-tint);
 }
 
-.invalid {
+.drop.invalid,
+.cover.invalid {
   border-color: var(--color-error);
   background: #fdf3f1;
 }
