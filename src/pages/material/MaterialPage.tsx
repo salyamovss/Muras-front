@@ -154,7 +154,7 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
           </section>
         )}
 
-        {!env.useMocks && <OtherFiles material={material} />}
+        <OtherFiles material={material} />
 
         <section className={styles.section} aria-labelledby="material-details">
           <h2 id="material-details" className={styles.sectionTitle}>

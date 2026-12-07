@@ -29,6 +29,11 @@ export interface AdminMaterial {
   originalLanguageCode: string
   originalTitle: string | null
   originalDescription: string | null
+  originalKeywords?: string | null
+  originalAuthorName?: string | null
+  originalPlaceOfOrigin?: string | null
+  originalSource?: string | null
+  originalRightsHolder?: string | null
   countryId: string | null
   yearOrPeriod: string | null
   placeLatitude?: number | null
@@ -48,6 +53,11 @@ export interface MaterialSaveRequest {
   originalLanguageCode: string
   originalTitle: string | null
   originalDescription: string | null
+  originalKeywords: string | null
+  originalAuthorName: string | null
+  originalPlaceOfOrigin: string | null
+  originalSource: string | null
+  originalRightsHolder: string | null
   countryId: string | null
   yearOrPeriod: string | null
   placeLatitude: number | null
