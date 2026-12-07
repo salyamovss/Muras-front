@@ -197,6 +197,8 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     if (error.code !== 'TRANSLATION_UNAVAILABLE') return error.message
     if (error.params.reason === 'NOT_CONFIGURED') return t('admin.translate.notConfigured')
     if (error.params.reason === 'REJECTED') return t('admin.translate.rejected')
+    if (error.params.reason === 'UNSUPPORTED_LANGUAGE')
+      return t('admin.translate.unsupportedLanguage', { code: values.originalLanguageCode })
     return t('admin.translate.unavailable')
   }
 
@@ -240,7 +242,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
 
   // Fills empty fields of the other languages before save or submit, so the admin writes in one
   // language only. Returns the languages that got text, or null on failure.
-  const fillMissingLanguages = async (current: MaterialFormValues) => {
+  const fillMissingLanguages = async (current: MaterialFormValues, quiet = false) => {
     const from = translationAvailability === 'enabled' ? bestTranslationSource(current) : null
     if (!from) return { values: current, languages: [] as ContentLanguage[] }
     const plan = translationPlan(current, from, false)
@@ -251,7 +253,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
       setValues((latest) => applyTranslations(latest, result.translations, false))
       return { values: next, languages: plan.targetLanguages }
     } catch (error) {
-      setNotice({ kind: 'error', text: translationError(error) })
+      if (!quiet) setNotice({ kind: 'error', text: translationError(error) })
       return null
     }
   }
@@ -274,11 +276,14 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
 
   const handleSave = async () => {
     setNotice(null)
-    const filled = await fillMissingLanguages(values)
-    if (!filled) return
-    const saved = await persist(filled.values)
+    // a draft is saved even when the translation service fails: the text must not be lost
+    const filled = await fillMissingLanguages(values, true)
+    const saved = await persist(filled?.values ?? values)
     if (!saved) return
-    setNotice({ kind: 'ok', text: t('admin.form.saved') })
+    setNotice({
+      kind: 'ok',
+      text: filled ? t('admin.form.saved') : t('admin.form.savedWithoutTranslation'),
+    })
     if (!material)
       navigate(adminPaths.editMaterial(saved.id), { replace: true, state: location.state })
     // the superadmin edits someone else's material on the way to publishing it

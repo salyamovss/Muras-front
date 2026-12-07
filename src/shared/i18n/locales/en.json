@@ -190,7 +190,8 @@
       "ATTACHMENTS_TOO_MANY": "You can attach up to {{max}} files.",
       "ATTACHMENT_TOO_LARGE": "“{{name}}” is larger than {{maxMb}} MB.",
       "ATTACHMENTS_TOO_LARGE": "All attachments together must be up to 15 MB.",
-      "ATTACHMENT_TYPE_BLOCKED": "Files like “{{name}}” can’t be attached."
+      "ATTACHMENT_TYPE_BLOCKED": "Files like “{{name}}” can’t be attached.",
+      "MAIN_LANGUAGE_CHANGE": "The code of a main language (Kyrgyz, Russian, English) can’t be changed."
     },
     "status": {
       "400": "The server did not accept the request. Check the data you entered.",
@@ -510,7 +511,8 @@
       "otherLanguagesHint": "This is the automatic translation. Reviewing or editing it is optional.",
       "translating": "Translating…",
       "required": "Fill in this field",
-      "placeHint": "Type the place name or press \"Pick on the map\" and the field fills itself."
+      "placeHint": "Type the place name or press \"Pick on the map\" and the field fills itself.",
+      "savedWithoutTranslation": "Draft saved. Translating into the other languages failed, it will be tried again on submit for review."
     },
     "translate": {
       "button": "Translate to other languages",
@@ -524,7 +526,8 @@
       "notConfigured": "Automatic translation is not connected: TRANSLATION_API_KEY is not set on the server. Fill the languages manually for now.",
       "noBackend": "The server cannot translate yet: update and restart the backend.",
       "rejected": "The translation service refused the request: the limit may be used up or the key is wrong. Fill in the languages manually or try later.",
-      "unavailable": "The translation service is not responding. Try later or fill in the languages manually."
+      "unavailable": "The translation service is not responding. Try later or fill in the languages manually.",
+      "unsupportedLanguage": "The translation service does not know the language code \"{{code}}\". Check the code in the languages list: Kazakh is kk, not kz."
     },
     "detail": {
       "back": "Back to list",
@@ -718,7 +721,13 @@
       "deleteTitle": "Delete \"{{name}}\"?",
       "deleteText": "The entry will disappear from the list. This cannot be undone.",
       "inUse": "Used in materials, so it cannot be deleted. You can hide it.",
-      "empty": "The list is empty."
+      "empty": "The list is empty.",
+      "pickLanguage": "Language",
+      "pickLanguagePlaceholder": "Pick a language from the list",
+      "pickLanguageError": "Pick a language",
+      "pickedCode": "The language code is set automatically: {{code}}",
+      "unknownCode": "{{code}} — wrong code",
+      "unknownCodeHint": "The current code \"{{code}}\" is unknown to the translation service. Pick the language from the list: the code is fixed and materials keep this language."
     },
     "messages": {
       "title": "Messages",

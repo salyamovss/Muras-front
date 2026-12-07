@@ -225,6 +225,10 @@ export function handleDictionaryRequest(
     if (action) {
       item.visible = (body as { visible: boolean }).visible
     } else if (method === 'PUT') {
+      if (save.code && save.code !== item.code) {
+        if (languageStore.some((entry) => entry.code === save.code)) conflict('Такой язык уже есть')
+        item.code = save.code
+      }
       Object.assign(item, { names: save.names, visible: save.visible ?? item.visible })
     } else if (method === 'DELETE') {
       inUse(withCount(item).materialsCount)

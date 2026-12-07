@@ -146,6 +146,7 @@ export function DictionaryTable({ kind }: { kind: DictionaryKind }) {
         <EntryModal
           kind={kind}
           entry={dialog.type === 'edit' ? dialog.entry : undefined}
+          existingCodes={data?.map((entry) => entry.code)}
           busy={action.isPending}
           error={action.isError ? action.error.message : null}
           onClose={close}
