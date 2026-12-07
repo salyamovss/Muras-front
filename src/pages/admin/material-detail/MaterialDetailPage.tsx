@@ -391,7 +391,7 @@ function Details({ material }: { material: AdminMaterial }) {
     <Panel title={t('admin.detail.details')}>
       <dl className={styles.fields}>
         <Row
-          label={t('admin.form.mainFile')}
+          label={t('admin.detail.files')}
           value={
             material.files?.length ? (
               <span className={styles.fileList}>

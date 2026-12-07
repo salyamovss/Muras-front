@@ -132,6 +132,9 @@ export function uploadMaterialFile(
   return upload<MaterialFile>(`${BASE}/${id}/files`, body, { role }, onProgress)
 }
 
+export const changeMaterialFileRole = (id: string, fileId: string, role: FileRole) =>
+  request<MaterialFile>(`${BASE}/${id}/files/${fileId}/role`, { method: 'PUT', query: { role } })
+
 export const deleteMaterialFile = (id: string, fileId: string) =>
   request<void>(`${BASE}/${id}/files/${fileId}`, { method: 'DELETE' })
 

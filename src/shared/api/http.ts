@@ -90,7 +90,14 @@ async function send(path: string, options: RequestOptions) {
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   if (env.useMocks) {
     const { handleMockRequest } = await import('./mock')
-    return handleMockRequest<T>(options.method ?? 'GET', path, options.query, options.body)
+    const data = await handleMockRequest<T>(
+      options.method ?? 'GET',
+      path,
+      options.query,
+      options.body,
+    )
+    // mocks hand out their stored objects; a copy keeps later mutations visible to the query cache
+    return data === undefined ? data : structuredClone(data)
   }
 
   let { response, sentToken } = await send(path, options)

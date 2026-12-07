@@ -115,29 +115,38 @@ export function toSaveRequest(values: MaterialFormValues): MaterialSaveRequest {
   }
 }
 
-export function isTranslationComplete(values: TranslationValues) {
-  return TRANSLATION_FIELDS.every((field) => values[field].trim())
-}
+export const hasTitle = (values: TranslationValues) => Boolean(values.title.trim())
 
 export function isOriginalComplete(values: MaterialFormValues) {
-  return (
-    isMainLanguage(values.originalLanguageCode) ||
-    Boolean(values.originalTitle.trim() && values.originalDescription.trim())
+  return isMainLanguage(values.originalLanguageCode) || Boolean(values.originalTitle.trim())
+}
+
+// Mirrors the checks the backend runs on submit: only titles, country, a theme and the main file
+// are required, the rest of the fields are optional
+export function missingForSubmit(values: MaterialFormValues, hasPrimaryFile: boolean) {
+  const missing: string[] = []
+  if (!hasPrimaryFile) missing.push('mainFile')
+  for (const code of CONTENT_LANGUAGES) {
+    if (!hasTitle(values.translations[code])) missing.push(`title.${code}`)
+  }
+  if (!isOriginalComplete(values)) missing.push('original')
+  if (values.categoryIds.length === 0) missing.push('categories')
+  if (!values.countryId) missing.push('country')
+  return missing
+}
+
+export function hasOptionalText(values: TranslationValues) {
+  return TRANSLATION_FIELDS.some(
+    (field) => field !== 'title' && field !== 'description' && values[field].trim(),
   )
 }
 
-// Mirrors the checks the backend runs on submit, so the admin sees all gaps at once
-export function missingForSubmit(values: MaterialFormValues, hasPrimaryFile: boolean) {
-  const missing: string[] = []
-  for (const code of CONTENT_LANGUAGES) {
-    if (!isTranslationComplete(values.translations[code])) missing.push(`version.${code}`)
-  }
-  if (!isOriginalComplete(values)) missing.push('original')
-  if (!values.countryId) missing.push('country')
-  if (!values.yearOrPeriod.trim()) missing.push('period')
-  if (values.categoryIds.length === 0) missing.push('categories')
-  if (!hasPrimaryFile) missing.push('mainFile')
-  return missing
+export function titleFromFileName(name: string) {
+  return name
+    .replace(/\.[^.]+$/, '')
+    .replace(/[_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 export type TranslationSource = ContentLanguage | 'original'

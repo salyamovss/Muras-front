@@ -276,7 +276,8 @@
       "zoomOut": "Zoom out",
       "pages_one": "{{count}} page",
       "pages_other": "{{count}} pages"
-    }
+    },
+    "otherFiles": "Other files"
   },
   "countryPage": {
     "switch": "Other countries",
@@ -406,7 +407,6 @@
       "periodHint": "For example: 1974, 1960–1980, 19th century",
       "categories": "Topics",
       "files": "Files and rights",
-      "filesSaveFirst": "Save the draft to attach files.",
       "mainFile": "Main file",
       "mainFileHint": "PDF, JPG, PNG, audio or video. The material format is taken from the file.",
       "cover": "Cover",
@@ -433,7 +433,16 @@
       "removeCategory": "Remove topic \"{{name}}\"",
       "categoriesPlaceholder": "Start typing a topic name",
       "categoriesEmpty": "No topics found",
-      "changesSaved": "Changes saved"
+      "changesSaved": "Changes saved",
+      "stepFiles": "1. Files",
+      "stepFilesHint": "Start here. You can pick several files at once.",
+      "stepText": "2. Title and description",
+      "stepTextHint": "One language is enough: the others are translated automatically and can be corrected.",
+      "stepTheme": "3. Theme and country",
+      "moreText": "Author, source and other details (optional)",
+      "moreGeneral": "Year, place on the map and access (optional)",
+      "requiredNote": "Fields marked with * are required. Everything else can stay empty.",
+      "titleIn": "title ({{language}})"
     },
     "translate": {
       "button": "Translate to other languages",
@@ -468,7 +477,8 @@
       "delete": "Delete draft",
       "deleteConfirm": "Delete the material permanently?",
       "viewOnSite": "View on site",
-      "noFile": "No file attached"
+      "noFile": "No file attached",
+      "files": "Files"
     },
     "reviewPage": {
       "title": "Material review",
@@ -925,6 +935,24 @@
       "passwordSaved": "Password changed",
       "changePassword": "Change password",
       "open": "Open profile"
+    },
+    "files": {
+      "dropTitle": "Drag files here",
+      "dropHint": "Or press the button below. PDF, JPG and PNG photos, audio and video are accepted. The first file becomes the main one and sets the material format.",
+      "choose": "Choose files",
+      "uploading": "Uploading {{current}} of {{total}}: {{name}}",
+      "failed": "Could not upload:",
+      "roles": {
+        "PRIMARY": "Main file",
+        "COVER": "Cover",
+        "SUPPLEMENTARY": "Additional"
+      },
+      "open": "Open",
+      "makeMain": "Make main",
+      "makeCover": "Make cover",
+      "remove": "Remove",
+      "none": "No files attached",
+      "draftCreated": "Draft created. The title comes from the file name, you can change it."
     }
   },
   "author": {
