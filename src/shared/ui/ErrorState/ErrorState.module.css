@@ -8,3 +8,16 @@
   border-radius: var(--radius-md);
   color: var(--color-muted);
 }
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.text p {
+  margin: 0;
+}
+
+.reason {
+  color: var(--color-ink);
+}

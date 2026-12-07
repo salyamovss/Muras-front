@@ -69,7 +69,7 @@ export default function AdminMaterialsPage({
   const bulkSubmit = useBulkSubmit()
   const canBulkSubmit = scope === 'my' && hasPermission(user, 'MATERIAL_SUBMIT')
 
-  const { data, isPending, isError, refetch, isPlaceholderData } = useAdminMaterials(
+  const { data, isPending, isError, refetch, isPlaceholderData, error } = useAdminMaterials(
     scope,
     {
       search: debouncedSearch || undefined,
@@ -226,7 +226,7 @@ export default function AdminMaterialsPage({
         className={cx(isPlaceholderData && styles.stale)}
       >
         {isError ? (
-          <ErrorState onRetry={() => void refetch()} />
+          <ErrorState error={error} onRetry={() => void refetch()} />
         ) : isPending ? (
           <p className={styles.muted}>{t('admin.common.loading')}</p>
         ) : data.items.length === 0 ? (
