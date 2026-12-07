@@ -18,7 +18,7 @@ export default function NotificationsPage() {
   const fromHere = useFromHere()
   const navigate = useNavigate()
   const [page, setPage] = useState(1)
-  const { data, isError, refetch } = useNotifications(page - 1, PAGE_SIZE)
+  const { data, isError, refetch, error } = useNotifications(page - 1, PAGE_SIZE)
   const markRead = useMarkRead()
   const markAll = useMarkAllRead()
   useDocumentTitle(t('admin.notifications.title'))
@@ -45,7 +45,7 @@ export default function NotificationsPage() {
       />
       <Panel className={styles.panel}>
         {isError ? (
-          <ErrorState onRetry={() => void refetch()} />
+          <ErrorState error={error} onRetry={() => void refetch()} />
         ) : !data ? (
           <p className={styles.empty}>{t('admin.common.loading')}</p>
         ) : data.items.length === 0 ? (

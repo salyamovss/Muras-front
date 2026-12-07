@@ -22,7 +22,7 @@ export function SupportEmailPanel() {
     <Panel title={t('admin.messages.support.notifyTitle')} className={styles.supportPanel}>
       <p className={styles.muted}>{t('admin.messages.support.lead')}</p>
       {settings.isError ? (
-        <ErrorState onRetry={() => void settings.refetch()} />
+        <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
       ) : settings.isPending ? (
         <p className={styles.muted}>{t('admin.common.loading')}</p>
       ) : (

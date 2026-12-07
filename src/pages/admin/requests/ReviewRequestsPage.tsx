@@ -52,7 +52,7 @@ export default function ReviewRequestsPage({ scope, title }: ReviewRequestsPageP
   const [current, setCurrent] = useState(1)
   const debouncedSearch = useDebouncedValue(search.trim())
 
-  const { data, isPending, isError, refetch, isPlaceholderData } = useReviewRequests(
+  const { data, isPending, isError, refetch, isPlaceholderData, error } = useReviewRequests(
     scope,
     {
       decision: decision || undefined,
@@ -141,7 +141,7 @@ export default function ReviewRequestsPage({ scope, title }: ReviewRequestsPageP
         className={cx(isPlaceholderData && page.stale)}
       >
         {isError ? (
-          <ErrorState onRetry={() => void refetch()} />
+          <ErrorState error={error} onRetry={() => void refetch()} />
         ) : isPending ? (
           <p className={page.muted}>{t('admin.common.loading')}</p>
         ) : data.items.length === 0 ? (

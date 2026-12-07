@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { isSignedIn, useLogin } from '@/features/auth/queries'
@@ -9,14 +10,12 @@ import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Button, Field, TextInput, Medallion } from '@/shared/ui'
 import styles from './LoginPage.module.css'
 
-function errorKey(error: unknown) {
-  if (!(error instanceof ApiError)) return 'admin.login.failed'
-  if (error.code === 'ACCOUNT_LOCKED') return 'admin.login.locked'
-  if (error.code === 'ACCOUNT_DISABLED') return 'admin.login.disabled'
-  if (error.status === 429) return 'apiErrors.status.429'
-  if (error.status === 0) return 'apiErrors.network'
-  if (error.status === 401 || error.status === 400) return 'admin.login.invalid'
-  return 'admin.login.failed'
+function errorText(error: unknown, t: TFunction) {
+  if (!(error instanceof ApiError)) return t('admin.login.failed')
+  if (error.code === 'ACCOUNT_LOCKED') return t('admin.login.locked')
+  if (error.code === 'ACCOUNT_DISABLED') return t('admin.login.disabled')
+  if (error.code === 'BAD_CREDENTIALS') return t('admin.login.invalid')
+  return error.message
 }
 
 export default function LoginPage() {
@@ -80,7 +79,7 @@ export default function LoginPage() {
 
         {login.isError && (
           <p className={styles.error} role="alert">
-            {t(errorKey(login.error))}
+            {errorText(login.error, t)}
           </p>
         )}
 

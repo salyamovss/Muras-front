@@ -77,7 +77,8 @@ function MaterialFormLoader() {
   const material = useAdminMaterial(id)
   const countries = useCountries()
 
-  if (id && material.isError) return <ErrorState onRetry={() => void material.refetch()} />
+  if (id && material.isError)
+    return <ErrorState error={material.error} onRetry={() => void material.refetch()} />
   if ((id && material.isPending) || countries.isPending) {
     return <p className={styles.muted}>{t('admin.common.loading')}</p>
   }
@@ -192,11 +193,11 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
 
   const translationError = (error: unknown) => {
     if (!(error instanceof ApiError)) return t('admin.translate.failed')
-    if (error.code !== 'TRANSLATION_UNAVAILABLE') {
-      return error.status === 404 ? t('admin.translate.noBackend') : error.message
-    }
+    if (error.code === 'ENDPOINT_NOT_FOUND') return t('admin.translate.noBackend')
+    if (error.code !== 'TRANSLATION_UNAVAILABLE') return error.message
     if (error.params.reason === 'NOT_CONFIGURED') return t('admin.translate.notConfigured')
-    return t('admin.translate.failedWith', { reason: error.serverMessage ?? error.message })
+    if (error.params.reason === 'REJECTED') return t('admin.translate.rejected')
+    return t('admin.translate.unavailable')
   }
 
   const runTranslation = async (current: MaterialFormValues, overwrite: boolean) => {

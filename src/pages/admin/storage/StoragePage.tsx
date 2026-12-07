@@ -61,7 +61,7 @@ function Storage({ canManage }: { canManage: boolean }) {
     return (
       <>
         {header}
-        <ErrorState onRetry={() => void usage.refetch()} />
+        <ErrorState error={usage.error} onRetry={() => void usage.refetch()} />
       </>
     )
   }

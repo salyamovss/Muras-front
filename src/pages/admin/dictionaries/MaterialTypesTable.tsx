@@ -12,12 +12,12 @@ import styles from './DictionariesPage.module.css'
 export function MaterialTypesTable() {
   const { t } = useTranslation()
   const language = useUiLanguage()
-  const { data, isPending, isError, refetch } = useMaterialTypes()
+  const { data, isPending, isError, refetch, error } = useMaterialTypes()
 
   return (
     <Panel title={t('admin.dictionaries.tabs.types')}>
       {isError ? (
-        <ErrorState onRetry={() => void refetch()} />
+        <ErrorState error={error} onRetry={() => void refetch()} />
       ) : isPending ? (
         <p className={styles.muted}>{t('admin.common.loading')}</p>
       ) : (

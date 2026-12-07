@@ -45,7 +45,7 @@ export default function AuthorsPage() {
   const pageParam = Number(searchParams.get('page'))
   const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1
 
-  const { data, isPending, isError, refetch } = useAuthors(
+  const { data, isPending, isError, refetch, error } = useAuthors(
     { search: search || undefined, letter: letter || undefined },
     page - 1,
   )
@@ -109,7 +109,7 @@ export default function AuthorsPage() {
 
       <Container className={styles.body}>
         {isError ? (
-          <ErrorState onRetry={() => refetch()} />
+          <ErrorState error={error} onRetry={() => refetch()} />
         ) : isPending ? (
           <ul className={styles.grid} aria-busy="true">
             {Array.from({ length: 8 }, (_, index) => (

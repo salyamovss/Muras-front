@@ -13,7 +13,7 @@ type Dialog =
 
 export function TemplatesPanel({ onNotice }: { onNotice: (text: string) => void }) {
   const { t } = useTranslation()
-  const { data: templates, isPending, isError, refetch } = usePermissionTemplates()
+  const { data: templates, isPending, isError, refetch, error } = usePermissionTemplates()
   const remove = useDeleteTemplate()
   const [dialog, setDialog] = useState<Dialog | null>(null)
 
@@ -37,7 +37,7 @@ export function TemplatesPanel({ onNotice }: { onNotice: (text: string) => void 
       className={styles.templates}
     >
       {isError ? (
-        <ErrorState onRetry={() => void refetch()} />
+        <ErrorState error={error} onRetry={() => void refetch()} />
       ) : isPending ? (
         <p className={styles.muted}>{t('admin.common.loading')}</p>
       ) : templates.length === 0 ? (

@@ -29,7 +29,7 @@ export default function MaterialPage() {
     if (error instanceof ApiError && error.status === 404) return <MaterialNotFound />
     return (
       <Container className={styles.page}>
-        <ErrorState onRetry={() => void refetch()} />
+        <ErrorState error={error} onRetry={() => void refetch()} />
       </Container>
     )
   }

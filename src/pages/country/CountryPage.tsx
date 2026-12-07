@@ -20,7 +20,7 @@ export default function CountryPage() {
   const { slug } = useParams()
   const { t } = useTranslation()
   const [params] = useSearchParams()
-  const { data: countries, isPending, isError, refetch } = useCountries()
+  const { data: countries, isPending, isError, refetch, error } = useCountries()
   const counts = useCountryMaterialCounts(countries)
   const countryName = useCountryName()
   const { data: categories } = useCategories()
@@ -33,7 +33,7 @@ export default function CountryPage() {
   if (isError) {
     return (
       <Container className={styles.state}>
-        <ErrorState onRetry={() => void refetch()} />
+        <ErrorState error={error} onRetry={() => void refetch()} />
       </Container>
     )
   }
