@@ -25,7 +25,7 @@ export function MyMaterialsPage() {
   const { t } = useTranslation()
   return (
     <Guard role="ADMIN">
-      <AdminMaterialsPage scope="my" title={t('admin.materials.title')} showCreate />
+      <AdminMaterialsPage scope="my" title={t('admin.materials.title')} />
     </Guard>
   )
 }

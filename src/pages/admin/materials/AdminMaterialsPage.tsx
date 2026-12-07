@@ -21,16 +21,7 @@ import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { cx } from '@/shared/lib/cx'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
-import {
-  Button,
-  ButtonLink,
-  ErrorState,
-  Icon,
-  Pagination,
-  Panel,
-  Select,
-  TextInput,
-} from '@/shared/ui'
+import { Button, ErrorState, Pagination, Panel, Select, TextInput } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
 import styles from './AdminMaterialsPage.module.css'
 
@@ -43,7 +34,6 @@ interface AdminMaterialsPageProps {
   // With tabs the list is always narrowed to one of these statuses
   statusTabs?: MaterialStatus[]
   fixedStatus?: MaterialStatus
-  showCreate?: boolean
 }
 
 export default function AdminMaterialsPage({
@@ -51,7 +41,6 @@ export default function AdminMaterialsPage({
   title,
   statusTabs,
   fixedStatus,
-  showCreate,
 }: AdminMaterialsPageProps) {
   const { t } = useTranslation()
   const user = useOutletContext<User>()
@@ -106,16 +95,7 @@ export default function AdminMaterialsPage({
 
   return (
     <>
-      <AdminPageHeader
-        title={title}
-        actions={
-          showCreate && (
-            <ButtonLink to={adminPaths.newMaterial} icon={<Icon name="document" size={18} />}>
-              {t('admin.materials.create')}
-            </ButtonLink>
-          )
-        }
-      />
+      <AdminPageHeader title={title} />
 
       {statusTabs && (
         <div className={styles.tabs} role="group">

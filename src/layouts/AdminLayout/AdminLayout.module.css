@@ -149,11 +149,8 @@
   background: #fff;
 }
 
-.panelName {
-  margin-right: auto;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-muted);
+.spacer {
+  flex: 1;
 }
 
 .create {
@@ -300,13 +297,6 @@
 
   .topbar {
     gap: var(--space-2);
-  }
-
-  .panelName {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
   }
 
   .topUserName {
