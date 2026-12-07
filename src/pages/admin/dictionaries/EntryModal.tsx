@@ -5,7 +5,9 @@ import type {
   DictionaryKind,
   DictionarySaveRequest,
 } from '@/features/dictionaries/types'
-import { Button, Field, Modal, TextArea, TextInput, Toggle } from '@/shared/ui'
+import { KNOWN_LANGUAGES } from '@/features/languages/catalog'
+import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
+import { Button, Field, Modal, Select, TextArea, TextInput, Toggle } from '@/shared/ui'
 import { CoverField } from './CoverField'
 import styles from './DictionariesPage.module.css'
 
@@ -23,14 +25,24 @@ const normalizeCode = (kind: DictionaryKind, value: string) =>
 interface EntryModalProps {
   kind: DictionaryKind
   entry?: DictionaryEntry
+  existingCodes?: string[]
   busy: boolean
   error: string | null
   onClose: () => void
   onSubmit: (body: DictionarySaveRequest) => void
 }
 
-export function EntryModal({ kind, entry, busy, error, onClose, onSubmit }: EntryModalProps) {
+export function EntryModal({
+  kind,
+  entry,
+  existingCodes = [],
+  busy,
+  error,
+  onClose,
+  onSubmit,
+}: EntryModalProps) {
   const { t } = useTranslation()
+  const uiLanguage = useUiLanguage()
   const [code, setCode] = useState(entry?.code ?? '')
   const [names, setNames] = useState(() =>
     Object.fromEntries(LANGUAGES.map((lang) => [lang, entry?.names[lang] ?? ''])),
@@ -41,9 +53,19 @@ export function EntryModal({ kind, entry, busy, error, onClose, onSubmit }: Entr
   const [visible, setVisible] = useState(entry?.visible ?? true)
   const [touched, setTouched] = useState(false)
 
-  // код языка — его идентификатор в адресе, после создания он не меняется
   const isCategory = kind === 'categories'
-  const codeLocked = kind === 'languages' && Boolean(entry)
+  // a language is picked from the list: a typed code is easy to get wrong (kz instead of kk)
+  const pickLanguage = kind === 'languages'
+  const knownCode = KNOWN_LANGUAGES.some((known) => known.code === code)
+  const languageChoices = KNOWN_LANGUAGES.filter(
+    (known) => known.code === entry?.code || !existingCodes.includes(known.code),
+  ).sort((a, b) => a.names[uiLanguage].localeCompare(b.names[uiLanguage], uiLanguage))
+
+  const choose = (value: string) => {
+    const known = KNOWN_LANGUAGES.find((item) => item.code === value)
+    setCode(value)
+    if (known) setNames({ ...known.names })
+  }
   const codeError = !CODE_PATTERN[kind].test(code) ? t('admin.dictionaries.codeError') : undefined
   const nameError = (lang: string) => (!names[lang].trim() ? t('admin.common.required') : undefined)
   const valid = !codeError && LANGUAGES.every((lang) => !nameError(lang))
@@ -83,6 +105,40 @@ export function EntryModal({ kind, entry, busy, error, onClose, onSubmit }: Entr
       }
     >
       <form id="entry-form" className={styles.form} onSubmit={submit} noValidate>
+        {pickLanguage && (
+          <Field
+            label={t('admin.dictionaries.pickLanguage')}
+            hint={
+              !code
+                ? undefined
+                : knownCode
+                  ? t('admin.dictionaries.pickedCode', { code })
+                  : t('admin.dictionaries.unknownCodeHint', { code })
+            }
+            error={touched ? codeError && t('admin.dictionaries.pickLanguageError') : undefined}
+          >
+            {(id) => (
+              <Select
+                id={id}
+                value={code}
+                aria-invalid={touched && Boolean(codeError)}
+                onChange={(event) => choose(event.target.value)}
+              >
+                <option value="">{t('admin.dictionaries.pickLanguagePlaceholder')}</option>
+                {code && !knownCode && (
+                  <option value={code} disabled>
+                    {t('admin.dictionaries.unknownCode', { code })}
+                  </option>
+                )}
+                {languageChoices.map((known) => (
+                  <option key={known.code} value={known.code}>
+                    {known.names[uiLanguage]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        )}
         {LANGUAGES.map((lang) => (
           <Field
             key={lang}
@@ -100,23 +156,24 @@ export function EntryModal({ kind, entry, busy, error, onClose, onSubmit }: Entr
             )}
           </Field>
         ))}
-        <Field
-          label={t(`admin.dictionaries.code.${kind}`)}
-          hint={t(`admin.dictionaries.codeHint.${kind}`)}
-          error={touched ? codeError : undefined}
-        >
-          {(id) => (
-            <TextInput
-              id={id}
-              value={code}
-              disabled={codeLocked}
-              spellCheck={false}
-              autoComplete="off"
-              aria-invalid={touched && Boolean(codeError)}
-              onChange={(event) => setCode(normalizeCode(kind, event.target.value.trim()))}
-            />
-          )}
-        </Field>
+        {!pickLanguage && (
+          <Field
+            label={t(`admin.dictionaries.code.${kind}`)}
+            hint={t(`admin.dictionaries.codeHint.${kind}`)}
+            error={touched ? codeError : undefined}
+          >
+            {(id) => (
+              <TextInput
+                id={id}
+                value={code}
+                spellCheck={false}
+                autoComplete="off"
+                aria-invalid={touched && Boolean(codeError)}
+                onChange={(event) => setCode(normalizeCode(kind, event.target.value.trim()))}
+              />
+            )}
+          </Field>
+        )}
         {isCategory &&
           LANGUAGES.map((lang) => (
             <Field

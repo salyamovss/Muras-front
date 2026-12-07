@@ -54,19 +54,18 @@ export async function fetchDictionary(
   }))
 }
 
-function toBody(kind: DictionaryKind, body: DictionarySaveRequest, creating: boolean) {
+function toBody(kind: DictionaryKind, body: DictionarySaveRequest) {
   const { code, names, descriptions, visible } = body
   if (kind === 'categories') return { slug: code, names, descriptions, visible }
-  if (kind === 'languages' && !creating) return { names, visible }
   return { code, names, visible }
 }
 
 export function createEntry(kind: DictionaryKind, body: DictionarySaveRequest) {
-  return request(bases[kind], { method: 'POST', body: toBody(kind, body, true) })
+  return request(bases[kind], { method: 'POST', body: toBody(kind, body) })
 }
 
 export function updateEntry(kind: DictionaryKind, key: string, body: DictionarySaveRequest) {
-  return request(`${bases[kind]}/${key}`, { method: 'PUT', body: toBody(kind, body, false) })
+  return request(`${bases[kind]}/${key}`, { method: 'PUT', body: toBody(kind, body) })
 }
 
 export function setEntryVisibility(kind: DictionaryKind, key: string, visible: boolean) {
