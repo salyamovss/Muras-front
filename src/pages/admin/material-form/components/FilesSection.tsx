@@ -16,6 +16,8 @@ interface FilesSectionProps {
   disabled?: boolean
   // a new material has no id yet: the form saves a draft before the first upload
   ensureMaterial: (firstFile: File) => Promise<string | null>
+  mainError?: string
+  coverError?: string
 }
 
 interface UploadState {
@@ -36,10 +38,13 @@ export function FilesSection({
   typeCode,
   disabled,
   ensureMaterial,
+  mainError,
+  coverError,
 }: FilesSectionProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const input = useRef<HTMLInputElement>(null)
+  const coverInput = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState<UploadState | null>(null)
   const [busyFile, setBusyFile] = useState<string | null>(null)
   const [errors, setErrors] = useState<string[]>([])
@@ -86,6 +91,24 @@ export function FilesSection({
     }
   }
 
+  const uploadCover = async (file: File) => {
+    if (!materialId || uploading) return
+    setErrors([])
+    setUploading({ index: 0, total: 1, name: file.name, progress: 0 })
+    try {
+      await api.uploadMaterialFile(materialId, file, 'COVER', (share) =>
+        setUploading((state) => state && { ...state, progress: share }),
+      )
+    } catch (error) {
+      setErrors([`${file.name}: ${(error as Error).message || t('admin.common.error')}`])
+    }
+    setUploading(null)
+    await refresh(materialId)
+  }
+
+  const primary = files.find((file) => file.fileRole === 'PRIMARY')
+  const cover = files.find((file) => file.fileRole === 'COVER')
+
   const onDrop = (event: DragEvent) => {
     event.preventDefault()
     setDragging(false)
@@ -101,7 +124,8 @@ export function FilesSection({
     <div className={styles.files}>
       {!disabled && (
         <div
-          className={cx(styles.drop, dragging && styles.dragging)}
+          className={cx(styles.drop, dragging && styles.dragging, mainError && styles.invalid)}
+          data-invalid={Boolean(mainError) || undefined}
           onDragOver={(event) => {
             event.preventDefault()
             setDragging(true)
@@ -127,6 +151,7 @@ export function FilesSection({
           <Button disabled={Boolean(uploading)} onClick={() => input.current?.click()}>
             {t('admin.files.choose')}
           </Button>
+          {mainError && <p className={styles.fieldError}>{t('admin.files.mainRequired')}</p>}
           {uploading && (
             <div className={styles.progress} role="status">
               <p>
@@ -140,6 +165,48 @@ export function FilesSection({
                 <span style={{ width: `${Math.round(uploading.progress * 100)}%` }} />
               </div>
             </div>
+          )}
+        </div>
+      )}
+
+      {primary && (
+        <div
+          className={cx(styles.cover, coverError && styles.invalid)}
+          data-invalid={Boolean(coverError) || undefined}
+        >
+          <Icon name="image" size={28} className={styles.dropIcon} />
+          <div className={styles.info}>
+            <p className={styles.coverTitle}>{t('admin.files.coverTitle')} *</p>
+            <p className={styles.hint}>
+              {cover
+                ? cover.originalFileName
+                : isImage(primary)
+                  ? t('admin.files.coverFromMain')
+                  : t('admin.files.coverHint')}
+            </p>
+            {coverError && <p className={styles.fieldError}>{t('admin.files.coverRequired')}</p>}
+          </div>
+          {!disabled && !isImage(primary) && (
+            <>
+              <input
+                ref={coverInput}
+                type="file"
+                accept=".jpg,.jpeg,.png"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  event.target.value = ''
+                  if (file) void uploadCover(file)
+                }}
+              />
+              <Button
+                variant="secondary"
+                disabled={Boolean(uploading)}
+                onClick={() => coverInput.current?.click()}
+              >
+                {cover ? t('admin.files.replaceCover') : t('admin.files.uploadCover')}
+              </Button>
+            </>
           )}
         </div>
       )}

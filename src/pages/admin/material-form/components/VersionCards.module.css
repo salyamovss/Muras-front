@@ -27,6 +27,16 @@
   background: #fdf1e7;
 }
 
+.invalid,
+.invalid:hover {
+  border-color: var(--color-error);
+  box-shadow: inset 0 0 0 1px var(--color-error);
+}
+
+.invalid .state {
+  color: var(--color-error);
+}
+
 .label {
   font-size: var(--text-sm);
   font-weight: 600;

@@ -104,25 +104,25 @@
   color: var(--color-muted);
 }
 
-.more {
+.legendError {
+  color: var(--color-error);
+}
+
+.fieldError {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-error);
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   margin-top: var(--space-5);
-  border-top: 1px solid var(--color-line);
-}
-
-.more summary {
-  padding: var(--space-4) 0;
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-ink-soft);
-  cursor: pointer;
-}
-
-.more summary:hover {
-  color: var(--color-accent-strong);
-}
-
-.more[open] summary {
-  margin-bottom: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: #fff;
 }
 
 /* larger text and controls: the form is used by people who find small type hard to read */

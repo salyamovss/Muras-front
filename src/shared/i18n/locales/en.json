@@ -254,7 +254,11 @@
       "categoryIds": "category",
       "countryId": "country",
       "phone": "phone",
-      "languageCode": "language"
+      "languageCode": "language",
+      "country": "country",
+      "category": "theme",
+      "file": "main file",
+      "cover": "cover"
     },
     "invalidFields": "Check these fields: {{fields}}.",
     "rules": {
@@ -494,7 +498,7 @@
       "stepTheme": "2. Theme and country",
       "moreText": "Author, source and other details (optional)",
       "moreGeneral": "Year, place on the map and access (optional)",
-      "requiredNote": "Fields marked with * are required. Everything else can stay empty.",
+      "requiredNote": "All fields are required. If something is missing, it is highlighted in red after you press Submit for review.",
       "titleIn": "title ({{language}})",
       "fillLanguage": "Which language do you write in?",
       "fillLanguageHint": "Fill everything in this language. We translate into the other languages ourselves.",
@@ -506,7 +510,9 @@
       "hideOtherLanguages": "Hide",
       "otherLanguages": "Other languages",
       "otherLanguagesHint": "This is the automatic translation. Reviewing or editing it is optional.",
-      "translating": "Translating…"
+      "translating": "Translating…",
+      "required": "Fill in this field",
+      "placeHint": "Type the place name or press \"Pick on the map\" and the field fills itself."
     },
     "translate": {
       "button": "Translate to other languages",
@@ -1015,7 +1021,14 @@
       "makeCover": "Make cover",
       "remove": "Remove",
       "none": "No files attached",
-      "draftCreated": "Draft created. The title comes from the file name, you can change it."
+      "draftCreated": "Draft created. The title comes from the file name, you can change it.",
+      "mainRequired": "Upload at least one file: it becomes the main one.",
+      "coverTitle": "Cover",
+      "coverFromMain": "The main file is a photo, so it is the cover.",
+      "coverHint": "Upload a JPG or PNG photo for the cover, or press \"Make cover\" on a photo in the list.",
+      "coverRequired": "A cover is needed to submit the material for review.",
+      "uploadCover": "Upload cover",
+      "replaceCover": "Replace cover"
     }
   },
   "author": {

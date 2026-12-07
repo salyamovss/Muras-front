@@ -1,25 +1,32 @@
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ContentLanguage } from '@/features/materials/types'
 import { mapLink, reverseGeocode, type PlacePoint } from '@/features/places/geocode'
 import { Button, Icon, Modal } from '@/shared/ui'
 import styles from './PlacePicker.module.css'
 
 // Bishkek: most materials come from Kyrgyzstan
 const START: PlacePoint = { lat: 42.87, lng: 74.59 }
-const LANGUAGES: ContentLanguage[] = ['ky', 'ru', 'en']
+const LANGUAGES = ['ky', 'ru', 'en']
+
+type PlaceNames = Partial<Record<string, string>>
 
 interface PlacePickerProps {
   value: PlacePoint | null
+  // the language the admin writes in, when it is not ky, ru or en
+  extraLanguage?: string
   disabled?: boolean
-  onChange: (point: PlacePoint | null, names: Partial<Record<ContentLanguage, string>>) => void
+  onChange: (point: PlacePoint | null, names: PlaceNames) => void
 }
 
-export function PlacePicker({ value, disabled, onChange }: PlacePickerProps) {
+export function PlacePicker({ value, extraLanguage, disabled, onChange }: PlacePickerProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const languages = useMemo(
+    () => (extraLanguage ? [...LANGUAGES, extraLanguage] : LANGUAGES),
+    [extraLanguage],
+  )
 
   return (
     <div className={styles.picker}>
@@ -33,11 +40,15 @@ export function PlacePicker({ value, disabled, onChange }: PlacePickerProps) {
       )}
       {!disabled && (
         <>
-          <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+          <Button
+            variant="secondary"
+            icon={<Icon name="pin" size={18} />}
+            onClick={() => setOpen(true)}
+          >
             {value ? t('admin.place.change') : t('admin.place.choose')}
           </Button>
           {value && (
-            <Button variant="ghost" size="sm" onClick={() => onChange(null, {})}>
+            <Button variant="ghost" onClick={() => onChange(null, {})}>
               {t('admin.place.clear')}
             </Button>
           )}
@@ -47,6 +58,7 @@ export function PlacePicker({ value, disabled, onChange }: PlacePickerProps) {
         {open && (
           <MapDialog
             initial={value}
+            languages={languages}
             onCancel={() => setOpen(false)}
             onDone={(point, names) => {
               onChange(point, names)
@@ -61,16 +73,17 @@ export function PlacePicker({ value, disabled, onChange }: PlacePickerProps) {
 
 interface MapDialogProps {
   initial: PlacePoint | null
+  languages: string[]
   onCancel: () => void
-  onDone: (point: PlacePoint, names: Partial<Record<ContentLanguage, string>>) => void
+  onDone: (point: PlacePoint, names: PlaceNames) => void
 }
 
-function MapDialog({ initial, onCancel, onDone }: MapDialogProps) {
+function MapDialog({ initial, languages, onCancel, onDone }: MapDialogProps) {
   const { t } = useTranslation()
   const container = useRef<HTMLDivElement>(null)
   const lastLookup = useRef(0)
   const [point, setPoint] = useState<PlacePoint | null>(initial)
-  const [names, setNames] = useState<Partial<Record<ContentLanguage, string>>>({})
+  const [names, setNames] = useState<PlaceNames>({})
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
 
   useEffect(() => {
@@ -82,9 +95,9 @@ function MapDialog({ initial, onCancel, onDone }: MapDialogProps) {
       const current = () => active && id === lastLookup.current
       setStatus('loading')
       try {
-        const found: Partial<Record<ContentLanguage, string>> = {}
+        const found: PlaceNames = {}
         // one language at a time: the free service allows about one request per second
-        for (const language of LANGUAGES) {
+        for (const language of languages) {
           found[language] = await reverseGeocode(next, language)
           if (!current()) return
         }
@@ -118,7 +131,7 @@ function MapDialog({ initial, onCancel, onDone }: MapDialogProps) {
       window.clearTimeout(timer)
       map.remove()
     }
-  }, [initial])
+  }, [initial, languages])
 
   return (
     <div className={styles.dialog}>
