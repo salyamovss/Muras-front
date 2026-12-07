@@ -12,6 +12,7 @@ export type TranslateState =
 
 interface TranslateBarProps {
   targets: ContentLanguage[]
+  hint?: string
   state: TranslateState
   busy: boolean
   disabled?: boolean
@@ -21,6 +22,7 @@ interface TranslateBarProps {
 
 export function TranslateBar({
   targets,
+  hint,
   state,
   busy,
   disabled = false,
@@ -30,7 +32,7 @@ export function TranslateBar({
   const { t } = useTranslation()
   const names = (codes: ContentLanguage[]) => codes.map((code) => t(`languages.${code}`)).join(', ')
 
-  let message = t('admin.translate.hint', { languages: names(targets) })
+  let message = hint ?? t('admin.translate.hint', { languages: names(targets) })
   if (state.kind === 'empty') message = t('admin.translate.empty')
   if (state.kind === 'confirm') message = t('admin.translate.confirm')
   if (state.kind === 'done')

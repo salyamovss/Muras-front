@@ -15,6 +15,7 @@ import { ButtonAnchor, ButtonLink, Container, ErrorState, Icon, Skeleton } from 
 import { MaterialCover } from '@/features/materials/components/MaterialCover/MaterialCover'
 import { MaterialDetails } from './components/MaterialDetails'
 import { MaterialViewer } from './components/MaterialViewer'
+import { OtherFiles } from './components/OtherFiles'
 import { RelatedMaterials } from './components/RelatedMaterials'
 import styles from './MaterialPage.module.css'
 
@@ -152,6 +153,8 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
             <MaterialViewer material={material} title={title} />
           </section>
         )}
+
+        <OtherFiles material={material} />
 
         <section className={styles.section} aria-labelledby="material-details">
           <h2 id="material-details" className={styles.sectionTitle}>

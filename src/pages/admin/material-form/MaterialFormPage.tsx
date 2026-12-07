@@ -30,35 +30,30 @@ import { CategoryPicker } from './components/CategoryPicker'
 import { PlacePicker } from './components/PlacePicker'
 import { TranslateBar, type TranslateState } from './components/TranslateBar'
 import { VersionCards } from './components/VersionCards'
+import { checkLanguage } from './languageCheck'
 import {
   applyTranslations,
   bestTranslationSource,
+  changeLanguage,
   CONTENT_LANGUAGES,
   emptyForm,
   formFromMaterial,
+  hasOptionalText,
   hasTextToTranslate,
+  hasTitle,
   isMainLanguage,
-  isOriginalComplete,
-  isTranslationComplete,
+  mainSource,
   missingForSubmit,
+  setText,
+  textsOf,
+  titleFromFileName,
   toSaveRequest,
-  TRANSLATION_FIELDS,
   translationPlan,
   type MaterialFormValues,
   type TranslationSource,
   type TranslationValues,
 } from './materialForm'
 import styles from './MaterialFormPage.module.css'
-
-const FIELD_LABELS = {
-  title: 'title',
-  description: 'description',
-  keywords: 'keywords',
-  authorName: 'author',
-  placeOfOrigin: 'place',
-  source: 'source',
-  rightsHolder: 'rightsHolder',
-} as const
 
 export default function MaterialFormPage() {
   const { id } = useParams()
@@ -72,6 +67,7 @@ export default function MaterialFormPage() {
 function MaterialFormLoader() {
   const { id } = useParams()
   const { t } = useTranslation()
+  const language = useUiLanguage()
   const material = useAdminMaterial(id)
   const countries = useCountries()
 
@@ -85,7 +81,11 @@ function MaterialFormLoader() {
     <MaterialForm
       key={material.data?.id ?? 'new'}
       material={material.data}
-      initial={material.data ? formFromMaterial(material.data) : emptyForm(defaultCountry)}
+      initial={
+        material.data
+          ? formFromMaterial(material.data)
+          : emptyForm(defaultCountry, isMainLanguage(language) ? language : 'ky')
+      }
     />
   )
 }
@@ -95,6 +95,8 @@ interface MaterialFormProps {
   initial: MaterialFormValues
 }
 
+type TextField = keyof TranslationValues
+
 function MaterialForm({ material, initial }: MaterialFormProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -102,8 +104,14 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   const user = useOutletContext<User>()
   const language = useUiLanguage()
   const [values, setValues] = useState(initial)
-  const [tab, setTab] = useState<string>(CONTENT_LANGUAGES.includes(language) ? language : 'ru')
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  // a new material is saved as a draft as soon as the first file is picked
+  const [createdId, setCreatedId] = useState<string>()
+  const created = useAdminMaterial(material ? undefined : createdId)
+  const materialId = material?.id ?? createdId
+
+  const [othersOpen, setOthersOpen] = useState(false)
+  const [tab, setTab] = useState<ContentLanguage | null>(null)
 
   const translationAvailability = useTranslationAvailability()
   const translate = useTranslateTexts()
@@ -123,34 +131,28 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     material && user.role === 'SUPERADMIN' && canSuperadminEdit(material),
   )
   const editable = !material || canOwnerEdit(material) || reviewerEdit
-  const files = material?.files ?? []
+  const files = (material ?? created.data)?.files ?? []
+  const typeCode = (material ?? created.data)?.materialTypeCode ?? null
   const busy = save.isPending || action.isPending || translate.isPending
+
+  const main = mainSource(values)
+  const mainTexts = textsOf(values, main)
+  const otherLanguages = CONTENT_LANGUAGES.filter((code) => code !== main)
+  const currentTab = tab && otherLanguages.includes(tab) ? tab : otherLanguages[0]
 
   const set = <K extends keyof MaterialFormValues>(key: K, value: MaterialFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }))
 
-  const setTranslation =
-    (code: (typeof CONTENT_LANGUAGES)[number], field: keyof TranslationValues) =>
-    (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      setValues((current) => ({
-        ...current,
-        translations: {
-          ...current.translations,
-          [code]: { ...current.translations[code], [field]: event.target.value },
-        },
-      }))
-
-  const bind = (key: 'originalTitle' | 'originalDescription' | 'yearOrPeriod') => ({
-    value: values[key],
-    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      set(key, event.target.value),
+  const bindText = (source: TranslationSource) => (field: TextField) => ({
+    value: textsOf(values, source)[field],
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const text = event.target.value
+      setValues((current) => setText(current, source, field, text))
+    },
     disabled: !editable,
   })
 
-  const setPlace = (
-    point: PlacePoint | null,
-    names: Partial<Record<(typeof CONTENT_LANGUAGES)[number], string>>,
-  ) =>
+  const setPlace = (point: PlacePoint | null, names: Partial<Record<ContentLanguage, string>>) =>
     setValues((current) => {
       const translations = { ...current.translations }
       for (const code of CONTENT_LANGUAGES) {
@@ -165,24 +167,16 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
       }
     })
 
-  const runTranslation = async (from: TranslationSource, overwrite: boolean) => {
-    if (!hasTextToTranslate(values, from)) {
-      setTranslateState({ kind: 'empty' })
-      return
-    }
-    const plan = translationPlan(values, from, overwrite)
-    if (plan.targetLanguages.length === 0) {
-      setTranslateState({ kind: 'confirm' })
-      return
-    }
-    try {
-      const result = await translate.mutateAsync(plan)
-      setValues((current) => applyTranslations(current, result.translations, overwrite))
-      setTranslateState({ kind: 'done', languages: plan.targetLanguages })
-    } catch (error) {
-      setTranslateState({ kind: 'error', message: translationError(error) })
-    }
+  const languageName = (code: string) => {
+    const item = originalLanguages?.find((entry) => entry.code === code)
+    if (item) return pickName(item.names, language, code)
+    return isMainLanguage(code) ? t(`languages.${code}`) : code
   }
+
+  const languageOptions = [
+    ...CONTENT_LANGUAGES,
+    ...(originalLanguages ?? []).map((item) => item.code).filter((code) => !isMainLanguage(code)),
+  ]
 
   const translationError = (error: unknown) => {
     if (!(error instanceof ApiError)) return t('admin.translate.failed')
@@ -193,32 +187,46 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     return t('admin.translate.failedWith', { reason: error.serverMessage ?? error.message })
   }
 
+  const runTranslation = async (current: MaterialFormValues, overwrite: boolean) => {
+    const from = mainSource(current)
+    if (!hasTextToTranslate(current, from)) {
+      setTranslateState({ kind: 'empty' })
+      return
+    }
+    const plan = translationPlan(current, from, overwrite)
+    if (plan.targetLanguages.length === 0) {
+      setTranslateState({ kind: 'confirm' })
+      return
+    }
+    try {
+      const result = await translate.mutateAsync(plan)
+      setValues((latest) => applyTranslations(latest, result.translations, overwrite))
+      setTranslateState({ kind: 'done', languages: plan.targetLanguages })
+    } catch (error) {
+      setTranslateState({ kind: 'error', message: translationError(error) })
+    }
+  }
+
   const unavailable =
     translationAvailability === 'notConfigured' || translationAvailability === 'noBackend'
 
-  const translateBar = (from: TranslationSource) =>
-    editable && translationAvailability !== 'loading' ? (
-      <TranslateBar
-        targets={CONTENT_LANGUAGES.filter((code) => code !== from)}
-        state={
-          unavailable
-            ? { kind: 'error', message: t(`admin.translate.${translationAvailability}`) }
-            : translateState
-        }
-        disabled={unavailable}
-        busy={translate.isPending}
-        onTranslate={(overwrite) => void runTranslation(from, overwrite)}
-        onCancel={() => setTranslateState({ kind: 'idle' })}
-      />
-    ) : null
-
-  const selectTab = (next: string) => {
-    setTab(next)
+  const openOthers = () => {
+    setOthersOpen(true)
     setTranslateState({ kind: 'idle' })
+    // the admin opens the other languages to read the translation, so it should already be there
+    const from = mainSource(values)
+    if (
+      editable &&
+      translationAvailability === 'enabled' &&
+      hasTextToTranslate(values, from) &&
+      translationPlan(values, from, false).targetLanguages.length > 0
+    ) {
+      void runTranslation(values, false)
+    }
   }
 
-  // Fills empty fields of the other languages before save or submit, so the admin does not have
-  // to press "Translate" by hand. Returns the languages that got text, or null on failure.
+  // Fills empty fields of the other languages before save or submit, so the admin writes in one
+  // language only. Returns the languages that got text, or null on failure.
   const fillMissingLanguages = async (current: MaterialFormValues) => {
     const from = translationAvailability === 'enabled' ? bestTranslationSource(current) : null
     if (!from) return { values: current, languages: [] as ContentLanguage[] }
@@ -235,17 +243,16 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     }
   }
 
-  const languageNames = (codes: ContentLanguage[]) =>
-    codes.map((code) => t(`languages.${code}`)).join(', ')
-
   const persist = async (current: MaterialFormValues = values) => {
     const request = toSaveRequest(current)
-    if (request.translations.length === 0) {
+    if (request.translations.length === 0 && !request.originalTitle) {
       setNotice({ kind: 'error', text: t('admin.form.needTitle') })
       return null
     }
     try {
-      return await save.mutateAsync({ id: material?.id, body: request })
+      const saved = await save.mutateAsync({ id: materialId, body: request })
+      if (!materialId) setCreatedId(saved.id)
+      return saved
     } catch (error) {
       setNotice({ kind: 'error', text: (error as Error).message || t('admin.common.error') })
       return null
@@ -258,15 +265,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     if (!filled) return
     const saved = await persist(filled.values)
     if (!saved) return
-    setNotice({
-      kind: 'ok',
-      text:
-        filled.languages.length > 0
-          ? t('admin.translate.savedWithTranslation', {
-              languages: languageNames(filled.languages),
-            })
-          : t('admin.form.saved'),
-    })
+    setNotice({ kind: 'ok', text: t('admin.form.saved') })
     if (!material)
       navigate(adminPaths.editMaterial(saved.id), { replace: true, state: location.state })
     // the superadmin edits someone else's material on the way to publishing it
@@ -277,35 +276,26 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   const missingLabels = (keys: string[]) =>
     keys
       .map((key) => {
-        if (key.startsWith('version.')) {
-          const code = key.slice(8) as ContentLanguage
-          const empty = TRANSLATION_FIELDS.filter(
-            (field) => !values.translations[code][field].trim(),
-          )
-          const version = t('admin.form.version', { language: t(`languages.${code}`) })
-          return `${version} (${empty.map((field) => t(`admin.form.${FIELD_LABELS[field]}`)).join(', ')})`
+        if (key === 'title') return t('admin.form.title')
+        if (key.startsWith('title.')) {
+          return t('admin.form.titleIn', { language: t(`languages.${key.slice(6)}`) })
         }
-        return t(`admin.form.${key === 'original' ? 'original' : key}`)
+        return t(`admin.form.${key}`)
       })
       .join(', ')
 
+  // The superadmin checks the translation, so the admin sends right away
   const handleSubmit = async () => {
     setNotice(null)
     const hasPrimary = files.some((file) => file.fileRole === 'PRIMARY')
-    const filled = await fillMissingLanguages(values)
-    if (!filled) return
-    if (filled.languages.length > 0) {
-      // the admin reads the machine translation before it goes to the superadmin
-      await persist(filled.values)
-      setNotice({
-        kind: 'ok',
-        text: t('admin.translate.reviewBeforeSubmit', {
-          languages: languageNames(filled.languages),
-        }),
-      })
+    const early = missingForSubmit(values, hasPrimary).filter((key) => !key.startsWith('title.'))
+    if (early.length > 0) {
+      setNotice({ kind: 'error', text: t('admin.form.missing', { fields: missingLabels(early) }) })
       return
     }
-    const missing = missingForSubmit(values, hasPrimary)
+    const filled = await fillMissingLanguages(values)
+    if (!filled) return
+    const missing = missingForSubmit(filled.values, hasPrimary)
     if (missing.length > 0) {
       setNotice({
         kind: 'error',
@@ -313,7 +303,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
       })
       return
     }
-    const saved = await persist()
+    const saved = await persist(filled.values)
     if (!saved) return
     try {
       await action.mutateAsync({ type: 'submit', id: saved.id })
@@ -323,26 +313,32 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     }
   }
 
-  const originalLanguageOptions = (originalLanguages ?? []).map((item) => ({
-    code: item.code,
-    name: pickName(item.names, language, item.code),
-  }))
+  const ensureMaterial = async (firstFile: File) => {
+    let current = values
+    if (!hasTitle(mainTexts)) {
+      current = setText(values, main, 'title', titleFromFileName(firstFile.name))
+      setValues(current)
+    }
+    setNotice(null)
+    const saved = await persist(current)
+    if (!saved) return null
+    setNotice({ kind: 'ok', text: t('admin.files.draftCreated') })
+    return saved.id
+  }
 
-  const cards = [
-    ...CONTENT_LANGUAGES.map((code) => ({
-      key: code,
-      label: t(`languages.${code}`),
-      complete: isTranslationComplete(values.translations[code]),
-    })),
-    {
-      key: 'original',
-      label: t('admin.form.original'),
-      complete: isOriginalComplete(values),
-      note: isMainLanguage(values.originalLanguageCode)
-        ? t('admin.form.originalNotNeeded')
-        : undefined,
-    },
-  ]
+  const check = editable
+    ? checkLanguage(`${mainTexts.title} ${mainTexts.description}`, values.originalLanguageCode)
+    : ({ ok: true } as const)
+  const suggestion =
+    !check.ok && check.suggestion && languageOptions.includes(check.suggestion)
+      ? check.suggestion
+      : null
+
+  const cards = otherLanguages.map((code) => ({
+    key: code,
+    label: t(`languages.${code}`),
+    complete: hasTitle(values.translations[code]),
+  }))
 
   return (
     <>
@@ -370,61 +366,109 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
         <RemarksPanel material={material} editable={false} />
       )}
 
-      <VersionCards cards={cards} current={tab} onSelect={selectTab} />
-
       <div className={styles.sections}>
-        {tab === 'original' ? (
-          <Panel tone="warm" title={t('admin.form.original')}>
-            <div className={styles.grid}>
-              <Field label={t('admin.form.originalLanguage')}>
-                {(fieldId) => (
-                  <Select
-                    id={fieldId}
-                    value={values.originalLanguageCode}
-                    onChange={(event) => set('originalLanguageCode', event.target.value)}
-                    disabled={!editable}
+        <Panel tone="warm" title={t('admin.form.stepText')}>
+          <div className={styles.stack}>
+            <Field label={t('admin.form.fillLanguage')} hint={t('admin.form.fillLanguageHint')}>
+              {(fieldId) => (
+                <Select
+                  id={fieldId}
+                  value={values.originalLanguageCode}
+                  onChange={(event) => setValues(changeLanguage(values, event.target.value))}
+                  disabled={!editable}
+                  className={styles.languageSelect}
+                >
+                  {languageOptions.map((code) => (
+                    <option key={code} value={code}>
+                      {languageName(code)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+
+            <TextFields key={main} lang={values.originalLanguageCode} bind={bindText(main)} />
+
+            {!check.ok && (
+              <div className={styles.warning} role="status">
+                <p>
+                  {suggestion
+                    ? t('admin.form.languageMismatch', {
+                        found: languageName(suggestion),
+                        chosen: languageName(values.originalLanguageCode),
+                      })
+                    : t('admin.form.languageMismatchUnknown', {
+                        chosen: languageName(values.originalLanguageCode),
+                      })}
+                </p>
+                {suggestion && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => setValues(changeLanguage(values, suggestion))}
                   >
-                    {originalLanguageOptions.map((item) => (
-                      <option key={item.code} value={item.code}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </Select>
+                    {t('admin.form.switchLanguage', { language: languageName(suggestion) })}
+                  </Button>
                 )}
-              </Field>
-            </div>
-            {isMainLanguage(values.originalLanguageCode) ? (
-              <p className={styles.muted}>
-                {t('admin.form.originalMain', {
-                  language: t(`languages.${values.originalLanguageCode}`),
-                })}
-              </p>
-            ) : (
-              <div className={cx(styles.stack, styles.spaced)}>
-                {translateBar('original')}
-                <Field label={t('admin.form.title')}>
-                  {(fieldId) => <TextInput id={fieldId} {...bind('originalTitle')} />}
-                </Field>
-                <Field label={t('admin.form.description')}>
-                  {(fieldId) => <TextArea id={fieldId} rows={6} {...bind('originalDescription')} />}
-                </Field>
               </div>
             )}
-            <p className={styles.footnote}>{t('admin.form.requestLanguage')}</p>
-          </Panel>
-        ) : (
-          <TranslationPanel
-            code={tab as (typeof CONTENT_LANGUAGES)[number]}
-            values={values.translations[tab as (typeof CONTENT_LANGUAGES)[number]]}
-            onChange={setTranslation}
-            disabled={!editable}
-            toolbar={translateBar(tab as (typeof CONTENT_LANGUAGES)[number])}
-          />
-        )}
 
-        <Panel tone="warm" title={t('admin.form.general')}>
-          <div className={styles.grid}>
-            <Field label={t('admin.form.country')}>
+            <p className={styles.footnote}>{t('admin.form.autoTranslateNote')}</p>
+
+            {othersOpen ? (
+              <div className={styles.others}>
+                <div className={styles.othersHead}>
+                  <h3>{t('admin.form.otherLanguages')}</h3>
+                  <Button variant="ghost" onClick={() => setOthersOpen(false)}>
+                    {t('admin.form.hideOtherLanguages')}
+                  </Button>
+                </div>
+                {editable && translationAvailability !== 'loading' && (
+                  <TranslateBar
+                    targets={otherLanguages}
+                    hint={t('admin.form.otherLanguagesHint')}
+                    state={
+                      unavailable
+                        ? {
+                            kind: 'error',
+                            message: t(`admin.translate.${translationAvailability}`),
+                          }
+                        : translateState
+                    }
+                    disabled={unavailable}
+                    busy={translate.isPending}
+                    onTranslate={(overwrite) => void runTranslation(values, overwrite)}
+                    onCancel={() => setTranslateState({ kind: 'idle' })}
+                  />
+                )}
+                <VersionCards
+                  cards={cards}
+                  current={currentTab}
+                  onSelect={(key) => setTab(key as ContentLanguage)}
+                />
+                <TextFields key={currentTab} lang={currentTab} bind={bindText(currentTab)} />
+              </div>
+            ) : (
+              <div>
+                <Button variant="secondary" onClick={openOthers}>
+                  {t('admin.form.showOtherLanguages')}
+                </Button>
+              </div>
+            )}
+          </div>
+        </Panel>
+
+        <Panel tone="warm" title={t('admin.form.stepTheme')}>
+          <div className={styles.stack}>
+            <div>
+              <p className={styles.legend}>{t('admin.form.categories')} *</p>
+              <CategoryPicker
+                categories={categories ?? []}
+                value={values.categoryIds}
+                disabled={!editable}
+                onChange={(ids) => set('categoryIds', ids)}
+              />
+            </div>
+            <Field label={`${t('admin.form.country')} *`}>
               {(fieldId) => (
                 <Select
                   id={fieldId}
@@ -441,61 +485,72 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
                 </Select>
               )}
             </Field>
+          </div>
+          <More
+            title={t('admin.form.moreGeneral')}
+            initiallyOpen={Boolean(
+              values.yearOrPeriod ||
+              values.placeLatitude != null ||
+              values.accessType !== 'OPEN_ACCESS',
+            )}
+          >
             <Field label={t('admin.form.period')} hint={t('admin.form.periodHint')}>
-              {(fieldId) => <TextInput id={fieldId} {...bind('yearOrPeriod')} />}
+              {(fieldId) => (
+                <TextInput
+                  id={fieldId}
+                  value={values.yearOrPeriod}
+                  onChange={(event) => set('yearOrPeriod', event.target.value)}
+                  disabled={!editable}
+                />
+              )}
             </Field>
-          </div>
-          <div className={styles.block}>
-            <p className={styles.legend}>{t('admin.place.label')}</p>
-            <PlacePicker
-              value={
-                values.placeLatitude != null && values.placeLongitude != null
-                  ? { lat: values.placeLatitude, lng: values.placeLongitude }
-                  : null
-              }
-              disabled={!editable}
-              onChange={setPlace}
-            />
-          </div>
-          <div className={styles.block}>
-            <p className={styles.legend}>{t('admin.form.categories')}</p>
-            <CategoryPicker
-              categories={categories ?? []}
-              value={values.categoryIds}
-              disabled={!editable}
-              onChange={(ids) => set('categoryIds', ids)}
-            />
-          </div>
+            <div>
+              <p className={styles.legend}>{t('admin.place.label')}</p>
+              <PlacePicker
+                value={
+                  values.placeLatitude != null && values.placeLongitude != null
+                    ? { lat: values.placeLatitude, lng: values.placeLongitude }
+                    : null
+                }
+                disabled={!editable}
+                onChange={setPlace}
+              />
+            </div>
+            <fieldset className={styles.access} disabled={!editable}>
+              <legend>{t('admin.form.access')}</legend>
+              {(['OPEN_ACCESS', 'READ_ONLY'] as AccessType[]).map((access) => (
+                <label key={access} className={styles.radio}>
+                  <input
+                    type="radio"
+                    name="access"
+                    checked={values.accessType === access}
+                    onChange={() => set('accessType', access)}
+                  />
+                  <strong>
+                    {access === 'OPEN_ACCESS'
+                      ? t('admin.form.openAccess')
+                      : t('admin.form.readOnly')}
+                  </strong>
+                </label>
+              ))}
+            </fieldset>
+          </More>
         </Panel>
 
-        <Panel tone="warm" title={t('admin.form.files')}>
-          {material ? (
-            <FilesSection
-              materialId={material.id}
-              files={files}
-              typeCode={material.materialTypeCode}
-              disabled={!editable}
-            />
-          ) : (
-            <p className={styles.muted}>{t('admin.form.filesSaveFirst')}</p>
-          )}
-          <fieldset className={styles.access} disabled={!editable}>
-            <legend>{t('admin.form.access')}</legend>
-            {(['OPEN_ACCESS', 'READ_ONLY'] as AccessType[]).map((access) => (
-              <label key={access} className={styles.radio}>
-                <input
-                  type="radio"
-                  name="access"
-                  checked={values.accessType === access}
-                  onChange={() => set('accessType', access)}
-                />
-                <strong>
-                  {access === 'OPEN_ACCESS' ? t('admin.form.openAccess') : t('admin.form.readOnly')}
-                </strong>
-              </label>
-            ))}
-          </fieldset>
+        <Panel
+          tone="warm"
+          title={t('admin.form.stepFiles')}
+          description={t('admin.form.stepFilesHint')}
+        >
+          <FilesSection
+            materialId={materialId}
+            files={files}
+            typeCode={typeCode}
+            disabled={!editable}
+            ensureMaterial={ensureMaterial}
+          />
         </Panel>
+        <p className={styles.footnote}>{t('admin.form.requiredNote')}</p>
       </div>
 
       {editable && (
@@ -520,8 +575,8 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
                 <Button variant="secondary" disabled={busy} onClick={() => void handleSave()}>
                   {t('admin.form.saveDraft')}
                 </Button>
-                <Button disabled={busy || !material} onClick={() => void handleSubmit()}>
-                  {t('admin.form.submit')}
+                <Button disabled={busy} onClick={() => void handleSubmit()}>
+                  {translate.isPending ? t('admin.form.translating') : t('admin.form.submit')}
                 </Button>
               </>
             )}
@@ -532,97 +587,75 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   )
 }
 
-interface TranslationPanelProps {
-  code: (typeof CONTENT_LANGUAGES)[number]
-  values: TranslationValues
-  disabled: boolean
-  toolbar?: ReactNode
-  onChange: (
-    code: (typeof CONTENT_LANGUAGES)[number],
-    field: keyof TranslationValues,
-  ) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
+interface TextFieldsProps {
+  lang: string
+  bind: (field: TextField) => {
+    value: string
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
+    disabled: boolean
+  }
 }
 
-function TranslationPanel({ code, values, disabled, toolbar, onChange }: TranslationPanelProps) {
+function TextFields({ lang, bind }: TextFieldsProps) {
   const { t } = useTranslation()
+  const optional: TranslationValues = {
+    title: '',
+    description: '',
+    keywords: bind('keywords').value,
+    authorName: bind('authorName').value,
+    placeOfOrigin: bind('placeOfOrigin').value,
+    source: bind('source').value,
+    rightsHolder: bind('rightsHolder').value,
+  }
   return (
-    <Panel tone="warm" title={t('admin.form.version', { language: t(`languages.${code}`) })}>
-      {toolbar}
-      <div className={styles.stack} lang={code}>
-        <Field label={t('admin.form.title')}>
-          {(id) => (
-            <TextInput
-              id={id}
-              value={values.title}
-              onChange={onChange(code, 'title')}
-              disabled={disabled}
-            />
-          )}
-        </Field>
-        <Field label={t('admin.form.description')}>
-          {(id) => (
-            <TextArea
-              id={id}
-              rows={6}
-              value={values.description}
-              onChange={onChange(code, 'description')}
-              disabled={disabled}
-            />
-          )}
-        </Field>
-        <Field label={t('admin.form.keywords')} hint={t('admin.form.keywordsHint')}>
-          {(id) => (
-            <TextInput
-              id={id}
-              value={values.keywords}
-              onChange={onChange(code, 'keywords')}
-              disabled={disabled}
-            />
-          )}
-        </Field>
+    <div className={styles.stack} lang={lang}>
+      <Field label={`${t('admin.form.title')} *`}>
+        {(id) => <TextInput id={id} {...bind('title')} />}
+      </Field>
+      <Field label={t('admin.form.description')}>
+        {(id) => <TextArea id={id} rows={6} {...bind('description')} />}
+      </Field>
+      <More title={t('admin.form.moreText')} initiallyOpen={hasOptionalText(optional)}>
         <div className={styles.grid}>
           <Field label={t('admin.form.author')}>
-            {(id) => (
-              <TextInput
-                id={id}
-                value={values.authorName}
-                onChange={onChange(code, 'authorName')}
-                disabled={disabled}
-              />
-            )}
+            {(id) => <TextInput id={id} {...bind('authorName')} />}
           </Field>
           <Field label={t('admin.form.place')}>
-            {(id) => (
-              <TextInput
-                id={id}
-                value={values.placeOfOrigin}
-                onChange={onChange(code, 'placeOfOrigin')}
-                disabled={disabled}
-              />
-            )}
+            {(id) => <TextInput id={id} {...bind('placeOfOrigin')} />}
           </Field>
           <Field label={t('admin.form.source')}>
-            {(id) => (
-              <TextInput
-                id={id}
-                value={values.source}
-                onChange={onChange(code, 'source')}
-                disabled={disabled}
-              />
-            )}
+            {(id) => <TextInput id={id} {...bind('source')} />}
           </Field>
           <Field label={t('admin.form.rightsHolder')}>
-            {(id) => (
-              <TextInput
-                id={id}
-                value={values.rightsHolder}
-                onChange={onChange(code, 'rightsHolder')}
-                disabled={disabled}
-              />
-            )}
+            {(id) => <TextInput id={id} {...bind('rightsHolder')} />}
           </Field>
         </div>
-      </div>
-    </Panel>
+        <Field label={t('admin.form.keywords')} hint={t('admin.form.keywordsHint')}>
+          {(id) => <TextInput id={id} {...bind('keywords')} />}
+        </Field>
+      </More>
+    </div>
+  )
+}
+
+function More({
+  title,
+  initiallyOpen,
+  children,
+}: {
+  title: string
+  initiallyOpen: boolean
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(initiallyOpen)
+  return (
+    <details
+      className={styles.more}
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>{title}</summary>
+      <div className={styles.stack}>{children}</div>
+    </details>
   )
 }

@@ -1,133 +1,225 @@
-import { useRef } from 'react'
+import { useRef, useState, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMaterialFiles } from '@/features/admin-materials/queries'
+import { useQueryClient } from '@tanstack/react-query'
+import * as api from '@/features/admin-materials/api'
+import { adminMaterialKeys } from '@/features/admin-materials/queries'
 import type { FileRole, MaterialFile, MaterialTypeCode } from '@/features/materials/types'
+import { cx } from '@/shared/lib/cx'
 import { formatFileSize } from '@/shared/lib/format'
 import { Button, Icon } from '@/shared/ui'
 import styles from './FilesSection.module.css'
 
 interface FilesSectionProps {
-  materialId: string
+  materialId?: string
   files: MaterialFile[]
   typeCode: MaterialTypeCode | null
   disabled?: boolean
+  // a new material has no id yet: the form saves a draft before the first upload
+  ensureMaterial: (firstFile: File) => Promise<string | null>
 }
 
-export function FilesSection({ materialId, files, typeCode, disabled }: FilesSectionProps) {
+interface UploadState {
+  index: number
+  total: number
+  name: string
+  progress: number
+}
+
+const ACCEPT = '.pdf,.jpg,.jpeg,.png,audio/*,video/*'
+const ROLE_ORDER: Record<FileRole, number> = { PRIMARY: 0, COVER: 1, SUPPLEMENTARY: 2 }
+
+const isImage = (file: MaterialFile) => file.contentType.startsWith('image/')
+
+export function FilesSection({
+  materialId,
+  files,
+  typeCode,
+  disabled,
+  ensureMaterial,
+}: FilesSectionProps) {
   const { t } = useTranslation()
-  const { upload, remove, progress } = useMaterialFiles(materialId)
+  const queryClient = useQueryClient()
+  const input = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = useState<UploadState | null>(null)
+  const [busyFile, setBusyFile] = useState<string | null>(null)
+  const [errors, setErrors] = useState<string[]>([])
+  const [dragging, setDragging] = useState(false)
+
+  const refresh = (id: string) =>
+    queryClient.invalidateQueries({ queryKey: adminMaterialKeys.detail(id) })
+
+  const uploadAll = async (selected: File[]) => {
+    if (selected.length === 0 || uploading) return
+    setErrors([])
+    const id = materialId ?? (await ensureMaterial(selected[0]))
+    if (!id) return
+
+    let hasPrimary = files.some((file) => file.fileRole === 'PRIMARY')
+    const failed: string[] = []
+    for (const [index, file] of selected.entries()) {
+      setUploading({ index, total: selected.length, name: file.name, progress: 0 })
+      try {
+        await api.uploadMaterialFile(id, file, hasPrimary ? 'SUPPLEMENTARY' : 'PRIMARY', (share) =>
+          setUploading((state) => state && { ...state, progress: share }),
+        )
+        hasPrimary = true
+      } catch (error) {
+        failed.push(`${file.name}: ${(error as Error).message || t('admin.common.error')}`)
+      }
+    }
+    setUploading(null)
+    setErrors(failed)
+    await refresh(id)
+  }
+
+  const run = async (fileId: string, action: (id: string) => Promise<unknown>) => {
+    if (!materialId) return
+    setErrors([])
+    setBusyFile(fileId)
+    try {
+      await action(materialId)
+    } catch (error) {
+      setErrors([(error as Error).message || t('admin.common.error')])
+    } finally {
+      setBusyFile(null)
+      await refresh(materialId)
+    }
+  }
+
+  const onDrop = (event: DragEvent) => {
+    event.preventDefault()
+    setDragging(false)
+    if (!disabled) void uploadAll(Array.from(event.dataTransfer.files))
+  }
+
+  const sorted = [...files].sort(
+    (a, b) =>
+      ROLE_ORDER[a.fileRole] - ROLE_ORDER[b.fileRole] || a.createdAt.localeCompare(b.createdAt),
+  )
 
   return (
     <div className={styles.files}>
-      <FileSlot
-        title={t('admin.form.mainFile')}
-        hint={
-          typeCode
-            ? t('admin.form.detectedType', { type: t(`materialTypes.${typeCode}`) })
-            : t('admin.form.mainFileHint')
-        }
-        accept=".pdf,.jpg,.jpeg,.png,audio/*,video/*"
-        file={files.find((file) => file.fileRole === 'PRIMARY')}
-        role="PRIMARY"
-        disabled={disabled}
-        busy={upload.isPending && upload.variables?.role === 'PRIMARY'}
-        progress={progress}
-        onUpload={(file) => upload.mutate({ file, role: 'PRIMARY' })}
-        onRemove={(id) => remove.mutate(id)}
-      />
-      <FileSlot
-        title={t('admin.form.cover')}
-        hint={t('admin.form.coverHint')}
-        accept=".jpg,.jpeg,.png"
-        file={files.find((file) => file.fileRole === 'COVER')}
-        role="COVER"
-        disabled={disabled}
-        busy={upload.isPending && upload.variables?.role === 'COVER'}
-        progress={progress}
-        onUpload={(file) => upload.mutate({ file, role: 'COVER' })}
-        onRemove={(id) => remove.mutate(id)}
-      />
-      {(upload.isError || remove.isError) && (
-        <p className={styles.error} role="alert">
-          {(upload.error ?? remove.error)?.message ?? t('admin.common.error')}
-        </p>
-      )}
-    </div>
-  )
-}
-
-interface FileSlotProps {
-  title: string
-  hint: string
-  accept: string
-  role: FileRole
-  file: MaterialFile | undefined
-  disabled?: boolean
-  busy: boolean
-  progress: number
-  onUpload: (file: File) => void
-  onRemove: (id: string) => void
-}
-
-function FileSlot({
-  title,
-  hint,
-  accept,
-  file,
-  disabled,
-  busy,
-  progress,
-  onUpload,
-  onRemove,
-}: FileSlotProps) {
-  const { t } = useTranslation()
-  const input = useRef<HTMLInputElement>(null)
-
-  return (
-    <div className={styles.slot}>
-      <Icon name={file ? 'document' : 'download'} className={styles.icon} />
-      <div className={styles.info}>
-        <p className={styles.title}>{title}</p>
-        {file ? (
-          <p className={styles.name}>
-            {file.originalFileName}
-            {file.sizeBytes ? ` · ${formatFileSize(file.sizeBytes)}` : ''}
-          </p>
-        ) : (
-          <p className={styles.hint}>{hint}</p>
-        )}
-      </div>
       {!disabled && (
-        <div className={styles.buttons}>
+        <div
+          className={cx(styles.drop, dragging && styles.dragging)}
+          onDragOver={(event) => {
+            event.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+        >
+          <Icon name="download" size={32} className={styles.dropIcon} />
+          <p className={styles.dropTitle}>{t('admin.files.dropTitle')}</p>
+          <p className={styles.hint}>{t('admin.files.dropHint')}</p>
           <input
             ref={input}
             type="file"
-            accept={accept}
+            accept={ACCEPT}
+            multiple
             hidden
             onChange={(event) => {
-              const selected = event.target.files?.[0]
-              if (selected) onUpload(selected)
+              const selected = Array.from(event.target.files ?? [])
               event.target.value = ''
+              void uploadAll(selected)
             }}
           />
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            onClick={() => input.current?.click()}
-          >
-            {busy
-              ? `${t('admin.form.uploading')} ${Math.round(progress * 100)}%`
-              : file
-                ? t('admin.form.replace')
-                : t('admin.form.upload')}
+          <Button disabled={Boolean(uploading)} onClick={() => input.current?.click()}>
+            {t('admin.files.choose')}
           </Button>
-          {file && (
-            <Button variant="ghost" size="sm" onClick={() => onRemove(file.id)}>
-              {t('admin.form.remove')}
-            </Button>
+          {uploading && (
+            <div className={styles.progress} role="status">
+              <p>
+                {t('admin.files.uploading', {
+                  current: uploading.index + 1,
+                  total: uploading.total,
+                  name: uploading.name,
+                })}
+              </p>
+              <div className={styles.bar}>
+                <span style={{ width: `${Math.round(uploading.progress * 100)}%` }} />
+              </div>
+            </div>
           )}
         </div>
+      )}
+
+      {errors.length > 0 && (
+        <div className={styles.error} role="alert">
+          <p>{t('admin.files.failed')}</p>
+          <ul>
+            {errors.map((error) => (
+              <li key={error}>{error}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {sorted.length > 0 ? (
+        <ul className={styles.list}>
+          {sorted.map((file) => (
+            <li
+              key={file.id}
+              className={cx(styles.item, file.fileRole === 'PRIMARY' && styles.main)}
+            >
+              <Icon name={isImage(file) ? 'image' : 'document'} className={styles.icon} />
+              <div className={styles.info}>
+                <span className={cx(styles.role, styles[file.fileRole])}>
+                  {t(`admin.files.roles.${file.fileRole}`)}
+                  {file.fileRole === 'PRIMARY' && typeCode
+                    ? ` · ${t(`materialTypes.${typeCode}`)}`
+                    : ''}
+                </span>
+                <p className={styles.name}>
+                  {file.originalFileName}
+                  {file.sizeBytes ? ` · ${formatFileSize(file.sizeBytes)}` : ''}
+                </p>
+              </div>
+              <div className={styles.buttons}>
+                <Button
+                  variant="ghost"
+                  disabled={!materialId}
+                  onClick={() => materialId && void api.openAdminFile(materialId, file.id)}
+                >
+                  {t('admin.files.open')}
+                </Button>
+                {!disabled && file.fileRole !== 'PRIMARY' && (
+                  <Button
+                    variant="secondary"
+                    disabled={busyFile !== null}
+                    onClick={() =>
+                      void run(file.id, (id) => api.changeMaterialFileRole(id, file.id, 'PRIMARY'))
+                    }
+                  >
+                    {t('admin.files.makeMain')}
+                  </Button>
+                )}
+                {!disabled && file.fileRole === 'SUPPLEMENTARY' && isImage(file) && (
+                  <Button
+                    variant="secondary"
+                    disabled={busyFile !== null}
+                    onClick={() =>
+                      void run(file.id, (id) => api.changeMaterialFileRole(id, file.id, 'COVER'))
+                    }
+                  >
+                    {t('admin.files.makeCover')}
+                  </Button>
+                )}
+                {!disabled && (
+                  <Button
+                    variant="ghost"
+                    disabled={busyFile !== null}
+                    onClick={() => void run(file.id, (id) => api.deleteMaterialFile(id, file.id))}
+                  >
+                    {t('admin.files.remove')}
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        disabled && <p className={styles.hint}>{t('admin.files.none')}</p>
       )}
     </div>
   )

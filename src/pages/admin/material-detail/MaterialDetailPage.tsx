@@ -365,6 +365,11 @@ function Versions({ material }: { material: AdminMaterial }) {
           <dl className={styles.fields} lang={material.originalLanguageCode}>
             <Row label={t('admin.form.title')} value={material.originalTitle} />
             <Row label={t('admin.form.description')} value={material.originalDescription} long />
+            <Row label={t('admin.form.keywords')} value={material.originalKeywords} />
+            <Row label={t('admin.form.author')} value={material.originalAuthorName} />
+            <Row label={t('admin.form.place')} value={material.originalPlaceOfOrigin} />
+            <Row label={t('admin.form.source')} value={material.originalSource} />
+            <Row label={t('admin.form.rightsHolder')} value={material.originalRightsHolder} />
           </dl>
         </Panel>
       )}
@@ -391,7 +396,7 @@ function Details({ material }: { material: AdminMaterial }) {
     <Panel title={t('admin.detail.details')}>
       <dl className={styles.fields}>
         <Row
-          label={t('admin.form.mainFile')}
+          label={t('admin.detail.files')}
           value={
             material.files?.length ? (
               <span className={styles.fileList}>

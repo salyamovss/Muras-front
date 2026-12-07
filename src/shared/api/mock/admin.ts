@@ -770,10 +770,41 @@ export function handleAdminRequest(
     return ok()
   }
 
+  const typeOf = (file: MaterialFile) =>
+    TYPE_BY_MIME.find(([re]) => re.test(file.contentType))?.[1] ?? null
+  const promoteFirst = () => {
+    const next = material.files?.find((f) => f.fileRole === 'SUPPLEMENTARY')
+    if (next) next.fileRole = 'PRIMARY'
+    material.materialTypeCode = next ? typeOf(next) : null
+  }
+
   const fileMatch = rest.match(/^\/files\/([^/]+)$/)
   if (method === 'DELETE' && fileMatch) {
+    const removed = material.files?.find((f) => f.id === fileMatch[1])
     material.files = material.files?.filter((f) => f.id !== fileMatch[1])
+    if (removed?.fileRole === 'PRIMARY') promoteFirst()
     return ok()
+  }
+
+  const roleMatch = rest.match(/^\/files\/([^/]+)\/role$/)
+  if (method === 'PUT' && roleMatch) {
+    const file = material.files?.find((f) => f.id === roleMatch[1])
+    const role = query.role as FileRole
+    if (!file) return { handled: false }
+    if (role === 'COVER' && !file.contentType.startsWith('image/')) {
+      throw new ApiError(400, { code: 'IMAGE_TYPE_UNSUPPORTED', params: { formats: 'JPG, PNG' } })
+    }
+    const previous = file.fileRole
+    for (const other of material.files ?? []) {
+      if (other !== file && other.fileRole === role && role !== 'SUPPLEMENTARY') {
+        other.fileRole = 'SUPPLEMENTARY'
+      }
+    }
+    file.fileRole = role
+    if (role === 'PRIMARY') material.materialTypeCode = typeOf(file)
+    else if (previous === 'PRIMARY') promoteFirst()
+    material.files = [...(material.files ?? [])]
+    return ok(file)
   }
 
   return { handled: false }

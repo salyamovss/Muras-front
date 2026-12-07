@@ -16,11 +16,12 @@ export const TRANSLATION_FIELDS = [
 type TranslationField = (typeof TRANSLATION_FIELDS)[number]
 export type TranslationValues = Record<TranslationField, string>
 
+// The admin writes in one language: ky, ru, en or any original language. Text in ky/ru/en goes
+// to that translation, text in another language to `original`.
 export interface MaterialFormValues {
   translations: Record<ContentLanguage, TranslationValues>
   originalLanguageCode: string
-  originalTitle: string
-  originalDescription: string
+  original: TranslationValues
   countryId: string
   yearOrPeriod: string
   placeLatitude: number | null
@@ -39,12 +40,11 @@ const emptyTranslation = (): TranslationValues => ({
   rightsHolder: '',
 })
 
-export function emptyForm(countryId = ''): MaterialFormValues {
+export function emptyForm(countryId = '', languageCode = 'ky'): MaterialFormValues {
   return {
     translations: { ky: emptyTranslation(), ru: emptyTranslation(), en: emptyTranslation() },
-    originalLanguageCode: 'ky',
-    originalTitle: '',
-    originalDescription: '',
+    originalLanguageCode: languageCode,
+    original: emptyTranslation(),
     countryId,
     yearOrPeriod: '',
     placeLatitude: null,
@@ -70,8 +70,15 @@ export function formFromMaterial(material: AdminMaterial): MaterialFormValues {
   return {
     ...form,
     originalLanguageCode: material.originalLanguageCode,
-    originalTitle: material.originalTitle ?? '',
-    originalDescription: material.originalDescription ?? '',
+    original: {
+      title: material.originalTitle ?? '',
+      description: material.originalDescription ?? '',
+      keywords: material.originalKeywords ?? '',
+      authorName: material.originalAuthorName ?? '',
+      placeOfOrigin: material.originalPlaceOfOrigin ?? '',
+      source: material.originalSource ?? '',
+      rightsHolder: material.originalRightsHolder ?? '',
+    },
     yearOrPeriod: material.yearOrPeriod ?? '',
     placeLatitude: material.placeLatitude ?? null,
     placeLongitude: material.placeLongitude ?? null,
@@ -84,13 +91,57 @@ const orNull = (value: string) => value.trim() || null
 
 export const isMainLanguage = (code: string) => (CONTENT_LANGUAGES as string[]).includes(code)
 
+export type TranslationSource = ContentLanguage | 'original'
+
+// Where the text of the language the admin writes in is kept
+export const mainSource = (values: MaterialFormValues): TranslationSource =>
+  isMainLanguage(values.originalLanguageCode)
+    ? (values.originalLanguageCode as ContentLanguage)
+    : 'original'
+
+export const textsOf = (values: MaterialFormValues, source: TranslationSource) =>
+  source === 'original' ? values.original : values.translations[source]
+
+function withTexts(
+  values: MaterialFormValues,
+  source: TranslationSource,
+  texts: TranslationValues,
+): MaterialFormValues {
+  return source === 'original'
+    ? { ...values, original: texts }
+    : { ...values, translations: { ...values.translations, [source]: texts } }
+}
+
+export const setText = (
+  values: MaterialFormValues,
+  source: TranslationSource,
+  field: TranslationField,
+  text: string,
+) => withTexts(values, source, { ...textsOf(values, source), [field]: text })
+
+// The text stays on screen when the admin picks another language, so it moves with the choice
+export function changeLanguage(values: MaterialFormValues, code: string): MaterialFormValues {
+  const from = mainSource(values)
+  const next = { ...values, originalLanguageCode: code }
+  const to = mainSource(next)
+  if (from === to) return next
+  return withTexts(withTexts(next, to, textsOf(values, from)), from, emptyTranslation())
+}
+
 export function toSaveRequest(values: MaterialFormValues): MaterialSaveRequest {
-  const hasOriginal = !isMainLanguage(values.originalLanguageCode)
+  const original = isMainLanguage(values.originalLanguageCode)
+    ? emptyTranslation()
+    : values.original
   return {
     accessType: values.accessType,
     originalLanguageCode: values.originalLanguageCode,
-    originalTitle: hasOriginal ? orNull(values.originalTitle) : null,
-    originalDescription: hasOriginal ? orNull(values.originalDescription) : null,
+    originalTitle: orNull(original.title),
+    originalDescription: orNull(original.description),
+    originalKeywords: orNull(original.keywords),
+    originalAuthorName: orNull(original.authorName),
+    originalPlaceOfOrigin: orNull(original.placeOfOrigin),
+    originalSource: orNull(original.source),
+    originalRightsHolder: orNull(original.rightsHolder),
     countryId: values.countryId || null,
     yearOrPeriod: orNull(values.yearOrPeriod),
     placeLatitude: values.placeLatitude,
@@ -115,44 +166,41 @@ export function toSaveRequest(values: MaterialFormValues): MaterialSaveRequest {
   }
 }
 
-export function isTranslationComplete(values: TranslationValues) {
-  return TRANSLATION_FIELDS.every((field) => values[field].trim())
-}
+export const hasTitle = (values: TranslationValues) => Boolean(values.title.trim())
 
-export function isOriginalComplete(values: MaterialFormValues) {
-  return (
-    isMainLanguage(values.originalLanguageCode) ||
-    Boolean(values.originalTitle.trim() && values.originalDescription.trim())
-  )
-}
-
-// Mirrors the checks the backend runs on submit, so the admin sees all gaps at once
+// Mirrors the checks the backend runs on submit: titles, country, a theme and the main file
 export function missingForSubmit(values: MaterialFormValues, hasPrimaryFile: boolean) {
   const missing: string[] = []
+  const main = mainSource(values)
+  if (!hasTitle(textsOf(values, main))) missing.push('title')
   for (const code of CONTENT_LANGUAGES) {
-    if (!isTranslationComplete(values.translations[code])) missing.push(`version.${code}`)
+    if (code !== main && !hasTitle(values.translations[code])) missing.push(`title.${code}`)
   }
-  if (!isOriginalComplete(values)) missing.push('original')
-  if (!values.countryId) missing.push('country')
-  if (!values.yearOrPeriod.trim()) missing.push('period')
   if (values.categoryIds.length === 0) missing.push('categories')
+  if (!values.countryId) missing.push('country')
   if (!hasPrimaryFile) missing.push('mainFile')
   return missing
 }
 
-export type TranslationSource = ContentLanguage | 'original'
+export function hasOptionalText(values: TranslationValues) {
+  return TRANSLATION_FIELDS.some(
+    (field) => field !== 'title' && field !== 'description' && values[field].trim(),
+  )
+}
 
-const ORIGINAL_FIELDS = ['title', 'description'] as const
+export function titleFromFileName(name: string) {
+  return name
+    .replace(/\.[^.]+$/, '')
+    .replace(/[_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
 
 function sourceTexts(values: MaterialFormValues, from: TranslationSource) {
-  const texts: Partial<Record<TranslationField, string>> =
-    from === 'original'
-      ? { title: values.originalTitle, description: values.originalDescription }
-      : values.translations[from]
-  const fields = from === 'original' ? ORIGINAL_FIELDS : TRANSLATION_FIELDS
-  return fields
-    .filter((field) => texts[field]?.trim())
-    .map((field) => [field, texts[field]!.trim()] as const)
+  const texts = textsOf(values, from)
+  return TRANSLATION_FIELDS.filter((field) => texts[field].trim()).map(
+    (field) => [field, texts[field].trim()] as const,
+  )
 }
 
 export const hasTextToTranslate = (values: MaterialFormValues, from: TranslationSource) =>
@@ -197,9 +245,11 @@ export function applyTranslations(
   return { ...values, translations }
 }
 
-// The version to translate from when the admin did not pick one: the fullest ky/ru/en version,
-// or the original when only it is filled in
+// The language the admin writes in, or the fullest ky/ru/en version for older materials
+// that were filled in several languages by hand
 export function bestTranslationSource(values: MaterialFormValues): TranslationSource | null {
+  const main = mainSource(values)
+  if (hasTextToTranslate(values, main)) return main
   let best: ContentLanguage | null = null
   let bestCount = 0
   for (const code of CONTENT_LANGUAGES) {
@@ -209,9 +259,5 @@ export function bestTranslationSource(values: MaterialFormValues): TranslationSo
       bestCount = count
     }
   }
-  if (best) return best
-  if (!isMainLanguage(values.originalLanguageCode) && hasTextToTranslate(values, 'original')) {
-    return 'original'
-  }
-  return null
+  return best
 }
