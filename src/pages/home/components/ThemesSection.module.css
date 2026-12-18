@@ -13,6 +13,7 @@
   --next-step: 85px;
 
   position: relative;
+  isolation: isolate;
   height: calc(var(--card-height) + var(--space-6));
   touch-action: pan-y;
   user-select: none;

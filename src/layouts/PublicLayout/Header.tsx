@@ -61,9 +61,7 @@ export function Header() {
 
         <div className={styles.tools}>
           <HeaderSearch />
-          <div className={styles.desktopOnly}>
-            <LanguageSwitcher />
-          </div>
+          <LanguageSwitcher />
           <button
             type="button"
             className={cx(styles.iconButton, styles.menuButton)}
@@ -92,7 +90,6 @@ export function Header() {
               </NavLink>
             ))}
           </nav>
-          <LanguageSwitcher full />
         </Container>
       </div>
     </header>
