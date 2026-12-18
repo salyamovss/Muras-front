@@ -180,7 +180,7 @@
     position: fixed;
     inset: 0 0 0 auto;
     z-index: 31;
-    width: min(360px, 88vw);
+    width: min(300px, 75vw);
     max-width: none;
     padding: var(--space-5);
     overflow-y: auto;

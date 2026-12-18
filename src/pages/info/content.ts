@@ -44,7 +44,7 @@ export const contacts: ContactItem[] = [
 export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>> = {
   about: {
     ky: {
-      title: 'Долбоор жөнүндө',
+      title: 'Биз жөнүндө',
       lead: 'Мурас — Борбордук Азиянын маданий, тарыхый жана илимий мурасынын санариптик китепканасы.',
       sections: [
         {
@@ -63,7 +63,7 @@ export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>>
       ],
     },
     ru: {
-      title: 'О проекте',
+      title: 'О нас',
       lead: 'Мурас — цифровая библиотека культурного, исторического и научного наследия Центральной Азии.',
       sections: [
         {
@@ -82,7 +82,7 @@ export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>>
       ],
     },
     en: {
-      title: 'About the project',
+      title: 'About us',
       lead: 'Muras is a digital library of the cultural, historical and scientific heritage of Central Asia.',
       sections: [
         {
