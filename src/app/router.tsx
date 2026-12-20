@@ -96,6 +96,10 @@ export const router = createBrowserRouter([
         path: 'support-page',
         lazy: page(() => import('@/pages/admin/support-page/SupportPageSettings')),
       },
+      {
+        path: 'site-contacts',
+        lazy: page(() => import('@/pages/admin/site-contacts/SiteContactsPage')),
+      },
       { path: 'profile', lazy: page(() => import('@/pages/admin/profile/ProfilePage')) },
       {
         path: 'support-requests/:id',

@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { contacts } from '@/pages/info/content'
+import { useContactItems } from '@/features/site-contacts/queries'
 import { routes } from '@/shared/config/routes'
-import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { Container } from '@/shared/ui'
 import { Logo } from './Logo'
 import styles from './Footer.module.css'
@@ -11,7 +10,7 @@ const YEAR = new Date().getFullYear()
 
 export function Footer() {
   const { t } = useTranslation()
-  const language = useUiLanguage()
+  const contacts = useContactItems()
 
   return (
     <footer className={styles.footer}>
@@ -40,11 +39,11 @@ export function Footer() {
             <h2>{t('footer.contacts')}</h2>
             {contacts.map((item) =>
               item.href ? (
-                <a key={item.value} href={item.href} aria-label={item.label[language]}>
+                <a key={item.key} href={item.href} aria-label={item.label}>
                   {item.value}
                 </a>
               ) : (
-                <span key={item.value}>{item.value}</span>
+                <span key={item.key}>{item.value}</span>
               ),
             )}
             <Link to={routes.contacts}>{t('nav.contacts')}</Link>

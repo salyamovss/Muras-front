@@ -334,6 +334,12 @@ const TYPE_BY_MIME: [RegExp, MaterialTypeCode][] = [
 ]
 
 let supportEmail: string | null = null
+export const siteContacts = {
+  email: null as string | null,
+  phone: '+996 555 000 000' as string | null,
+  address: { ky: 'Бишкек ш.', ru: 'г. Бишкек', en: 'Bishkek' } as Record<string, string | null>,
+}
+export const currentSupportEmail = () => supportEmail
 
 const supportRequests: SupportRequest[] = [
   {
@@ -464,6 +470,16 @@ export function handleAdminRequest(
   if (path === '/api/v1/settings/support/qr') {
     requireUser()
     return ok({ qrVersion: null })
+  }
+
+  if (path === '/api/v1/settings/contacts') {
+    requireUser()
+    if (method === 'PUT') {
+      const next = body as typeof siteContacts
+      Object.assign(siteContacts, next)
+      supportEmail = next.email
+    }
+    return ok({ ...siteContacts, email: supportEmail })
   }
 
   if (path === '/api/v1/settings/support') {

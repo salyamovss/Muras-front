@@ -2,13 +2,15 @@ import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { routes } from '@/shared/config/routes'
 import { ButtonLink, Container, Ornament } from '@/shared/ui'
-import { contacts, infoPages, supportPage, type InfoPageKey } from './content'
+import { useContactItems } from '@/features/site-contacts/queries'
+import { infoPages, supportPage, type InfoPageKey } from './content'
 import { SupportForm } from './SupportForm'
 import styles from './InfoPage.module.css'
 
 export function InfoPage({ page }: { page: InfoPageKey }) {
   const language = useUiLanguage()
   const content = infoPages[page][language]
+  const contacts = useContactItems()
   useDocumentTitle(content.title)
 
   return (
@@ -27,11 +29,11 @@ export function InfoPage({ page }: { page: InfoPageKey }) {
       </header>
 
       <Container narrow className={styles.body}>
-        {page === 'contacts' && (
+        {page === 'contacts' && contacts.length > 0 && (
           <dl className={styles.contacts}>
             {contacts.map((item) => (
-              <div key={item.label.en} className={styles.contact}>
-                <dt>{item.label[language]}</dt>
+              <div key={item.key} className={styles.contact}>
+                <dt>{item.label}</dt>
                 <dd>{item.href ? <a href={item.href}>{item.value}</a> : item.value}</dd>
               </div>
             ))}

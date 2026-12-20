@@ -367,7 +367,8 @@
       "recommendations": "Recommended",
       "archive": "Archive",
       "supportPage": "Support the project",
-      "profile": "Profile"
+      "profile": "Profile",
+      "siteContacts": "Site contacts"
     },
     "roles": {
       "ADMIN": "Administrator",
@@ -1036,6 +1037,19 @@
       "coverRequired": "A cover is needed to submit the material for review.",
       "uploadCover": "Upload cover",
       "replaceCover": "Replace cover"
+    },
+    "siteContacts": {
+      "title": "Site contacts",
+      "lead": "These details are shown in the site footer and on the Contacts page. Changes appear on the site right after saving.",
+      "open": "Open the page on the site",
+      "email": "Email",
+      "emailHint": "Messages from the contact form on the site also go to this address.",
+      "phone": "Phone",
+      "address": "Address",
+      "translate": "Translate the address into empty languages",
+      "translated": "Done: translation added. Check it and press Save.",
+      "emptyHint": "An empty field is not shown on the site.",
+      "saved": "Saved"
     }
   },
   "author": {
@@ -1063,5 +1077,10 @@
     "all": "All",
     "emptyTitle": "No authors found",
     "emptyText": "Try another spelling of the name or pick a different letter."
+  },
+  "contacts": {
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address"
   }
 }
