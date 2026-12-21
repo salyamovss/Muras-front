@@ -5,16 +5,20 @@ import { routes } from '@/shared/config/routes'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Container } from '@/shared/ui'
-import { supportPage } from './content'
+import { useSitePage } from '@/features/site-pages/queries'
+import { resolveSupportPage } from './resolve'
 import styles from './SupportPage.module.css'
 
 export default function SupportPage() {
   const language = useUiLanguage()
-  const content = supportPage[language]
+  const texts = useSitePage('support')
+  const content = resolveSupportPage(language, texts.data?.[language])
   const { data } = useSupportPage()
-  useDocumentTitle(content.title)
+  useDocumentTitle(texts.isPending ? '' : content.title)
 
   const qrVersion = data?.qrVersion ?? null
+  if (texts.isPending)
+    return <article className={`${styles.page} ${styles.pending}`} aria-busy="true" />
 
   return (
     <article className={styles.page}>

@@ -84,3 +84,7 @@
     font-size: var(--text-3xl);
   }
 }
+
+.pending {
+  min-height: 70vh;
+}

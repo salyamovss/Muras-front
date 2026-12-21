@@ -1,7 +1,6 @@
 import type { UiLanguage } from '@/shared/i18n'
 
 // Draft texts. The project team replaces them with the final wording before launch.
-// Values in square brackets are placeholders for real contacts.
 
 export type InfoPageKey = 'about' | 'contacts' | 'terms'
 
@@ -15,31 +14,6 @@ export interface InfoPageContent {
   lead: string
   sections: InfoSection[]
 }
-
-export interface ContactItem {
-  label: Record<UiLanguage, string>
-  value: string
-  href?: string
-}
-
-// Адрес проекта: показывается в контактах, в подвале и в карточке «Стать партнёром»
-export const projectEmail = 'info@example.kg'
-
-export const contacts: ContactItem[] = [
-  {
-    label: { ky: 'Электрондук почта', ru: 'Электронная почта', en: 'Email' },
-    value: `[${projectEmail}]`,
-    href: `mailto:${projectEmail}`,
-  },
-  {
-    label: { ky: 'Телефон', ru: 'Телефон', en: 'Phone' },
-    value: '[+996 000 000 000]',
-  },
-  {
-    label: { ky: 'Дарек', ru: 'Адрес', en: 'Address' },
-    value: '[Бишкек, ...]',
-  },
-]
 
 export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>> = {
   about: {

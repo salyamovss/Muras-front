@@ -108,3 +108,7 @@
     text-align: center;
   }
 }
+
+.pending {
+  min-height: 70vh;
+}

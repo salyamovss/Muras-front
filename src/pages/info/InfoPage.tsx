@@ -2,14 +2,23 @@ import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { routes } from '@/shared/config/routes'
 import { ButtonLink, Container, Ornament } from '@/shared/ui'
-import { contacts, infoPages, supportPage, type InfoPageKey } from './content'
+import { useContactItems } from '@/features/site-contacts/queries'
+import { useSitePage } from '@/features/site-pages/queries'
+import { type InfoPageKey } from './content'
+import { resolveInfoPage, resolveSupportPage } from './resolve'
 import { SupportForm } from './SupportForm'
 import styles from './InfoPage.module.css'
 
 export function InfoPage({ page }: { page: InfoPageKey }) {
   const language = useUiLanguage()
-  const content = infoPages[page][language]
-  useDocumentTitle(content.title)
+  const texts = useSitePage(page)
+  const support = useSitePage('support', page === 'about')
+  const content = resolveInfoPage(page, language, texts.data?.[language])
+  const contacts = useContactItems()
+  useDocumentTitle(texts.isPending ? '' : content.title)
+
+  // the saved text replaces the default one, so the default is not flashed while loading
+  if (texts.isPending) return <article className={styles.pending} aria-busy="true" />
 
   return (
     <article>
@@ -20,18 +29,18 @@ export function InfoPage({ page }: { page: InfoPageKey }) {
           <p className={styles.lead}>{content.lead}</p>
           {page === 'about' && (
             <ButtonLink to={routes.support} className={styles.headerAction}>
-              {supportPage[language].title}
+              {resolveSupportPage(language, support.data?.[language]).title}
             </ButtonLink>
           )}
         </Container>
       </header>
 
       <Container narrow className={styles.body}>
-        {page === 'contacts' && (
+        {page === 'contacts' && contacts.length > 0 && (
           <dl className={styles.contacts}>
             {contacts.map((item) => (
-              <div key={item.label.en} className={styles.contact}>
-                <dt>{item.label[language]}</dt>
+              <div key={item.key} className={styles.contact}>
+                <dt>{item.label}</dt>
                 <dd>{item.href ? <a href={item.href}>{item.value}</a> : item.value}</dd>
               </div>
             ))}

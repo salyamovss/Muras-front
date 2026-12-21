@@ -27,7 +27,7 @@ export const adminPaths = {
   supportRequests: '/admin/support-requests',
   supportRequest: (id: string) => `/admin/support-requests/${id}`,
   notifications: '/admin/notifications',
-  supportPage: '/admin/support-page',
+  sitePages: '/admin/site-pages',
   profile: '/admin/profile',
 }
 
@@ -80,6 +80,6 @@ export const adminNav: Record<Role, AdminNavItem[]> = {
       label: 'admin.nav.messages',
       alsoActive: [adminPaths.messages],
     },
-    { to: adminPaths.supportPage, label: 'admin.nav.supportPage' },
+    { to: adminPaths.sitePages, label: 'admin.nav.sitePages' },
   ],
 }

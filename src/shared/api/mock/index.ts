@@ -1,6 +1,12 @@
 import type { PublicMaterial, SearchMatchField } from '@/features/materials/types'
 import { ApiError, type Query } from '../http'
-import { handleAdminRequest, publishedMaterials } from './admin'
+import {
+  currentSupportEmail,
+  handleAdminRequest,
+  publishedMaterials,
+  siteContacts,
+  sitePages,
+} from './admin'
 import {
   handleDictionaryRequest,
   publicCategories,
@@ -187,6 +193,15 @@ export async function handleMockRequest<T>(
 
   const dictionary = handleDictionaryRequest(method, path, query, body)
   if (dictionary.handled) return dictionary.data as T
+
+  const pageMatch = path.match(/^\/api\/v1\/public\/pages\/(\w+)$/)
+  if (method === 'GET' && pageMatch) {
+    return (sitePages[pageMatch[1]] ?? { ky: null, ru: null, en: null }) as T
+  }
+
+  if (method === 'GET' && path === '/api/v1/public/contacts') {
+    return { ...siteContacts, email: currentSupportEmail() } as T
+  }
 
   if (method === 'GET' && path === '/api/v1/public/support') {
     return { qrVersion: null } as T
