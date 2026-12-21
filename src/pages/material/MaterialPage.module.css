@@ -21,38 +21,23 @@
 }
 
 .top {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--grid-gap);
-  align-items: start;
+  --col: calc((100% - 11 * var(--grid-gap)) / 12);
+  display: flow-root;
   margin-top: var(--space-6);
 }
 
+/* floated so a long description wraps under the media instead of leaving a gap */
 .media {
-  grid-column: 1 / span 5;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  float: left;
+  width: calc(var(--col) * 5 + var(--grid-gap) * 4);
+  margin: 0 calc(var(--col) + var(--grid-gap) * 2) var(--space-6) 0;
 }
 
 .cover {
   aspect-ratio: 6 / 5;
 }
 
-.info {
-  grid-column: 7 / span 6;
-  display: flex;
-  flex-direction: column;
-}
-
-.eyebrow {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
 .title {
-  margin-top: var(--space-4);
   font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
   line-height: 1.12;
   color: var(--color-ink);
@@ -73,8 +58,12 @@
   color: var(--color-accent-strong);
 }
 
-.info > dl {
+.top > dl {
   margin-top: var(--space-6);
+}
+
+.skeletonInfo {
+  display: flow-root;
 }
 
 .skeletonGap {
@@ -83,6 +72,7 @@
 
 .actions {
   display: flex;
+  margin-top: var(--space-4);
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3) var(--space-4);
@@ -100,23 +90,22 @@
 }
 
 .note {
+  margin-top: var(--space-4);
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
 
 .description {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
   margin-top: var(--space-6);
 }
 
 .text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
   line-height: 1.7;
   color: var(--color-muted);
+}
+
+.text > p + p {
+  margin-top: var(--space-3);
 }
 
 .muted {
@@ -124,6 +113,8 @@
 }
 
 .original {
+  display: flow-root;
+  margin-top: var(--space-4);
   border-top: 1px solid var(--color-line);
   padding-top: var(--space-3);
   color: var(--color-muted);
@@ -179,15 +170,10 @@
 }
 
 @media (max-width: 960px) {
-  .top {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .media,
-  .info {
+  .media {
+    float: none;
     width: 100%;
+    margin: 0 0 var(--space-6);
   }
 }
 

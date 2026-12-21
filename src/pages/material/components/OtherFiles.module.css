@@ -19,12 +19,19 @@
 }
 
 .item {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3) var(--space-5);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--color-line);
+}
+
+.viewer {
+  margin-top: var(--space-4);
 }
 
 .icon {

@@ -70,7 +70,6 @@ export function MaterialDetails({
       ),
     ],
     [t('material.period'), material.yearOrPeriod],
-    [t('material.format'), t(`materialTypes.${material.materialTypeCode}`)],
   ]
 
   const extra: [string, ReactNode][] = [

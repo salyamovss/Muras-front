@@ -309,7 +309,6 @@
   "material": {
     "breadcrumbs": "Breadcrumbs",
     "details": "Details",
-    "format": "Format",
     "country": "Country",
     "period": "Year or period",
     "place": "Place of origin",
@@ -339,7 +338,13 @@
       "pages_one": "{{count}} page",
       "pages_other": "{{count}} pages"
     },
-    "otherFiles": "Other files"
+    "otherFiles": "Other files",
+    "viewer": {
+      "PDF": "Read",
+      "VIDEO": "Watch",
+      "AUDIO": "Listen",
+      "IMAGE": "View"
+    }
   },
   "countryPage": {
     "switch": "Other countries",

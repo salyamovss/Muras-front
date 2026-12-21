@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useUiLanguage } from '@/shared/i18n/useUiLanguage'
 import { cx } from '@/shared/lib/cx'
+import { formatKyDayMonth } from '@/shared/lib/format'
 import type { AdminNotification, NotificationType } from './types'
 import styles from './NotificationItem.module.css'
 
@@ -33,6 +34,7 @@ function useRelativeTime() {
     if (date.toDateString() === yesterday.toDateString()) {
       return t('admin.notifications.yesterday', { time })
     }
+    if (language === 'ky') return `${formatKyDayMonth(date)}, ${time}`
     return date.toLocaleString(LOCALES[language], {
       day: 'numeric',
       month: 'short',
