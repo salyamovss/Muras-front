@@ -176,7 +176,7 @@ export function FilesSection({
         >
           <Icon name="image" size={28} className={styles.dropIcon} />
           <div className={styles.info}>
-            <p className={styles.coverTitle}>{t('admin.files.coverTitle')} *</p>
+            <p className={styles.coverTitle}>{t('admin.files.coverTitle')}</p>
             <p className={styles.hint}>
               {cover
                 ? cover.originalFileName
