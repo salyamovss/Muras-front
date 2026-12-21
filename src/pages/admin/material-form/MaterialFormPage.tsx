@@ -522,7 +522,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
               {missing.has('categories') && <p className={styles.fieldError}>{required}</p>}
             </div>
             <div className={styles.grid}>
-              <Field label={`${t('admin.form.country')} *`} error={errorOf('country')}>
+              <Field label={t('admin.form.country')} error={errorOf('country')}>
                 {(fieldId) => (
                   <Select
                     id={fieldId}
@@ -541,7 +541,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
                 )}
               </Field>
               <Field
-                label={`${t('admin.form.period')} *`}
+                label={t('admin.form.period')}
                 hint={t('admin.form.periodHint')}
                 error={errorOf('period')}
               >
@@ -558,7 +558,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
             </div>
             <div className={styles.place}>
               <Field
-                label={`${t('admin.form.place')} *`}
+                label={t('admin.form.place')}
                 hint={t('admin.form.placeHint')}
                 error={errorOf('placeOfOrigin')}
               >
@@ -587,7 +587,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
               />
             </div>
             <fieldset className={styles.access} disabled={!editable}>
-              <legend>{t('admin.form.access')} *</legend>
+              <legend>{t('admin.form.access')}</legend>
               {(['OPEN_ACCESS', 'READ_ONLY'] as AccessType[]).map((access) => (
                 <label key={access} className={styles.radio}>
                   <input
@@ -673,7 +673,7 @@ interface TextFieldsProps {
 function TextFields({ lang, withPlace, errorOf, bind }: TextFieldsProps) {
   const { t } = useTranslation()
   const field = (name: TranslationField, label: string, hint?: string) => (
-    <Field label={`${label} *`} hint={hint} error={errorOf(name)}>
+    <Field label={label} hint={hint} error={errorOf(name)}>
       {(id) =>
         name === 'description' ? (
           <TextArea
