@@ -1,51 +1,36 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { useContactsSettings, useUpdateContactsSettings } from '@/features/site-contacts/queries'
 import type { SiteContacts } from '@/features/site-contacts/types'
 import { useTranslateTexts, useTranslationAvailability } from '@/features/translation/queries'
 import { ApiError } from '@/shared/api/http'
-import { routes } from '@/shared/config/routes'
 import { UI_LANGUAGES, type UiLanguage } from '@/shared/i18n'
-import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Button, ErrorState, Field, Panel, TextInput } from '@/shared/ui'
-import { AdminPageHeader } from '../AdminPageHeader'
-import styles from './SiteContactsPage.module.css'
+import styles from './SitePages.module.css'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // Откуда переводить адрес, если заполнено несколько языков
 const SOURCE_ORDER: UiLanguage[] = ['ru', 'ky', 'en']
 
-function SiteContactsPage() {
+export function ContactsForm() {
   const { t } = useTranslation()
-  useDocumentTitle(t('admin.siteContacts.title'))
   const settings = useContactsSettings()
 
   return (
-    <>
-      <AdminPageHeader
-        title={t('admin.siteContacts.title')}
-        lead={t('admin.siteContacts.lead')}
-        actions={
-          <a href={routes.contacts} target="_blank" rel="noreferrer">
-            {t('admin.siteContacts.open')}
-          </a>
-        }
-      />
-      <Panel>
-        {settings.isError ? (
-          <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
-        ) : settings.isPending ? (
-          <p className={styles.muted}>{t('admin.common.loading')}</p>
-        ) : (
-          <ContactsForm initial={settings.data} />
-        )}
-      </Panel>
-    </>
+    <Panel title={t('admin.siteContacts.contactsTitle')}>
+      <p className={styles.muted}>{t('admin.siteContacts.lead')}</p>
+      {settings.isError ? (
+        <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
+      ) : settings.isPending ? (
+        <p className={styles.muted}>{t('admin.common.loading')}</p>
+      ) : (
+        <ContactsFields initial={settings.data} />
+      )}
+    </Panel>
   )
 }
 
-function ContactsForm({ initial }: { initial: SiteContacts }) {
+function ContactsFields({ initial }: { initial: SiteContacts }) {
   const { t } = useTranslation()
   const update = useUpdateContactsSettings()
   const translate = useTranslateTexts()
@@ -183,8 +168,6 @@ function ContactsForm({ initial }: { initial: SiteContacts }) {
         {translateMessage && <p className={styles.muted}>{translateMessage}</p>}
       </fieldset>
 
-      <p className={styles.muted}>{t('admin.siteContacts.emptyHint')}</p>
-
       {update.isError && (
         <p className={styles.error} role="alert">
           {update.error.message}
@@ -199,8 +182,4 @@ function ContactsForm({ initial }: { initial: SiteContacts }) {
       </div>
     </form>
   )
-}
-
-export default function SiteContactsRoute() {
-  return <RequireAuth roles={['SUPERADMIN']}>{() => <SiteContactsPage />}</RequireAuth>
 }

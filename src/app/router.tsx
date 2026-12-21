@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { PublicLayout } from '@/layouts/PublicLayout/PublicLayout'
 import CatalogPage from '@/pages/catalog/CatalogPage'
 import AuthorPage from '@/pages/author/AuthorPage'
@@ -92,13 +92,10 @@ export const router = createBrowserRouter([
         path: 'support-requests',
         lazy: page(() => import('@/pages/admin/support/SupportRequestsPage')),
       },
+      { path: 'support-page', element: <Navigate to="/admin/site-pages?tab=support" replace /> },
       {
-        path: 'support-page',
-        lazy: page(() => import('@/pages/admin/support-page/SupportPageSettings')),
-      },
-      {
-        path: 'site-contacts',
-        lazy: page(() => import('@/pages/admin/site-contacts/SiteContactsPage')),
+        path: 'site-pages',
+        lazy: page(() => import('@/pages/admin/site-pages/SitePagesPage')),
       },
       { path: 'profile', lazy: page(() => import('@/pages/admin/profile/ProfilePage')) },
       {

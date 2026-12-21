@@ -340,6 +340,7 @@ export const siteContacts = {
   address: { ky: 'Бишкек ш.', ru: 'г. Бишкек', en: 'Bishkek' } as Record<string, string | null>,
 }
 export const currentSupportEmail = () => supportEmail
+export const sitePages: Record<string, Record<string, unknown>> = {}
 
 const supportRequests: SupportRequest[] = [
   {
@@ -470,6 +471,13 @@ export function handleAdminRequest(
   if (path === '/api/v1/settings/support/qr') {
     requireUser()
     return ok({ qrVersion: null })
+  }
+
+  const pageMatch = path.match(/^\/api\/v1\/settings\/pages\/(\w+)$/)
+  if (pageMatch && method === 'PUT') {
+    requireUser()
+    sitePages[pageMatch[1]] = body as Record<string, unknown>
+    return ok(sitePages[pageMatch[1]])
   }
 
   if (path === '/api/v1/settings/contacts') {

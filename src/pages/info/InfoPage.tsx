@@ -3,15 +3,22 @@ import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { routes } from '@/shared/config/routes'
 import { ButtonLink, Container, Ornament } from '@/shared/ui'
 import { useContactItems } from '@/features/site-contacts/queries'
-import { infoPages, supportPage, type InfoPageKey } from './content'
+import { useSitePage } from '@/features/site-pages/queries'
+import { type InfoPageKey } from './content'
+import { resolveInfoPage, resolveSupportPage } from './resolve'
 import { SupportForm } from './SupportForm'
 import styles from './InfoPage.module.css'
 
 export function InfoPage({ page }: { page: InfoPageKey }) {
   const language = useUiLanguage()
-  const content = infoPages[page][language]
+  const texts = useSitePage(page)
+  const support = useSitePage('support', page === 'about')
+  const content = resolveInfoPage(page, language, texts.data?.[language])
   const contacts = useContactItems()
-  useDocumentTitle(content.title)
+  useDocumentTitle(texts.isPending ? '' : content.title)
+
+  // the saved text replaces the default one, so the default is not flashed while loading
+  if (texts.isPending) return <article className={styles.pending} aria-busy="true" />
 
   return (
     <article>
@@ -22,7 +29,7 @@ export function InfoPage({ page }: { page: InfoPageKey }) {
           <p className={styles.lead}>{content.lead}</p>
           {page === 'about' && (
             <ButtonLink to={routes.support} className={styles.headerAction}>
-              {supportPage[language].title}
+              {resolveSupportPage(language, support.data?.[language]).title}
             </ButtonLink>
           )}
         </Container>

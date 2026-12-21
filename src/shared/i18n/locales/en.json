@@ -366,9 +366,8 @@
       "storage": "Storage",
       "recommendations": "Recommended",
       "archive": "Archive",
-      "supportPage": "Support the project",
       "profile": "Profile",
-      "siteContacts": "Site contacts"
+      "sitePages": "Site pages"
     },
     "roles": {
       "ADMIN": "Administrator",
@@ -990,11 +989,6 @@
       "notFound": "No name found, type it in by hand.",
       "done": "Done"
     },
-    "supportPage": {
-      "title": "\"Support the project\" page",
-      "lead": "The page shows the donation QR code. Visitors can write to us only on the Contacts page, and those enquiries arrive in the Messages section.",
-      "open": "Open the page on the site"
-    },
     "profile": {
       "title": "Profile",
       "data": "Personal details",
@@ -1039,8 +1033,7 @@
       "replaceCover": "Replace cover"
     },
     "siteContacts": {
-      "title": "Site contacts",
-      "lead": "These details are shown in the site footer and on the Contacts page. Changes appear on the site right after saving.",
+      "lead": "Shown in the site footer and on the Contacts page. An empty field is not shown on the site.",
       "open": "Open the page on the site",
       "email": "Email",
       "emailHint": "Messages from the contact form on the site also go to this address.",
@@ -1048,8 +1041,42 @@
       "address": "Address",
       "translate": "Translate the address into empty languages",
       "translated": "Done: translation added. Check it and press Save.",
-      "emptyHint": "An empty field is not shown on the site.",
-      "saved": "Saved"
+      "saved": "Saved",
+      "contactsTitle": "Contacts"
+    },
+    "sitePages": {
+      "pageTitle": "Site pages",
+      "pageLead": "Contacts and the texts of the information pages. Changes appear on the site right after saving.",
+      "tabs": {
+        "contacts": "Contacts",
+        "about": "About us",
+        "terms": "Terms of use",
+        "support": "Support the project"
+      },
+      "textTitle": "Page text",
+      "textLead": "Fill in the text in each language. Until the text is changed, the site shows the default text.",
+      "title": "Title",
+      "lead": "Introduction",
+      "sections": "Sections",
+      "sectionsHint": "An empty line in the text starts a new paragraph.",
+      "section": "Section {{number}}",
+      "sectionTitle": "Heading",
+      "sectionText": "Text",
+      "up": "Up",
+      "down": "Down",
+      "remove": "Remove section",
+      "add": "Add section",
+      "reset": "Restore default text",
+      "save": "Save all languages",
+      "blocks": {
+        "eyebrow": "Label above the title",
+        "digitizationTitle": "Digitization card: title",
+        "digitizationText": "Digitization card: text",
+        "qr": "QR code caption",
+        "partnerTitle": "Partnership card: title",
+        "partnerText": "Partnership card: text",
+        "partnerLink": "Partnership card: link text"
+      }
     }
   },
   "author": {
