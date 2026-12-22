@@ -7,7 +7,7 @@ import { AdminLanguageSwitcher } from '@/layouts/AdminLayout/AdminLanguageSwitch
 import { adminPaths } from '@/layouts/AdminLayout/adminNav'
 import { ApiError } from '@/shared/api/http'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
-import { Button, Field, TextInput, Medallion } from '@/shared/ui'
+import { BrandMark, Button, Field, TextInput, Medallion } from '@/shared/ui'
 import styles from './LoginPage.module.css'
 
 function errorText(error: unknown, t: TFunction) {
@@ -45,7 +45,9 @@ export default function LoginPage() {
       <Medallion className={styles.medallion} />
       <form className={styles.card} onSubmit={handleSubmit} noValidate>
         <div className={styles.top}>
-          <p className={styles.logo}>{t('admin.brand')}</p>
+          <div className={styles.logo} role="img" aria-label={t('admin.brand')}>
+            <BrandMark />
+          </div>
           <AdminLanguageSwitcher />
         </div>
         <h1 className={styles.title}>{t('admin.login.title')}</h1>

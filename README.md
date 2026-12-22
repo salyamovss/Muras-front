@@ -1,6 +1,6 @@
 # Мурас
 
-Web client for Muras, the digital library of Central Asian cultural, historical and scientific heritage.
+Web client for Aigine Heritage, the digital library of Central Asian cultural, historical and scientific heritage.
 The backend lives in [salyamovss/Muras](https://github.com/salyamovss/Muras).
 
 ## Stack
@@ -58,9 +58,9 @@ npm run build      # result in dist/
    `index.html` for client-side routes and proxies `/api`, `/auth` and `/users` to the backend on
    `127.0.0.1:8080`, with uploads up to 2 GB.
 3. Set the backend's allowed origins to the site address, e.g.
-   `CORS_ALLOWEDORIGINS=https://muras.kg`. Browsers send an `Origin` header with every POST, and
+   `CORS_ALLOWEDORIGINS=https://aigineheritage.org`. Browsers send an `Origin` header with every POST, and
    the backend rejects origins it doesn't know even on the same domain.
-4. For HTTPS, get a certificate with certbot (`sudo certbot --nginx -d muras.kg`).
+4. For HTTPS, get a certificate with certbot (`sudo certbot --nginx -d aigineheritage.org`).
 
 To release a new version, build again and copy `dist/` over the old one. Old asset files can be
 deleted, `index.html` is never cached so visitors get the new version on the next page load.

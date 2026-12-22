@@ -7,7 +7,7 @@ import { useLogout } from '@/features/auth/queries'
 import type { User } from '@/features/auth/types'
 import { routes } from '@/shared/config/routes'
 import { cx } from '@/shared/lib/cx'
-import { Icon } from '@/shared/ui'
+import { BrandMark, Icon } from '@/shared/ui'
 import { useStorageUsage } from '@/features/storage/queries'
 import { useNewSupportCount } from '@/features/support/queries'
 import { formatFileSize } from '@/shared/lib/format'
@@ -43,8 +43,8 @@ function AdminShell({ user }: { user: User }) {
   return (
     <div className={styles.shell}>
       <aside className={cx(styles.sidebar, menuOpen && styles.sidebarOpen)}>
-        <Link to={adminPaths.dashboard} className={styles.logo}>
-          {t('admin.brand')}
+        <Link to={adminPaths.dashboard} className={styles.logo} aria-label={t('admin.brand')}>
+          <BrandMark />
         </Link>
         <nav className={styles.nav} aria-label={t('admin.nav.menu')}>
           {items.map((item) => (

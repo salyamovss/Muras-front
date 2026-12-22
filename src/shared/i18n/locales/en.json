@@ -1,5 +1,5 @@
 {
-  "brand": "Muras",
+  "brand": "Aigine Heritage",
   "meta": {
     "description": "An open archive of the cultural, historical and scientific heritage of Central Asia"
   },
@@ -16,8 +16,7 @@
     "menu": "Menu",
     "close": "Close",
     "skipToContent": "Skip to content",
-    "language": "Interface language",
-    "tagline": "Digital library"
+    "language": "Interface language"
   },
   "languages": {
     "ky": "Кыргызча",
@@ -67,7 +66,7 @@
   },
   "home": {
     "title": "Culture and traditional knowledge of Central Asia",
-    "lead": "Muras brings together the cultural, historical and scientific heritage of Kyrgyzstan, Kazakhstan, Uzbekistan, Tajikistan and Turkmenistan. Every item is described in Kyrgyz, Russian and English.",
+    "lead": "Aigine Heritage brings together the cultural, historical and scientific heritage of Kyrgyzstan, Kazakhstan, Uzbekistan, Tajikistan and Turkmenistan. Every item is described in Kyrgyz, Russian and English.",
     "searchHint": "For example: “Manas”, “felt”, “Namangan”",
     "countriesTitle": "Countries",
     "latestTitle": "Recommended materials",
@@ -99,7 +98,7 @@
     "resources": "Resources",
     "information": "Information",
     "contacts": "Contacts",
-    "copyright": "© {{year}} Muras. All rights reserved."
+    "copyright": "© {{year}} Aigine Heritage. All rights reserved."
   },
   "errors": {
     "notFoundTitle": "This page doesn’t exist",
@@ -349,7 +348,7 @@
     "materials": "Items from this country"
   },
   "admin": {
-    "brand": "Muras",
+    "brand": "Aigine Heritage",
     "nav": {
       "dashboard": "Overview",
       "myMaterials": "My materials",
