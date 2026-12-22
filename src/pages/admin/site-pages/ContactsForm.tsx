@@ -108,7 +108,7 @@ function ContactsFields({ initial }: { initial: SiteContacts }) {
               type="email"
               value={email}
               maxLength={254}
-              placeholder="info@muras.kg"
+              placeholder="info@aigineheritage.org"
               onChange={(event) => {
                 setEmail(event.target.value)
                 changed()

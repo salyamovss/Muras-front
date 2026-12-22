@@ -1,34 +1,6 @@
 .logo {
   display: inline-flex;
-  align-items: center;
   flex-shrink: 0;
   color: inherit;
   text-decoration: none;
-}
-
-.name {
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.tagline {
-  margin-left: var(--space-3);
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--color-accent);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-@media (max-width: 520px) {
-  .tagline {
-    display: none;
-  }
 }
