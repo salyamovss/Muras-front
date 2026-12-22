@@ -1,27 +1,23 @@
 .image,
 .video {
+  display: block;
   width: 100%;
   border-radius: var(--radius-lg);
-  background: var(--color-ink);
-}
-
-.image,
-.video {
-  display: block;
-  max-height: 70vh;
   object-fit: contain;
 }
 
 .image {
+  max-height: 70vh;
   background: var(--color-sand);
 }
 
-.audio {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+.video {
+  aspect-ratio: 16 / 9;
+  max-height: 80vh;
+  background: var(--color-ink);
 }
 
 .audioPlayer {
+  display: block;
   width: 100%;
 }

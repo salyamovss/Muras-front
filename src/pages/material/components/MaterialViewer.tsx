@@ -1,48 +1,42 @@
 import { useTranslation } from 'react-i18next'
 import { publicFileUrl } from '@/features/materials/api'
-import type { PublicMaterial } from '@/features/materials/types'
-import { env } from '@/shared/config/env'
+import type { MaterialFile, MaterialTypeCode } from '@/features/materials/types'
 import { PdfViewer } from './PdfViewer'
 import styles from './MaterialViewer.module.css'
 
 interface MaterialViewerProps {
-  material: PublicMaterial
+  slug: string
+  file: MaterialFile
+  kind: MaterialTypeCode
   title: string
+  readOnly: boolean
 }
 
-export function MaterialViewer({ material, title }: MaterialViewerProps) {
+export function MaterialViewer({ slug, file, kind, title, readOnly }: MaterialViewerProps) {
   const { t } = useTranslation()
-  const file = env.useMocks ? undefined : material.files?.find((f) => f.fileRole === 'PRIMARY')
+  const src = publicFileUrl(slug, file.id)
 
-  if (!file) return null
-
-  const src = publicFileUrl(material.slug, file.id)
-
-  switch (material.materialTypeCode) {
+  switch (kind) {
     case 'IMAGE':
       return (
         <img
           src={src}
           alt={title}
           className={styles.image}
-          onContextMenu={
-            material.accessType === 'READ_ONLY' ? (e) => e.preventDefault() : undefined
-          }
+          onContextMenu={readOnly ? (e) => e.preventDefault() : undefined}
         />
       )
     case 'AUDIO':
       return (
-        <div className={styles.audio}>
-          <audio
-            controls
-            preload="metadata"
-            src={src}
-            className={styles.audioPlayer}
-            controlsList={material.accessType === 'READ_ONLY' ? 'nodownload' : undefined}
-          >
-            <a href={src}>{t('material.openFile')}</a>
-          </audio>
-        </div>
+        <audio
+          controls
+          preload="metadata"
+          src={src}
+          className={styles.audioPlayer}
+          controlsList={readOnly ? 'nodownload' : undefined}
+        >
+          {!readOnly && <a href={src}>{t('material.openFile')}</a>}
+        </audio>
       )
     case 'VIDEO':
       return (
@@ -51,9 +45,10 @@ export function MaterialViewer({ material, title }: MaterialViewerProps) {
           preload="metadata"
           src={src}
           className={styles.video}
-          controlsList={material.accessType === 'READ_ONLY' ? 'nodownload' : undefined}
+          controlsList={readOnly ? 'nodownload' : undefined}
+          onContextMenu={readOnly ? (e) => e.preventDefault() : undefined}
         >
-          <a href={src}>{t('material.openFile')}</a>
+          {!readOnly && <a href={src}>{t('material.openFile')}</a>}
         </video>
       )
     default:

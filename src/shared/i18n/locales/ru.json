@@ -312,7 +312,6 @@
   "material": {
     "breadcrumbs": "Навигация",
     "details": "Сведения",
-    "format": "Формат",
     "country": "Страна",
     "period": "Год или период",
     "place": "Место происхождения",
@@ -344,7 +343,13 @@
       "pages_many": "{{count}} страниц",
       "pages_other": "{{count}} страницы"
     },
-    "otherFiles": "Другие файлы"
+    "otherFiles": "Другие файлы",
+    "viewer": {
+      "PDF": "Читать",
+      "VIDEO": "Смотреть",
+      "AUDIO": "Слушать",
+      "IMAGE": "Смотреть"
+    }
   },
   "countryPage": {
     "switch": "Другие страны",

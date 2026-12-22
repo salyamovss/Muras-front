@@ -308,7 +308,6 @@
   "material": {
     "breadcrumbs": "Навигация",
     "details": "Маалымат",
-    "format": "Формат",
     "country": "Өлкө",
     "period": "Жылы же мезгили",
     "place": "Чыккан жери",
@@ -338,7 +337,13 @@
       "pages_one": "{{count}} бет",
       "pages_other": "{{count}} бет"
     },
-    "otherFiles": "Башка файлдар"
+    "otherFiles": "Башка файлдар",
+    "viewer": {
+      "PDF": "Окуу",
+      "VIDEO": "Көрүү",
+      "AUDIO": "Угуу",
+      "IMAGE": "Көрүү"
+    }
   },
   "countryPage": {
     "switch": "Башка өлкөлөр",

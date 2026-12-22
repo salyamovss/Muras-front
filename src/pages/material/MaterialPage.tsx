@@ -51,12 +51,44 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
   const primaryFile = env.useMocks
     ? undefined
     : material.files?.find((file) => file.fileRole === 'PRIMARY')
-  const canDownload = material.accessType === 'OPEN_ACCESS' && primaryFile
+  const type = material.materialTypeCode
+  const readOnly = material.accessType !== 'OPEN_ACCESS'
+  // a photo is the material itself; video, audio and documents get a cover on top and a large player below
+  const isPhoto = type === 'IMAGE'
 
-  // photo and video sit next to the description, a document needs the full width to be read
-  const viewerInMedia =
-    primaryFile && (material.materialTypeCode === 'IMAGE' || material.materialTypeCode === 'VIDEO')
-  const showViewer = primaryFile && material.materialTypeCode === 'PDF'
+  const viewer = primaryFile && (
+    <MaterialViewer
+      slug={material.slug}
+      file={primaryFile}
+      kind={type}
+      title={title}
+      readOnly={readOnly}
+    />
+  )
+
+  const actions =
+    primaryFile && !readOnly ? (
+      <div className={styles.actions}>
+        <ButtonAnchor
+          href={publicFileUrl(material.slug, primaryFile.id, true)}
+          variant="secondary"
+          icon={<Icon name="download" size={18} />}
+        >
+          {t('material.download')}
+        </ButtonAnchor>
+        {primaryFile.sizeBytes ? (
+          <span className={styles.fileInfo}>{formatFileSize(primaryFile.sizeBytes)}</span>
+        ) : null}
+        <a
+          href={publicFileUrl(material.slug, primaryFile.id)}
+          target="_blank"
+          rel="noreferrer"
+          className={styles.openLink}
+        >
+          {t('material.openFile')}
+        </a>
+      </div>
+    ) : null
 
   return (
     <article className={styles.page}>
@@ -64,99 +96,67 @@ function MaterialContent({ material }: { material: PublicMaterial }) {
         <nav aria-label={t('material.breadcrumbs')} className={styles.breadcrumbs}>
           <Link to={routes.catalog}>{t('nav.catalog')}</Link>
           <span aria-hidden="true">/</span>
-          <Link to={`${routes.catalog}?type=${material.materialTypeCode}`}>
-            {t(`materialTypesPlural.${material.materialTypeCode}`)}
-          </Link>
+          <Link to={`${routes.catalog}?type=${type}`}>{t(`materialTypesPlural.${type}`)}</Link>
         </nav>
 
         <div className={styles.top}>
           <div className={styles.media}>
-            {viewerInMedia ? (
-              <MaterialViewer material={material} title={title} />
+            {isPhoto && viewer ? (
+              viewer
             ) : (
               <MaterialCover material={material} size="lg" className={styles.cover} />
             )}
-            {primaryFile && material.materialTypeCode === 'AUDIO' && (
-              <MaterialViewer material={material} title={title} />
-            )}
-
-            {canDownload ? (
-              <div className={styles.actions}>
-                <ButtonAnchor
-                  href={publicFileUrl(material.slug, primaryFile.id, true)}
-                  variant="secondary"
-                  icon={<Icon name="download" size={18} />}
-                >
-                  {t('material.download')}
-                </ButtonAnchor>
-                <span className={styles.fileInfo}>
-                  {[
-                    t(`materialTypes.${material.materialTypeCode}`),
-                    primaryFile.sizeBytes ? formatFileSize(primaryFile.sizeBytes) : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </span>
-                <a
-                  href={publicFileUrl(material.slug, primaryFile.id)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.openLink}
-                >
-                  {t('material.openFile')}
-                </a>
-              </div>
-            ) : (
-              !primaryFile && <p className={styles.note}>{t('material.fileUnavailable')}</p>
-            )}
+            {isPhoto && actions}
+            {!primaryFile && <p className={styles.note}>{t('material.fileUnavailable')}</p>}
           </div>
 
-          <div className={styles.info}>
-            <p className={styles.eyebrow}>{t(`materialTypes.${material.materialTypeCode}`)}</p>
-            <h1 className={styles.title} lang={textLang}>
-              {title}
-            </h1>
-            {authorName && (
-              <p className={styles.author}>
-                <Link to={routes.author(authorName)}>{authorName}</Link>
-              </p>
-            )}
+          <h1 className={styles.title} lang={textLang}>
+            {title}
+          </h1>
+          {authorName && (
+            <p className={styles.author}>
+              <Link to={routes.author(authorName)}>{authorName}</Link>
+            </p>
+          )}
 
-            <MaterialDetails
-              group="main"
-              material={material}
-              placeOfOrigin={placeOfOrigin}
-              keywords={keywords}
-            />
+          <MaterialDetails
+            group="main"
+            material={material}
+            placeOfOrigin={placeOfOrigin}
+            keywords={keywords}
+          />
 
-            <section className={styles.description}>
-              <div className={styles.text} lang={textLang}>
-                {description ? (
-                  description
-                    .split(/\n{2,}/)
-                    .map((paragraph, index) => <p key={index}>{paragraph}</p>)
-                ) : (
-                  <p className={styles.muted}>{t('material.noDescription')}</p>
-                )}
-              </div>
-              {material.originalTitle && (
-                <details className={styles.original}>
-                  <summary>{originalLanguageName ?? t('material.original')}</summary>
-                  <div lang={material.originalLanguageCode ?? undefined}>
-                    <p className={styles.originalTitle}>{material.originalTitle}</p>
-                    {material.originalDescription?.split(/\n{2,}/).map((paragraph, index) => (
-                      <p key={index}>{paragraph}</p>
-                    ))}
-                  </div>
-                </details>
+          <section className={styles.description}>
+            <div className={styles.text} lang={textLang}>
+              {description ? (
+                description
+                  .split(/\n{2,}/)
+                  .map((paragraph, index) => <p key={index}>{paragraph}</p>)
+              ) : (
+                <p className={styles.muted}>{t('material.noDescription')}</p>
               )}
-            </section>
-          </div>
+            </div>
+            {material.originalTitle && (
+              <details className={styles.original}>
+                <summary>{originalLanguageName ?? t('material.original')}</summary>
+                <div lang={material.originalLanguageCode ?? undefined}>
+                  <p className={styles.originalTitle}>{material.originalTitle}</p>
+                  {material.originalDescription?.split(/\n{2,}/).map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+              </details>
+            )}
+          </section>
         </div>
 
-        {showViewer && (
-          <section className={styles.section}>
-            <MaterialViewer material={material} title={title} />
+        {!isPhoto && viewer && (
+          <section className={styles.section} aria-labelledby="material-viewer">
+            <h2 id="material-viewer" className={styles.sectionTitle}>
+              {t(`material.viewer.${type}`)}
+            </h2>
+            {viewer}
+            {actions}
           </section>
         )}
 
@@ -200,7 +200,7 @@ function MaterialPageSkeleton() {
       <Skeleton width="12rem" height="0.9em" />
       <div className={styles.top}>
         <Skeleton height="360px" className={styles.media} />
-        <div className={styles.info}>
+        <div className={styles.skeletonInfo}>
           <Skeleton width="70%" height="2.6rem" />
           <Skeleton width="30%" height="1.1rem" className={styles.skeletonGap} />
         </div>
