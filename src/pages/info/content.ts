@@ -19,7 +19,7 @@ export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>>
   about: {
     ky: {
       title: 'Биз жөнүндө',
-      lead: 'Aigine Heritage — Борбордук Азиянын маданий, тарыхый жана илимий мурасынын санариптик китепканасы.',
+      lead: 'Aigine Heritage (Айгине) — Борбордук Азиянын маданий, тарыхый жана илимий мурасынын санариптик китепканасы.',
       sections: [
         {
           title: 'Максатыбыз',
@@ -38,7 +38,7 @@ export const infoPages: Record<InfoPageKey, Record<UiLanguage, InfoPageContent>>
     },
     ru: {
       title: 'О нас',
-      lead: 'Aigine Heritage — цифровая библиотека культурного, исторического и научного наследия Центральной Азии.',
+      lead: 'Aigine Heritage (Айгине) — цифровая библиотека культурного, исторического и научного наследия Центральной Азии.',
       sections: [
         {
           title: 'Наша цель',

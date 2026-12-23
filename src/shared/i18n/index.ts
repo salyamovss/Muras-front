@@ -22,14 +22,19 @@ void i18n
     fallbackLng: 'ru',
     interpolation: { escapeValue: false },
     detection: {
-      order: ['localStorage', 'navigator'],
+      // ?lang=ky opens a page in the given language, search engines use such links
+      order: ['querystring', 'localStorage', 'navigator'],
+      lookupQuerystring: 'lang',
       lookupLocalStorage: 'muras.lang',
       caches: ['localStorage'],
     },
   })
 
-i18n.on('languageChanged', (language) => {
-  document.documentElement.lang = language
-})
+const setDocumentLanguage = () => {
+  document.documentElement.lang = i18n.resolvedLanguage ?? 'ru'
+}
+
+setDocumentLanguage()
+i18n.on('languageChanged', setDocumentLanguage)
 
 export default i18n

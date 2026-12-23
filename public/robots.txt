@@ -24,3 +24,5 @@ Disallow: /admin
 Disallow: /auth/
 Disallow: /users
 Disallow: /api/
+
+Sitemap: https://aigineheritage.org/sitemap.xml
