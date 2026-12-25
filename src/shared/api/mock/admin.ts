@@ -885,6 +885,7 @@ function notificationsFor(user: User) {
     type,
     materialId: store[index % store.length].id,
     materialTitle: title(index),
+    topicName: null,
     actorName: 'Данияр Садыков',
     comment: type === 'RETURNED' ? 'Добавьте описание на кыргызском' : null,
     createdAt: minutesAgo(minutes),

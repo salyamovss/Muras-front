@@ -25,6 +25,8 @@ const normalizeCode = (kind: DictionaryKind, value: string) =>
 interface EntryModalProps {
   kind: DictionaryKind
   entry?: DictionaryEntry
+  initialNames?: Partial<Record<string, string>>
+  alwaysVisible?: boolean
   existingCodes?: string[]
   busy: boolean
   error: string | null
@@ -35,6 +37,8 @@ interface EntryModalProps {
 export function EntryModal({
   kind,
   entry,
+  initialNames,
+  alwaysVisible,
   existingCodes = [],
   busy,
   error,
@@ -45,7 +49,9 @@ export function EntryModal({
   const uiLanguage = useUiLanguage()
   const [code, setCode] = useState(entry?.code ?? '')
   const [names, setNames] = useState(() =>
-    Object.fromEntries(LANGUAGES.map((lang) => [lang, entry?.names[lang] ?? ''])),
+    Object.fromEntries(
+      LANGUAGES.map((lang) => [lang, entry?.names[lang] ?? initialNames?.[lang] ?? '']),
+    ),
   )
   const [descriptions, setDescriptions] = useState(() =>
     Object.fromEntries(LANGUAGES.map((lang) => [lang, entry?.descriptions?.[lang] ?? ''])),
@@ -198,7 +204,7 @@ export function EntryModal({
         <Toggle
           label={t('admin.dictionaries.visible')}
           checked={visible}
-          disabled={entry?.isDefault}
+          disabled={alwaysVisible || entry?.isDefault}
           onChange={(event) => setVisible(event.target.checked)}
         />
         {error && <p className={styles.error}>{error}</p>}

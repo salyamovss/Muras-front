@@ -5,11 +5,13 @@ import { pickName } from '@/shared/lib/translations'
 import { fetchCategories } from './api'
 import type { Category } from './types'
 
-export function useCategories() {
+// fresh: the material form must show a topic that was just added on request
+export function useCategories({ fresh = false } = {}) {
   return useQuery({
     queryKey: ['categories'],
     queryFn: ({ signal }) => fetchCategories(signal),
     staleTime: 10 * 60 * 1000,
+    refetchOnMount: fresh ? 'always' : true,
   })
 }
 

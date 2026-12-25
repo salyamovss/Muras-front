@@ -14,6 +14,9 @@ const TONE: Record<NotificationType, string> = {
   RETURNED: styles.error,
   DELETION_APPROVED: styles.info,
   UNPUBLISHED: styles.info,
+  TOPIC_REQUESTED: styles.accent,
+  TOPIC_ADDED: styles.ok,
+  TOPIC_DECLINED: styles.error,
 }
 
 const LOCALES: Record<string, string> = { ky: 'ky-KG', ru: 'ru-RU', en: 'en-GB' }
@@ -71,9 +74,15 @@ export function NotificationItem({ notification, onOpen }: NotificationItemProps
         <span className={styles.text}>
           {t(`admin.notifications.types.${notification.type}.text`, {
             title,
+            topic: notification.topicName ?? '',
             name: notification.actorName ?? '',
           })}
         </span>
+        {notification.topicName && notification.materialTitle && (
+          <span className={styles.text}>
+            {t('admin.notifications.forMaterial', { title: notification.materialTitle })}
+          </span>
+        )}
         {notification.comment && <span className={styles.comment}>{notification.comment}</span>}
         <span className={styles.time}>{relative(notification.createdAt)}</span>
       </span>

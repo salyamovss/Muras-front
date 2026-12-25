@@ -9,6 +9,7 @@ import {
   useUnreadCount,
 } from '@/features/notifications/queries'
 import type { AdminNotification } from '@/features/notifications/types'
+import { useNotificationTarget } from '@/features/notifications/useNotificationTarget'
 import { Icon } from '@/shared/ui'
 import { adminPaths } from './adminNav'
 import styles from './NotificationBell.module.css'
@@ -23,6 +24,7 @@ export function NotificationBell() {
   const unread = useUnreadCount()
   const list = useNotifications(0, PREVIEW_SIZE, open)
   const markRead = useMarkRead()
+  const targetOf = useNotificationTarget()
   const markAll = useMarkAllRead()
   const count = unread.data ?? 0
 
@@ -48,7 +50,8 @@ export function NotificationBell() {
   const openItem = (notification: AdminNotification) => {
     if (!notification.read) markRead.mutate(notification.id)
     setOpen(false)
-    if (notification.materialId) navigate(adminPaths.material(notification.materialId))
+    const target = targetOf(notification)
+    if (target) navigate(target)
   }
 
   return (

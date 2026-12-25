@@ -5,7 +5,7 @@ import { useFromHere } from '@/features/admin-materials/backLink'
 import { NotificationItem } from '@/features/notifications/NotificationItem'
 import { useMarkAllRead, useMarkRead, useNotifications } from '@/features/notifications/queries'
 import type { AdminNotification } from '@/features/notifications/types'
-import { adminPaths } from '@/layouts/AdminLayout/adminNav'
+import { useNotificationTarget } from '@/features/notifications/useNotificationTarget'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { Button, ErrorState, Pagination, Panel } from '@/shared/ui'
 import { AdminPageHeader } from '../AdminPageHeader'
@@ -20,13 +20,14 @@ export default function NotificationsPage() {
   const [page, setPage] = useState(1)
   const { data, isError, refetch, error } = useNotifications(page - 1, PAGE_SIZE)
   const markRead = useMarkRead()
+  const targetOf = useNotificationTarget()
   const markAll = useMarkAllRead()
   useDocumentTitle(t('admin.notifications.title'))
 
   const open = (notification: AdminNotification) => {
     if (!notification.read) markRead.mutate(notification.id)
-    if (notification.materialId)
-      navigate(adminPaths.material(notification.materialId), { state: fromHere })
+    const target = targetOf(notification)
+    if (target) navigate(target, { state: fromHere })
   }
 
   return (

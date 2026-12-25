@@ -4,10 +4,25 @@ import type {
   DictionaryLanguage,
   DictionaryMaterialType,
 } from '@/features/dictionaries/types'
+import type { TopicRequest, TopicRequestCreate } from '@/features/topic-requests/types'
 import type { LocalizedNames } from '@/shared/lib/translations'
 import { ApiError, type Query } from '../http'
 import { store } from './admin'
 import { categories, countries, originalLanguages } from './fixtures'
+
+let topicRequests: TopicRequest[] = [
+  {
+    id: 'topic-request-1',
+    name: 'Охота с беркутом',
+    language: 'ru',
+    comment: 'Для серии фотографий о беркутчи',
+    status: 'NEW',
+    requestedBy: 'Данияр Садыков',
+    materialId: null,
+    materialTitle: null,
+    createdAt: new Date().toISOString(),
+  },
+]
 
 const MAIN_LANGUAGES = ['ky', 'ru', 'en']
 
@@ -157,6 +172,31 @@ export function handleDictionaryRequest(
       return ok()
     }
     return ok(withCount(item))
+  }
+
+  if (path.startsWith('/api/v1/topic-requests')) {
+    const [, , , , id, action] = path.split('/')
+    if (method === 'GET') return ok(topicRequests)
+    if (!id) {
+      const { name, language, comment, materialId } = body as TopicRequestCreate
+      const created: TopicRequest = {
+        id: crypto.randomUUID(),
+        name,
+        language,
+        comment: comment ?? null,
+        status: 'NEW',
+        requestedBy: 'Данияр Садыков',
+        materialId: materialId ?? null,
+        materialTitle: null,
+        createdAt: new Date().toISOString(),
+      }
+      topicRequests = [...topicRequests, created]
+      return ok(created)
+    }
+    const result =
+      action === 'approve' ? handleDictionaryRequest('POST', '/api/v1/categories', {}, body) : ok()
+    topicRequests = topicRequests.filter((item) => item.id !== id)
+    return result
   }
 
   const categoryMatch = path.match(/^\/api\/v1\/categories(?:\/([^/]+))?(\/visibility|\/cover)?$/)

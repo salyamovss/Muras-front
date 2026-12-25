@@ -117,3 +117,47 @@
 .description {
   min-height: 64px;
 }
+
+.requests {
+  margin-bottom: var(--space-5);
+}
+
+.requestList {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.request {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.request + .request {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+
+.requestText {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.requestComment {
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.requestActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
