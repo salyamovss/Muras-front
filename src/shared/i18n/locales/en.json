@@ -190,7 +190,10 @@
       "ATTACHMENT_TOO_LARGE": "“{{name}}” is larger than {{maxMb}} MB.",
       "ATTACHMENTS_TOO_LARGE": "All attachments together must be up to 15 MB.",
       "ATTACHMENT_TYPE_BLOCKED": "Files like “{{name}}” can’t be attached.",
-      "MAIN_LANGUAGE_CHANGE": "The code of a main language (Kyrgyz, Russian, English) can’t be changed."
+      "MAIN_LANGUAGE_CHANGE": "The code of a main language (Kyrgyz, Russian, English) can’t be changed.",
+      "TOPIC_REQUEST_NOT_FOUND": "Topic request not found. Refresh the page.",
+      "TOPIC_ALREADY_REQUESTED": "You have already requested this topic. Please wait for the answer.",
+      "TOPIC_REQUEST_RESOLVED": "This request has already been answered. Refresh the page."
     },
     "status": {
       "400": "The server did not accept the request. Check the data you entered.",
@@ -933,8 +936,21 @@
         "UNPUBLISHED": {
           "title": "Material removed from the site",
           "text": "A superadministrator moved \"{{title}}\" to the archive"
+        },
+        "TOPIC_REQUESTED": {
+          "title": "New topic request",
+          "text": "{{name}} asks to add the topic \"{{topic}}\""
+        },
+        "TOPIC_ADDED": {
+          "title": "Topic added",
+          "text": "The topic \"{{topic}}\" can now be selected in a material"
+        },
+        "TOPIC_DECLINED": {
+          "title": "Topic not added",
+          "text": "The request for the topic \"{{topic}}\" was declined"
         }
-      }
+      },
+      "forMaterial": "Material: \"{{title}}\""
     },
     "support": {
       "title": "Enquiries from the site",
@@ -1081,6 +1097,23 @@
         "partnerText": "Partnership card: text",
         "partnerLink": "Partnership card: link text"
       }
+    },
+    "topicRequest": {
+      "question": "No suitable topic?",
+      "link": "Write to the superadministrator",
+      "title": "Request a new topic",
+      "description": "A superadministrator will add the topic or explain why not. The answer will appear in your notifications.",
+      "name": "Topic name",
+      "comment": "Comment (optional)",
+      "send": "Send request",
+      "sent": "Request sent: {{names}}. You will be notified when the topic is added, then you can select it.",
+      "draftKept": "The material is kept in drafts.",
+      "panelTitle": "New topic requests",
+      "from": "Requested by {{name}}",
+      "decline": "Decline",
+      "declineTitle": "Decline the topic \"{{name}}\"?",
+      "declineText": "The administrator will see the reason in a notification.",
+      "reason": "Reason"
     }
   },
   "author": {

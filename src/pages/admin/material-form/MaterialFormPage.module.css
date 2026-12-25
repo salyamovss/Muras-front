@@ -228,3 +228,11 @@
 .othersHead h3 {
   font-size: var(--text-lg);
 }
+
+.requested {
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-sand);
+  font-size: var(--text-sm);
+}

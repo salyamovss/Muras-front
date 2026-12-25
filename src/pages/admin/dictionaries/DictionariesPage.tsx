@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { useOutletContext, useSearchParams } from 'react-router'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
+import type { User } from '@/features/auth/types'
 import type { DictionaryKind } from '@/features/dictionaries/types'
 import { cx } from '@/shared/lib/cx'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { AdminPageHeader } from '../AdminPageHeader'
 import { DictionaryTable } from './DictionaryTable'
 import { MaterialTypesTable } from './MaterialTypesTable'
+import { TopicRequestsPanel } from './TopicRequestsPanel'
 import styles from './DictionariesPage.module.css'
 
 type Tab = DictionaryKind | 'types'
@@ -15,6 +17,7 @@ const TABS: Tab[] = ['countries', 'categories', 'languages', 'types']
 
 function Dictionaries() {
   const { t } = useTranslation()
+  const user = useOutletContext<User>()
   const [params, setParams] = useSearchParams()
   const requested = params.get('tab') as Tab
   const tab = TABS.includes(requested) ? requested : 'countries'
@@ -40,6 +43,7 @@ function Dictionaries() {
         ))}
       </div>
 
+      {tab === 'categories' && user.role === 'SUPERADMIN' && <TopicRequestsPanel />}
       {tab === 'types' ? <MaterialTypesTable /> : <DictionaryTable key={tab} kind={tab} />}
     </>
   )

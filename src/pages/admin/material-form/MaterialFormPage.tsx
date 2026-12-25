@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router'
 import { canOwnerEdit, canSuperadminEdit } from '@/features/admin-materials/lib'
@@ -27,6 +27,7 @@ import { AdminPageHeader } from '../AdminPageHeader'
 import { RemarksPanel } from '../material-detail/RemarksPanel'
 import { FilesSection } from './components/FilesSection'
 import { CategoryPicker } from './components/CategoryPicker'
+import { TopicRequestModal } from './components/TopicRequestModal'
 import { PlacePicker } from './components/PlacePicker'
 import { TranslateBar, type TranslateState } from './components/TranslateBar'
 import { VersionCards } from './components/VersionCards'
@@ -119,6 +120,11 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
 
   const [othersOpen, setOthersOpen] = useState(false)
   const [showErrors, setShowErrors] = useState(false)
+  const [topicName, setTopicName] = useState<string | null>(null)
+  const [requestedTopics, setRequestedTopics] = useState<string[]>(
+    location.state?.requestedTopics ?? [],
+  )
+  const requestedNote = useRef<HTMLParagraphElement>(null)
   const [tab, setTab] = useState<ContentLanguage | null>(null)
 
   const translationAvailability = useTranslationAvailability()
@@ -129,7 +135,7 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
   const action = useMaterialAction()
   const { data: countries } = useCountries()
   const countryName = useCountryName()
-  const { data: categories } = useCategories()
+  const { data: categories } = useCategories({ fresh: true })
   const { data: originalLanguages } = useOriginalLanguages()
 
   const title = material ? t('admin.form.editTitle') : t('admin.form.createTitle')
@@ -353,6 +359,27 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
     return saved.id
   }
 
+  const materialForRequest = async () => {
+    if (material || !hasTitle(mainTexts)) return materialId
+    return (await persist())?.id
+  }
+
+  const topicSent = (name: string, savedId?: string) => {
+    const topics = [...requestedTopics, name]
+    setTopicName(null)
+    setRequestedTopics(topics)
+    // the answer in the bell opens this same address, so later unsaved text is not lost
+    if (!material && savedId)
+      navigate(adminPaths.editMaterial(savedId), {
+        replace: true,
+        state: { ...location.state, requestedTopics: topics },
+      })
+  }
+
+  useEffect(() => {
+    requestedNote.current?.scrollIntoView({ block: 'center' })
+  }, [])
+
   const check = editable
     ? checkLanguage(`${mainTexts.title} ${mainTexts.description}`, values.originalLanguageCode)
     : ({ ok: true } as const)
@@ -518,8 +545,25 @@ function MaterialForm({ material, initial }: MaterialFormProps) {
                 value={values.categoryIds}
                 disabled={!editable}
                 onChange={(ids) => set('categoryIds', ids)}
+                onRequest={user.role === 'ADMIN' ? setTopicName : undefined}
               />
+              {requestedTopics.length > 0 && (
+                <p ref={requestedNote} className={styles.requested} role="status">
+                  {t('admin.topicRequest.sent', {
+                    names: requestedTopics.map((name) => `«${name}»`).join(', '),
+                  })}
+                  {materialId ? ` ${t('admin.topicRequest.draftKept')}` : ''}
+                </p>
+              )}
               {missing.has('categories') && <p className={styles.fieldError}>{required}</p>}
+              {topicName !== null && (
+                <TopicRequestModal
+                  initialName={topicName}
+                  getMaterialId={materialForRequest}
+                  onClose={() => setTopicName(null)}
+                  onSent={topicSent}
+                />
+              )}
             </div>
             <div className={styles.grid}>
               <Field label={t('admin.form.country')} error={errorOf('country')}>

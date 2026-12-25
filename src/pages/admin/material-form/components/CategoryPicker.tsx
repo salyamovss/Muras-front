@@ -10,9 +10,16 @@ interface CategoryPickerProps {
   value: string[]
   disabled?: boolean
   onChange: (value: string[]) => void
+  onRequest?: (name: string) => void
 }
 
-export function CategoryPicker({ categories, value, disabled, onChange }: CategoryPickerProps) {
+export function CategoryPicker({
+  categories,
+  value,
+  disabled,
+  onChange,
+  onRequest,
+}: CategoryPickerProps) {
   const { t } = useTranslation()
   const categoryName = useCategoryName()
   const listId = useId()
@@ -34,6 +41,11 @@ export function CategoryPicker({ categories, value, disabled, onChange }: Catego
           Object.values(category.names).some((name) => name?.toLowerCase().includes(search))),
     )
   }, [categories, query, value])
+
+  const requestTopic = () => {
+    setOpen(false)
+    onRequest?.(query.trim())
+  }
 
   const add = (category: Category) => {
     onChange([...value, category.id])
@@ -61,68 +73,95 @@ export function CategoryPicker({ categories, value, disabled, onChange }: Catego
   }
 
   return (
-    <div className={styles.picker}>
-      <div className={styles.box} onClick={() => inputRef.current?.focus()}>
-        {selected.map((category) => (
-          <span key={category.id} className={styles.tag}>
-            {categoryName(category)}
-            {!disabled && (
-              <button
-                type="button"
-                className={styles.remove}
-                aria-label={t('admin.form.removeCategory', { name: categoryName(category) })}
-                onClick={() => onChange(value.filter((id) => id !== category.id))}
-              >
-                <Icon name="close" size={12} />
-              </button>
+    <>
+      <div className={styles.picker}>
+        <div className={styles.box} onClick={() => inputRef.current?.focus()}>
+          {selected.map((category) => (
+            <span key={category.id} className={styles.tag}>
+              {categoryName(category)}
+              {!disabled && (
+                <button
+                  type="button"
+                  className={styles.remove}
+                  aria-label={t('admin.form.removeCategory', { name: categoryName(category) })}
+                  onClick={() => onChange(value.filter((id) => id !== category.id))}
+                >
+                  <Icon name="close" size={12} />
+                </button>
+              )}
+            </span>
+          ))}
+          {!disabled && (
+            <input
+              ref={inputRef}
+              className={styles.input}
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={listId}
+              aria-label={t('admin.form.categories')}
+              placeholder={selected.length ? '' : t('admin.form.categoriesPlaceholder')}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setActive(0)
+                setOpen(true)
+              }}
+              onFocus={() => setOpen(true)}
+              onBlur={() => setOpen(false)}
+              onKeyDown={onKeyDown}
+            />
+          )}
+        </div>
+        {open && !disabled && (
+          <ul id={listId} role="listbox" className={styles.list}>
+            {options.length === 0 ? (
+              <li className={styles.empty}>
+                {t('admin.form.categoriesEmpty')}
+                {onRequest && (
+                  <button
+                    type="button"
+                    className={styles.request}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={requestTopic}
+                  >
+                    {t('admin.topicRequest.link')}
+                  </button>
+                )}
+              </li>
+            ) : (
+              options.map((category, index) => (
+                <li
+                  key={category.id}
+                  role="option"
+                  aria-selected={index === active}
+                  className={index === active ? styles.optionActive : styles.option}
+                  onMouseEnter={() => setActive(index)}
+                  // mousedown keeps the focus in the input, so the list does not close first
+                  onMouseDown={(event) => {
+                    event.preventDefault()
+                    add(category)
+                  }}
+                >
+                  {categoryName(category)}
+                </li>
+              ))
             )}
-          </span>
-        ))}
-        {!disabled && (
-          <input
-            ref={inputRef}
-            className={styles.input}
-            role="combobox"
-            aria-expanded={open}
-            aria-controls={listId}
-            aria-label={t('admin.form.categories')}
-            placeholder={selected.length ? '' : t('admin.form.categoriesPlaceholder')}
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              setActive(0)
-              setOpen(true)
-            }}
-            onFocus={() => setOpen(true)}
-            onBlur={() => setOpen(false)}
-            onKeyDown={onKeyDown}
-          />
+          </ul>
         )}
       </div>
-      {open && !disabled && (
-        <ul id={listId} role="listbox" className={styles.list}>
-          {options.length === 0 ? (
-            <li className={styles.empty}>{t('admin.form.categoriesEmpty')}</li>
-          ) : (
-            options.map((category, index) => (
-              <li
-                key={category.id}
-                role="option"
-                aria-selected={index === active}
-                className={index === active ? styles.optionActive : styles.option}
-                onMouseEnter={() => setActive(index)}
-                // mousedown keeps the focus in the input, so the list does not close first
-                onMouseDown={(event) => {
-                  event.preventDefault()
-                  add(category)
-                }}
-              >
-                {categoryName(category)}
-              </li>
-            ))
-          )}
-        </ul>
+      {onRequest && !disabled && (
+        <p className={styles.hint}>
+          {t('admin.topicRequest.question')}{' '}
+          <button
+            type="button"
+            className={styles.request}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={requestTopic}
+          >
+            {t('admin.topicRequest.link')}
+          </button>
+        </p>
       )}
-    </div>
+    </>
   )
 }
